@@ -88,8 +88,9 @@ _REQUIRES = {pattern: (_NAME_WORDS if NAME in pattern.pattern else ("passw", "pw
 
 
 def _folded(text):
-    # Case-insensitive matching maps dotless i to i, which casefold keeps apart.
-    return text.casefold().replace("\u0131", "i")
+    # Case-insensitive matching treats dotless i and dotted capital I as i. Casefold keeps dotless i apart and turns dotted
+    # capital I into i and a combining dot, which would split a word such as CREDENTİAL.
+    return text.casefold().replace("\u0131", "i").replace("i\u0307", "i")
 
 
 def _matches(text):

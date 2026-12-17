@@ -262,3 +262,25 @@ def test_named_secret_prefilter_keeps_every_match():
         sensitive._REQUIRES.update(required)
     assert [sensitive._matches(t) for t in texts] == unfiltered
     assert unfiltered[0] == ["named secret"] and unfiltered[-1] == []
+
+
+def test_named_secret_prefilter_keeps_matches_with_look_alike_letters():
+    """Case-insensitive matching treats four non-ASCII letters as ASCII ones (dotted and dotless i, long s, Kelvin sign).
+    Each, at every position of every word the prefilter needs, must still match as it did without the prefilter."""
+    from onism import sensitive
+    alike = {"i": ("\u0130", "\u0131"), "s": ("\u017f",), "k": ("\u212a",)}
+    words = {w for ws in sensitive._REQUIRES.values() for w in ws} | {"password", "passwd", "private_key", "api_key"}
+    texts = []
+    for word in sorted(words):
+        for at, letter in enumerate(word):
+            for other in alike.get(letter, ()):
+                name = (word[:at] + other + word[at + 1:]).upper()
+                texts += [f"{name}_X=aB3dE5gH7jK9mN1pQ3sT5", f"db_{name} = 'Xk9!pq2Lm7'"]
+    required = dict(sensitive._REQUIRES)
+    try:
+        sensitive._REQUIRES.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._REQUIRES.update(required)
+    assert texts and [sensitive._matches(t) for t in texts] == unfiltered
+    assert sensitive._matches("CREDENT\u0130AL_X=aB3dE5gH7jK9mN1pQ3sT5") == ["named secret"]
