@@ -586,7 +586,16 @@ def settle_lines(report):
             flip = flip.split(" (saves")[0]   # the saving differs per workflow: --next gives each
         out.append(f"  - {where[:1].upper() + where[1:]}: {item.get('short_missing') or item['missing']}. "
                    f"{flip[:1].upper() + flip[1:]}.")
+        test = item.get("test") or {}
+        if test.get("pull"):
+            out += ["    Or settle it yourself now. It runs a model on this computer, after a preview:",
+                    "      " + test["pull"], "      " + test["command"]]
     return out
+
+
+def is_command(line):
+    """A command line to copy: printed whole, never wrapped, so it still runs when pasted."""
+    return line.lstrip().startswith(("onism ", "ollama pull "))
 
 
 def _own_models(w):
@@ -843,6 +852,9 @@ def plain_summary(report):
     for item in out:
         for x in item.split("\n"):
             lead = x[:len(x) - len(x.lstrip())]
+            if is_command(x):
+                lines.append(x)
+                continue
             lines.extend(textwrap.wrap(x.strip(), width=78, initial_indent=lead, subsequent_indent=lead + ("   " if lead else "")) or [""])
     return lines
 

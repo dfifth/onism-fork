@@ -1,5 +1,8 @@
 """One-command local advisor. No connection to replay or training backends."""
+import copy
 import json
+import re
+import shlex
 from dataclasses import replace
 import tempfile
 from collections import Counter
@@ -7,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import advisor_bench, advisor_catalog, advisor_onboarding, advisor_hardware as hardware, advisor_metadata, advisor_sources, advisor_tasks, advisor_report, advisor_agent
-from . import advisor_coverage, advisor_exchange, collect, config, portfolio, advisor_economics, advisor_policy as policy
+from . import advisor_coverage, advisor_exchange, advisor_ledger, collect, config, portfolio, advisor_economics, advisor_policy as policy
 from .errors import ConfigError, CollectError
 
 def register(sub):
@@ -347,6 +350,25 @@ def _limitations(calls, stats, catalog, meta, validation):
     return out
 
 
+def with_paths(report, paths):
+    """A copy of `report` for the terminal, whose test commands name the paths just analyzed in place of LOGS. Saved reports keep
+    the placeholders, so they never hold a path. A ledger keeps no text, so check-helper's SESSION_LOGS stays a placeholder."""
+    if not paths:
+        return report
+    logs = " ".join(shlex.quote(str(p) if not str(p).startswith("-") else f"./{p}") for p in paths)   # never read as an option
+    ledger = any((Path(p) / advisor_ledger.KEY).is_file() for p in paths)
+    shown = copy.deepcopy(report)
+    for _, item in advisor_report.open_items(shown):
+        test = item.get("test")
+        for key in ("command", "then"):
+            if test and isinstance(test.get(key), str):
+                text = re.sub(r"(?<=^onism )((?:check-quality|analyze) )LOGS\b", lambda m: m.group(1) + logs, test[key])
+                if not ledger:
+                    text = re.sub(r"(?<=^onism check-helper )SESSION_LOGS\b", lambda m: logs, text)
+                test[key] = text
+    return shown
+
+
 def size_limit_notes(stats):
     """Input left out by a size or count limit, named with the limit: otherwise a large history reads as an empty one."""
     def files(n):
@@ -471,6 +493,7 @@ def run(a):
                    advisor_bench.load(a.benchmarks) if a.benchmarks else None)
     if a.share:
         return advisor_exchange.share(report)
+    saved, report = report, with_paths(report, a.paths)   # the terminal names your paths; the files written below do not
     plain = advisor_report.plain_summary(report)
     if not calls and not report.get("metadata") and not a.details:
         print(report["answer"])
@@ -494,8 +517,8 @@ def run(a):
     out = a.out
     try:
         out.mkdir(mode=0o700, parents=True)
-        _write(out / "report.md", advisor_report.markdown(report))
-        _write(out / "report.json", json.dumps(advisor_report.for_json(report), indent=2, allow_nan=False) + "\n")
+        _write(out / "report.md", advisor_report.markdown(saved))
+        _write(out / "report.json", json.dumps(advisor_report.for_json(saved), indent=2, allow_nan=False) + "\n")
     except OSError as exc:
         raise ConfigError("Choose a new writable output directory with --out") from exc
     print("Reports written to", out)

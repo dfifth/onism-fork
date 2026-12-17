@@ -236,6 +236,20 @@ class _Bench:
         fam = self.labels.get(task)
         return (fam,) if fam and fam in self.table.get("families", {}) else tuple(f for f in default if f in self.table.get("families", {}))
 
+    def run_tag(self, model):
+        """(tag, source) that a local runtime can pull for `model` at the quantization the memory screen assumes, or (None, None).
+        A bundled build keeps its own tag. Another open model uses the most downloaded GGUF conversion with a Q4_K_M file, which
+        Ollama pulls as hf.co/REPO:Q4_K_M: a third-party conversion, so its card and license are the reader's to check."""
+        if model in advisor_hardware.LOCALS:
+            return model, None
+        rec = self.open_index.get(((self.hosted.get(model) or {}).get("huggingface") or "").lower()) or {}
+        for repo in sorted(rec.get("gguf_repos") or [], key=lambda r: -(r.get("downloads") or 0)):
+            name = repo.get("repo")
+            if (repo.get("validated") is not False and isinstance((repo.get("files") or {}).get("Q4_K_M"), int)
+                    and isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", name)):
+                return f"hf.co/{name}:Q4_K_M", f"a third-party GGUF conversion ({name}): check its card and license"
+        return None, None
+
     def memory(self, model, context):
         params, kv = _params(self.hosted[model], self.open_index)
         if not params:
@@ -387,9 +401,10 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                                                 f"{incumbent} (or of closed models priced like it) on {missing['names']}, these "
                                                 "requests move to your own model",
                                          test=dict(model=local, task=task, bar=p.get("minimum_success", DEFAULT_SUCCESS),
-                                                   command=f"onism check-quality LOGS --candidate LOCAL_TAG_OF_{_short_id(local)} "
-                                                           f"--catalog-id {local}",
-                                                   then="onism analyze LOGS --validation validation.json",
+                                                   **_pull(bench, local),
+                                                   command=f"onism check-quality LOGS --candidate {_tag(bench, local)} "
+                                                           f"--catalog-id {local} --out quality",
+                                                   then="onism analyze LOGS --validation quality/validation.json",
                                                    flips=f"if {_short_id(local)} succeeds on at least "
                                                          f"{p.get('minimum_success', DEFAULT_SUCCESS):.0%} of your {task} requests "
                                                          "(95% lower bound), they move to your own model; if not, they stay on the "
@@ -822,7 +837,7 @@ def _saving_span(a, b):
     return f"saves {a:.0%}" if round(a, 2) == round(b, 2) else f"saves {a:.0%} to {b:.0%}"
 
 
-def _helper_deciding(model, pick, incumbent, hybrid_saved=None):
+def _helper_deciding(model, pick, incumbent, hybrid_saved=None, bench=None):
     """What would settle an owned helper that public tests cannot vouch for yet: the missing score and the flip."""
     comp = pick.get("compaction_benchmarks") or "a context-compaction benchmark"
     tools = pick.get("tool_benchmarks") or "a tool-use benchmark"
@@ -835,14 +850,25 @@ def _helper_deciding(model, pick, incumbent, hybrid_saved=None):
                          f"closed models priced like {_short_id(incumbent)}"),
                 public=(f"if {_short_id(model)} scores within {GAP * 100:.0f} points of the compaction bar on {comp}, this becomes "
                         f"hybrid with {_short_id(model)} as helper{saved}"),
-                test=dict(model=model, command=f"onism check-helper SESSION_LOGS --helper LOCAL_TAG_OF_{_short_id(model)}",
-                          then="onism analyze LOGS --helper-check helper.json",
+                test=dict(model=model, **_pull(bench, model),
+                          command=f"onism check-helper SESSION_LOGS --helper {_tag(bench, model)} --out helper",
+                          then="onism analyze LOGS --helper-check helper/helper.json",
                           flips=(f"if its reports keep at least {KEEP_MIN:.0%} of the key facts, this becomes hybrid with "
                                  f"{_short_id(model)}; if not, frontier")))
 
 
 def _short_id(model):
     return str(model).split("/")[-1]
+
+
+def _tag(bench, model):
+    """The runtime tag to test `model` with, or a placeholder naming it when the catalog has no build to pull."""
+    return (bench.run_tag(model)[0] if bench is not None else None) or f"LOCAL_TAG_OF_{_short_id(model)}"
+
+
+def _pull(bench, model):
+    tag, source = bench.run_tag(model) if bench is not None else (None, None)
+    return dict(pull=f"ollama pull {tag}", **({"build": source} if source else {})) if tag else {}
 
 
 def _write_price(spec):
@@ -1051,7 +1077,7 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
             verdict = ("hybrid" if pick["fits_here"] else "hybrid (rent a machine)" if best and best["kind"] == "rent" else
                        "hybrid (buy a machine)") if pick["passes"] else "measure first"
             if not pick["passes"]:
-                out["deciding"] = [_helper_deciding(m, pick, incumbent, hybrid_saved=out["saved_share"])]
+                out["deciding"] = [_helper_deciding(m, pick, incumbent, hybrid_saved=out["saved_share"], bench=bench)]
     elif pick and pick.get("no_tool_data"):
         small_model = bench.small_here(hw, step_context, largest=True)
         r.append("Owned helper: " + pick["why"] + (f" {small_model} is the largest that fits the computer Onism ran on: measure it on "
@@ -1061,7 +1087,7 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
             out["helpers"].append(dict(kind="owned, to measure", model=small_model, net_share=out["saved_share"]))
             verdict = "measure first"
             out["deciding"] = [_helper_deciding(small_model, dict(compaction_benchmarks=None, tool_benchmarks=None), incumbent,
-                                                hybrid_saved=out["saved_share"])]
+                                                hybrid_saved=out["saved_share"], bench=bench)]
     elif pick:
         r.append("Owned helper: " + pick["why"])
     if measured and measured.get("local") and measured.get("facts_kept") is not None and verdict in ("measure first", "frontier"):

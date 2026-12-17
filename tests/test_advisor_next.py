@@ -2,6 +2,7 @@
 plus an optional test on your own requests whose result really flips it. `onism next` prints that from a report and runs
 nothing. Invented models, scores and sessions only."""
 import json
+import shlex
 import socket
 from pathlib import Path
 
@@ -142,3 +143,62 @@ def test_every_open_part_on_the_invented_personas_names_its_missing_score(tmp_pa
                 if part["verdict"] == "measure first":
                     assert part["deciding"] and all(x["missing"] and x["public"] for x in part["deciding"]), folder.name
         assert advisor_report.plain_summary(r) is not None
+
+
+# ---- a command to settle it yourself ------------------------------------------------------------------------------
+
+def _bench_with(repos):
+    from onism import advisor_decide as D
+    snapshot = {"hosted": [dict(id="lab/open-3b", open_weight=True, huggingface="Lab/Open-3B")],
+                "open_weights": [dict(id="lab/open-3b", huggingface="Lab/Open-3B", gguf_repos=repos)]}
+    return D._Bench(snapshot, {"families": {}, "scores": []}, {})
+
+
+def test_run_tag_names_a_build_to_pull_at_the_screened_quantization():
+    from onism import advisor_hardware
+    bench = _bench_with([dict(repo="small/Open-3B-GGUF", downloads=5, files={"Q4_K_M": 2}),
+                         dict(repo="big/Open-3B-GGUF", downloads=50, files={"Q8_0": 3}),
+                         dict(repo="bad/Open-3B-GGUF", downloads=99, files={"Q4_K_M": 2}, validated=False)])
+    assert bench.run_tag("lab/open-3b")[0] == "hf.co/small/Open-3B-GGUF:Q4_K_M"   # most downloaded with that file, never unvalidated
+    assert bench.run_tag(advisor_hardware.LOCALS[0]) == (advisor_hardware.LOCALS[0], None)
+    assert bench.run_tag("lab/unknown") == (None, None)
+    odd = _bench_with([dict(repo="x/y; rm -rf z", downloads=1, files={"Q4_K_M": 2})])
+    assert odd.run_tag("lab/open-3b") == (None, None)   # a name that is not owner/repo never reaches a command
+
+
+def test_settle_commands_name_the_paths_only_in_the_terminal(tmp_path, capsys):
+    from onism import advisor, advisor_report
+    report = dict(own_or_frontier=dict(workflows=[dict(workflow="single requests", deciding=[dict(
+        about="extraction", missing="m", public="p", test=dict(
+            pull="ollama pull hf.co/a/b:Q4_K_M", command="onism check-quality LOGS --candidate hf.co/a/b:Q4_K_M --out quality",
+            then="onism analyze LOGS --validation quality/validation.json", flips="f"))])]))
+    odd = [tmp_path / "my logs" / "it's here", Path("-rf")]
+    shown = advisor.with_paths(report, odd)
+    test = advisor_report.open_items(shown)[0][1]["test"]
+    assert shlex.split(test["command"])[2:4] == [str(odd[0]), "./-rf"] and test["command"].endswith("--out quality")
+    assert "LOGS" in advisor_report.open_items(report)[0][1]["test"]["command"]   # the saved report keeps the placeholder
+    assert advisor.with_paths(report, []) is report
+    ledger = tmp_path / "ledger"
+    ledger.mkdir()
+    (ledger / ".key").write_text("k")
+    helper = dict(report, own_or_frontier=dict(workflows=[dict(workflow="agent", deciding=[dict(
+        about="helper", missing="m", public="p", test=dict(command="onism check-helper SESSION_LOGS --helper t --out helper",
+                                                           then="onism analyze LOGS --helper-check helper/helper.json", flips="f"))])]))
+    t = advisor_report.open_items(advisor.with_paths(helper, [ledger]))[0][1]["test"]
+    assert "SESSION_LOGS" in t["command"] and str(ledger) in t["then"]   # a ledger holds no text for check-helper
+    lines = advisor_report.settle_lines(shown)
+    assert any(x.strip().startswith("ollama pull ") for x in lines)
+    assert any(x.strip() == test["command"] for x in lines)
+
+
+def test_the_example_answer_ends_in_commands_that_paste_whole(capsys):
+    root = Path(__file__).resolve().parent.parent
+    hist = root / "examples" / "advisor" / "history"
+    assert cli.main(["analyze", str(hist), "--profile", str(root / "examples/advisor/profile.json")]) == 0
+    out = capsys.readouterr().out.splitlines()
+    pull = [x for x in out if x.strip().startswith("ollama pull hf.co/")]
+    check = [x for x in out if x.strip().startswith("onism check-quality ")]
+    assert pull and check
+    args = shlex.split(check[0])
+    assert args[2] == str(hist) and args[args.index("--out") + 1] == "quality"
+    assert args[args.index("--candidate") + 1] == pull[0].split()[-1]
