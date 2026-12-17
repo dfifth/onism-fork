@@ -284,3 +284,68 @@ def test_named_secret_prefilter_keeps_matches_with_look_alike_letters():
         sensitive._REQUIRES.update(required)
     assert texts and [sensitive._matches(t) for t in texts] == unfiltered
     assert sensitive._matches("CREDENT\u0130AL_X=aB3dE5gH7jK9mN1pQ3sT5") == ["named secret"]
+
+
+def test_secret_prefilter_needs_only_text_its_pattern_spells_out():
+    """Each literal a pattern is skipped without is spelled in that pattern, and the pattern does not ignore case."""
+    import re
+    from onism import sensitive
+    assert len(sensitive._LITERALS) == len(sensitive.PATTERNS)
+    for (_, pattern, _, _), literals in zip(sensitive.PATTERNS, sensitive._LITERALS):
+        if literals:
+            assert not pattern.flags & re.I and "(?i)" not in pattern.pattern
+            source = re.sub(r"\\(.)", r"\1", pattern.pattern)
+            assert all(literal in source for literal in literals), pattern.pattern
+
+
+def test_secret_prefilter_keeps_every_match():
+    import random
+    from onism import sensitive
+    from tests.test_secret_scan import QUIET, SHAPES
+    texts = [text for text, _ in SHAPES] + [q if isinstance(q, str) else q[0] for q in QUIET]
+    rnd = random.Random(3)
+    texts += ["".join(rnd.choice(texts)[i:i + 30] for i in range(0, 90, 30)) for _ in range(300)]
+    texts += [f"see {t} and {rnd.choice(texts)}" for t in texts[:60]]
+    needs = dict(sensitive._NEEDS)
+    try:
+        sensitive._NEEDS.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._NEEDS.update(needs)
+    assert [sensitive._matches(t) for t in texts] == unfiltered
+    assert sum(map(bool, unfiltered)) >= len(SHAPES)
+
+
+def test_cues_match_lower_cased_text_as_they_did_ignoring_case():
+    """Ignoring case and mapping dotless i and long s match the same characters, for every character the cues spell and every
+    character lower-cased text can hold, at the same positions; and on whole texts the labels and positions are unchanged."""
+    import random
+    import re
+    from onism import advisor_lang
+    sources = list(advisor_lang._SPELLED.values())
+    bare = "".join(re.sub(r"\\.", "", source) for source in sources)
+    assert not re.search(r"[A-Z]", bare)
+    assert not re.search(r"\[\^?[^\]]*[A-Za-z]-[A-Za-z]", "".join(sources)) and not re.search(r"\[\^[^\]]*[A-Za-z]", bare)
+    lowered = "".join(chr(c).lower() for c in range(0x110000) if not 0xD800 <= c < 0xE000)
+    mapped = lowered.translate(advisor_lang._UNCASED)
+    assert len(mapped) == len(lowered)
+    atoms = {re.escape(ch) for ch in set("".join(sources))} | {r"\w", r"\d", r"\s", r"\S", ".", r"\b"}
+    for atom in atoms:
+        assert ([m.start() for m in re.finditer(atom, lowered, re.I)] == [m.start() for m in re.finditer(atom, mapped)]), atom
+    rnd = random.Random(5)
+    words = sorted({w for s in sources for w in re.findall(r"[a-z][a-z' -]{2,}", s)})
+    odd = ["\u0130", "\u0131", "\u017f", "\u212a", "I", "S", "K", "\u0307", "-", "_", "1", "?", "\n", " ", "("]
+    texts = []
+    for _ in range(3000):
+        text = " ".join(rnd.choice(words) if rnd.random() < .6 else rnd.choice(odd) for _ in range(rnd.randint(1, 25)))
+        for a, b in (("i", "\u0131"), ("I", "\u0130"), ("s", "\u017f"), ("k", "\u212a")):
+            if rnd.random() < .2:
+                text = text.replace(a, b)
+        texts.append(text.upper() if rnd.random() < .4 else text)
+
+    def ignoring_case(text):
+        folded = advisor_lang.fold_text(text)
+        return {label: m.start() for label, rule in advisor_lang.cues().items() if (m := rule.search(folded))}
+
+    assert [advisor_lang.folded_matches(t) for t in texts] == [ignoring_case(t) for t in texts]
+    assert sum(map(bool, map(ignoring_case, texts))) > 1500

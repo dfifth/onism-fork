@@ -45,7 +45,7 @@ def features(text):
         feats.add("end:?")
     # Symbols and digits carry structure that words miss: code, formulas, identifiers.
     feats.update("sym:" + ch for ch in set(first[:200]) & _SYMBOLS)
-    feats.add("dig:" + str(min(sum(ch.isdigit() for ch in first[:200]).bit_length(), 4)))
+    feats.add("dig:" + str(min(sum(map(str.isdigit, first[:200])).bit_length(), 4)))
     return feats
 
 
@@ -85,11 +85,25 @@ def cues():
     return _CUES
 
 
+# The cues hold no capital letter, so on lower-cased text ignoring case changes only what matches two letters lower-casing
+# leaves alone: a dotless i matches i, and a long s matches s. Mapping those two first gives the same matches without
+# ignoring case, which is much faster.
+_UNCASED = str.maketrans({"\u0131": "i", "\u017f": "s"})
+_LOWER_CUES = None
+
+
+def _lower_cues():
+    global _LOWER_CUES
+    if _LOWER_CUES is None:
+        _LOWER_CUES = {label: re.compile(r"(?<![\w])(?:" + expr + r")") for label, expr in _SPELLED.items()}
+    return _LOWER_CUES
+
+
 def folded_matches(text):
     """Return {label: earliest position} of the supplementary cues in accent-folded text."""
-    folded = fold_text(text)
+    folded = fold_text(text).translate(_UNCASED)
     hits = {}
-    for label, rule in cues().items():
+    for label, rule in _lower_cues().items():
         match = rule.search(folded)
         if match:
             hits[label] = match.start()
