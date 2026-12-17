@@ -41,6 +41,7 @@ Useful options:
 - `--monthly 20` for a $20 plan, or `--metered` if you pay per token. Without them, savings stay unknown.
 - `--details` for the reasoning, `--next` for what would settle an uncertain answer.
 - `--out FOLDER` to save `report.md` and `report.json`. Keep them private: they show your usage and costs.
+- `--share` for a short result with no names, paths or figures, ending in a link that reports it to the project in one step.
 
 The answer is an estimate from public test scores and the shape of your logs. Before buying hardware or changing your
 plan, run the optional quality check on a sample of your own requests: `onism check-quality` ([guide](https://github.com/nmayp/onism/blob/main/docs/guides/VALIDATE.md)).

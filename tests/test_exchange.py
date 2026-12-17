@@ -29,6 +29,20 @@ def test_share_is_an_allow_list(tmp_path, monkeypatch, capsys):
     assert not list(tmp_path.iterdir())
 
 
+def test_share_ends_with_a_link_to_the_result_form_holding_only_the_lines_above(capsys):
+    import re
+    import urllib.parse
+    assert cli.main(["demo", "--share"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    url = urllib.parse.urlsplit(lines[-1])
+    assert (url.scheme, url.netloc, url.path) == ("https", "github.com", "/nmayp/onism/issues/new")
+    query = urllib.parse.parse_qs(url.query, strict_parsing=True)
+    assert set(query) == {"template", "summary"} and query["template"] == ["result.yml"]
+    assert query["summary"] == ["\n".join(lines[:5])] and lines[0].startswith("DEMO")
+    form = (Path(__file__).resolve().parents[1] / ".github/ISSUE_TEMPLATE" / query["template"][0]).read_text(encoding="utf-8")
+    assert re.search(r"- type: textarea\n    id: summary\n", form)
+
+
 @pytest.mark.parametrize("flag", ["--ask", "--details", "--next", "--cloud", "--explain-labels", "--list-sources"])
 def test_share_never_mixes_private_output(flag, capsys):
     assert cli.main(["analyze", "--share", flag]) != 0
