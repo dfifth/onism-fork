@@ -51,6 +51,21 @@ On the held-out half, recall did not fall for any label. Precision before and af
 held-out half: math 5/23, explanation 17/30 and translation 12/19. Their errors were mixed on the tuning half, and no
 single cue explained them.
 
+## More coverage, without changing routing
+
+After those fixes, 84 % of the tuning half's unlabelled prompts were writing. They came in a few shapes: image-prompt
+templates, requests for listing titles and descriptions ("generate an Etsy title"), "make an article", fan fiction, and
+story set-ups written as a script (`Natsuki: "…" Yuri: "…"`). These are now *indirect* writing cues. Like the other
+indirect cues, they name the task (and so the benchmark it is compared on), mark it "review label", and never make a
+request routine: on the whole pool, as many requests are routine as before (263).
+
+| Held-out half | Right | Wrong | Unknown | Writing recall | Writing precision |
+|---|---|---|---|---|---|
+| After the fixes above | 30.9 % | 10.1 % | 59.0 % | 18 % | 33/33 |
+| With the indirect writing cues | 62.5 % | 10.1 % | 27.4 % | 66 % | 70/71 |
+
+The template weighs heavily here, so expect a smaller gain on logs that do not use it.
+
 ## Limits
 
 - The labels come from AI models. A wrong label they share counts as right here, and two runs of one model agreeing is

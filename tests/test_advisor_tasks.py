@@ -374,3 +374,24 @@ def test_cues_found_wrong_on_ai_labeled_real_prompts(text, wrong, right):
     # Found on 2026-12-17 on the tuning half of an AI-labeled WildChat sample (bench/labels); checked on its held-out half.
     task = _task(text)
     assert task != wrong if wrong else task == right
+
+
+@pytest.mark.parametrize("text", [
+    "As a prompt generator for an image AI, I will give you a concept and you will describe it in detail",
+    "Generate an etsy title for an artwork that can go on mugs and shirts, within 140 characters",
+    "Make an article on a defunct progressive school in Manhattan",
+    "Fanfic: two rivals meet at a tournament. part 1",
+    "(In the school clubroom...) Natsuki: \u201cYou're late.\u201d Yuri: (sitting down) \u201cSorry, the bus was slow.\u201d",
+])
+def test_writing_cues_that_only_suggest_a_label(text):
+    # Added on 2026-12-17 for writing requests that had no label, found on the AI-labeled WildChat sample (bench/labels).
+    from onism.logs import Call
+    from onism import advisor_tasks
+    row = advisor_tasks._signals(Call(call_id="1", model="m", system="", prompt=text, messages=(("user", text),), output="",
+                                      input_tokens=0, output_tokens=0, timestamp=0., workflow="chat", accepted=None), None)
+    assert (row["task"], row["cue"], row["routine"]) == ("writing", "indirect cue", False)
+    assert "review label" in row["reason"]
+
+
+def test_a_json_record_is_not_read_as_a_script():
+    assert _task('{"Name": "a", "Role": "b"} parse this') != "writing"

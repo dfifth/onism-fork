@@ -48,7 +48,14 @@ _INDIRECT = {
     "classification": r"identify which|which of (?:these|the following) (?:\w+ )?(?:are|belong)|each of the following|group (?:these|the following)",
     "extraction": r"from the passage|comma[ -]separated|separate them with|list the names of",
     "summarization": r"key (?:points|takeaways)|main (?:points|ideas)|in your own words|from the given text",
-    "writing": r"write an?|imagine you are|letter to|diary entry|make up a|short fiction|bedtime story",
+    "writing": r"write an?|imagine you are|letter to|diary entry|make up a|short fiction|bedtime story|"
+               r"prompt generator|(?:create|write|generate|make)\s+(?:\w+\s+){0,3}prompts|"
+               r"(?:generate|create|write|give me|add|make)\s+(?:an?\s+|\d+\s+|only\s+a\s+|some\s+)?(?:\w+\s+){0,2}"
+               r"(?:titles?|descriptions?|captions?|taglines?|hashtags|slogans?)|"
+               r"(?:make|create|generate|give me)\s+(?:an?\s+|\d+\s+|some\s+)?(?:\w+\s+){0,2}"
+               r"(?:articles?|blog posts?|essays?|stories|story|poems?|scripts?|scenes?|chapters?)|"
+               r"fan ?fic(?:tion)?|backstory|there would be dialogue|point of view|"
+               r"continue (?:the |this )?(?:scene|chapter|dialogue|story)|(?:give me|write) (?:a )?(?:response|reply) to",
     "translation": r"how (?:would you|do you) say|in french",
     "editing": r"make (?:it|this) (?:shorter|more concise|sound)|polish (?:this|my)|fix (?:the )?typos?",
     "explanation": r"what does .{1,80} mean|help me understand|why (?:do|does|is)",
@@ -56,6 +63,9 @@ _INDIRECT = {
     "automation": r"for every file|for each row|for all files",
 }
 _INDIRECT = {k: re.compile(r"\b(?:" + pattern + r")\b", re.I) for k, pattern in _INDIRECT.items()}
+# A story set up as a script: two speaker lines such as `Natsuki: "..."`, with an optional stage direction in brackets.
+_SPEAKER = r"\b[A-Z][a-z]+: *(?:\([^)\n]{0,80}\) *)?[\u201c\"]"
+_INDIRECT["writing"] = re.compile(_INDIRECT["writing"].pattern + "|(?-i:" + _SPEAKER + r"[\s\S]{0,600}?" + _SPEAKER + ")", re.I)
 _LABELS = set(_RULES) | set(advisor_lang.cues()) | set(advisor_lang._WEAK) | {"unknown", "question"}
 def _precision_table():
     """Measured natural-prompt precision per label. A missing file means no label is trusted for routing."""

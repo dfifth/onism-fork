@@ -114,7 +114,7 @@ table, `onism/data/label-precision.json`, was rebuilt from the current wiring; n
 not trusted before (writing and conversation still are, the others still are not). A stricter "analysis" cue that
 needed a data word nearby was tried and dropped: it lost every correct analysis label in both samples.
 
-A later check, on 707 WildChat first turns labelled by AI models rather than people, found more cue words used outside their sense ("visualize" in an image-prompt template, "fails" and "crash" in stories, "research" in passing). On its held-out half the wrong labels fell from 37.5 % to 10.1 % of the pool, mostly to "unknown", with no loss of recall ([bench/labels](../../bench/labels/README.md)). The routing table above still comes from the hand-labelled samples.
+A later check, on 707 WildChat first turns labelled by AI models rather than people, found more cue words used outside their sense ("visualize" in an image-prompt template, "fails" and "crash" in stories, "research" in passing). On its held-out half the wrong labels fell from 37.5 % to 10.1 % of the pool, mostly to "unknown", with no loss of recall. Review-only writing cues for image-prompt templates, listing copy and scripted stories then raised writing recall from 18 % to 66 % without making any request routine ([bench/labels](../../bench/labels/README.md)). The routing table above still comes from the hand-labelled samples.
 
 What it shows, for the advisor as it shipped before this check (rules, then the
 model), on sample A:
