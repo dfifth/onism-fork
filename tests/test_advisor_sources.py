@@ -187,3 +187,23 @@ def test_request_id_overlap_and_partial_sessions(tmp_path):
     assert len(calls) == 2 and stats["duplicates"] == 1
     assert stats["incomplete_sessions"] == 1
     assert next(c for c in calls if c.call_id == "same").input_tokens == 5
+
+
+def test_size_limits_are_named_in_the_answer(tmp_path, monkeypatch, capsys):
+    """A history made only of files over the per-file limit says so, instead of reading as an empty history."""
+    from onism import advisor_sources, cli
+    write(tmp_path / "big.jsonl", dict(prompt="X" * 1000, output="World"))
+    monkeypatch.setattr(advisor_sources, "MAX_FILE", 100)
+    assert cli.main(["analyze", str(tmp_path), "--monthly", "0", "--non-interactive"]) == 0
+    out = capsys.readouterr().out
+    assert "per-file limit was not read" in out and "--additional-suffix=.jsonl" in out
+
+
+def test_a_spent_total_budget_is_not_called_an_oversized_file(tmp_path, monkeypatch):
+    from onism import advisor_sources
+    write(tmp_path / "a.jsonl", dict(prompt="Hello " * 20, output="World"))
+    write(tmp_path / "b.jsonl", dict(prompt="Bye " * 30, output="World"))
+    size = (tmp_path / "a.jsonl").stat().st_size
+    monkeypatch.setattr(advisor_sources, "MAX_TOTAL", size * 5 // 2)   # reading charges about twice a file's size: room for one
+    calls, stats = read([tmp_path])
+    assert len(calls) == 1 and not stats.get("oversized_files") and stats["limit_reached"] == 1

@@ -1959,8 +1959,12 @@ def read(paths, roots=None):
                     for row in _opencode_db(path, counts, info, spend):
                         ingest_rows(path, [row], _digest(path.name, row["info"]["id"]))
                     continue
-                if path.stat().st_size > min(MAX_FILE, budget[0]):
+                size = path.stat().st_size
+                if size > MAX_FILE:
                     counts["oversized_files"] += 1
+                    continue
+                if size > budget[0]:   # under the per-file limit, but the total budget is spent
+                    counts["limit_reached"] += 1
                     continue
                 with path.open("rb") as f:
                     raw = f.read(MAX_FILE + 1)

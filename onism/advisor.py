@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import advisor_bench, advisor_catalog, advisor_onboarding, advisor_hardware as hardware, advisor_metadata, advisor_sources, advisor_tasks, advisor_report, advisor_agent
-from . import advisor_exchange, collect, config, portfolio, advisor_economics, advisor_policy as policy
+from . import advisor_coverage, advisor_exchange, collect, config, portfolio, advisor_economics, advisor_policy as policy
 from .errors import ConfigError, CollectError
 
 def register(sub):
@@ -298,6 +298,9 @@ def _answer(result, calls, meta):
     if not calls and meta:
         return metadata_advice(meta)
     if not calls:
+        limits = size_limit_notes(result.get("stats") or {})
+        if limits:
+            return "No usable requests: " + " ".join(limits)
         return "No usable requests. Supply a supported conversation export, an application history folder or a ledger."
     return ("Keep what you use now: these requests are not agent sessions or conversations Onism can type, so it has no basis "
             "for a change.")
@@ -328,8 +331,12 @@ def _limitations(calls, stats, catalog, meta, validation):
         n = stats["masked_requests"]
         out.append(f"{n:,} {'request' if n == 1 else 'requests'} had credential-like text masked, in the request or earlier in its "
                    "conversation, and were analyzed without it; check-quality never sends them to a model.")
+    out.extend(size_limit_notes(stats))
     if stats.get("excluded"):
-        out.append(f"{stats['excluded']:,} records were left out (unsupported records or unreadable files). See the coverage counts.")
+        n = stats["excluded"]
+        reasons = [advisor_coverage.REASONS[k] for k in advisor_coverage.REASONS if stats.get(k)]
+        out.append(f"{n:,} {'record was' if n == 1 else 'records were'} left out ("
+                   + ("; ".join(reasons) if reasons else "unsupported records or unreadable files") + "). See the coverage counts.")
     if meta:
         out.append("Metadata records carry no prompts. They are not used for task typing, and no calls or sessions were inferred from them.")
         out.extend(meta["ambiguities"])
@@ -337,6 +344,26 @@ def _limitations(calls, stats, catalog, meta, validation):
             out.append("Some metadata records have no recorded cost. Observed totals are lower bounds.")
     if validation and any(v.get("provenance") == "simulated" for v in validation):
         out.insert(0, "SIMULATED: a validation file from a fake backend was supplied. Its counts are test fixtures, not measurements.")
+    return out
+
+
+def size_limit_notes(stats):
+    """Input left out by a size or count limit, named with the limit: otherwise a large history reads as an empty one."""
+    def files(n):
+        return f"{n:,} {'file' if n == 1 else 'files'}"
+    mib = advisor_sources.MAX_FILE >> 20
+    out = []
+    if stats.get("oversized_files"):
+        n = stats["oversized_files"]
+        out.append(f"{files(n)} over the {mib} MiB per-file limit {'was' if n == 1 else 'were'} not read. Split a large "
+                   f"log by line into parts under {mib} MiB that keep its file ending, in a new folder, and analyze that "
+                   "(for example `split -l 20000 --additional-suffix=.jsonl big.jsonl parts/part-`).")
+    if stats.get("oversized_members"):
+        out.append(f"{files(stats['oversized_members'])} inside an archive over the {mib} MiB limit were not read. "
+                   "Unpack the archive and analyze the folder.")
+    if stats.get("limit_reached"):
+        out.append(f"Reading stopped at the limit of {advisor_sources.MAX_FILES:,} files or "
+                   f"{advisor_sources.MAX_TOTAL >> 20} MiB in all, so later files were not read. Analyze fewer folders at a time.")
     return out
 
 
