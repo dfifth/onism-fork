@@ -4,16 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onism"
-version = "0.5.1rc1"
+version = "0.5.1"
 description = "Analyze AI usage locally and compare hosted, self-hosted and hybrid strategies."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["llm", "cost", "open-weight", "fine-tuning", "audit", "evaluation"]
+keywords = ["llm", "ai-cost", "local-llm", "ollama", "open-weight-models", "ccusage", "finops", "fine-tuning", "evaluation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
 [project.urls]
+Homepage = "https://onism.online/"
+Documentation = "https://onism.online/quickstart/"
 Source = "https://github.com/nmayp/onism"
 Issues = "https://github.com/nmayp/onism/issues"
 

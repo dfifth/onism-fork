@@ -422,5 +422,5 @@
   "sha256": "543b79b3ccf25d214f404e8564f1731be60682175a08c952f154c41fa0b1c441",
   "snapshot": "benchmarks-2026-12-17.json",
   "source": "https://epoch.ai/benchmarks",
-  "version": "0.5.1rc1"
+  "version": "0.5.1"
 }
