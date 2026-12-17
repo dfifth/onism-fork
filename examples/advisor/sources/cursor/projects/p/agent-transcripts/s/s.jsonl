@@ -1,0 +1,4 @@
+{"role": "user", "message": {"content": [{"type": "text", "text": "Fix the demo bug."}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "Looking at the code."}, {"type": "tool_use", "name": "Read", "input": {"path": "demo.py"}}]}}
+{"role": "assistant", "message": {"content": [{"type": "tool_use", "name": "Edit", "input": {"path": "demo.py"}}]}}
+{"role": "assistant", "message": {"content": [{"type": "text", "text": "Fixed the demo bug."}]}}

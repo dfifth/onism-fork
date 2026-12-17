@@ -1,0 +1,3 @@
+{"event":"launched","properties":{},"user_id":"u-0001","time":1748768000}
+{"event":"message_send_starting","properties":{},"user_id":"u-0001","time":1748768400}
+{"event":"message_send","properties":{"main_model":"model-lambda","edit_format":"diff","prompt_tokens":1200,"completion_tokens":80,"total_tokens":1280,"cost":0.0123,"total_cost":0.0123},"user_id":"u-0001","time":1748768410}

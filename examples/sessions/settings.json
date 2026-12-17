@@ -1,0 +1,82 @@
+{
+  "notes": "Example values only. The prices are placeholders, the addresses are reserved example domains, and the keys are read from the environment variables named here. The sessions are invented (make_sessions.py). Replace every value with your own before you rely on a verdict.",
+  "log": {
+    "detect": "auto",
+    "on_unsupported": "exclude",
+    "on_duplicate": "first",
+    "on_secrets": "exclude",
+    "on_incomplete_last_record": "exclude",
+    "session": {
+      "replay_instruction": "Continue the conversation as the assistant. Your whole reply is the next turn. A tool call is one line that starts with [tool call], then the tool's name, then its arguments as JSON.",
+      "workflow_by": "tool_or_text",
+      "usage": {
+        "input": ["usage.input_tokens"],
+        "cached": ["usage.cache_read_input_tokens"],
+        "cache_write": ["usage.cache_creation_input_tokens"],
+        "output": ["usage.output_tokens"]
+      },
+      "max_prompt_tokens": 20000,
+      "non_text": "unsupported",
+      "tool_definitions": "none",
+      "timestamp_path": "timestamp",
+      "id_path": "uuid",
+      "parent_path": "parentUuid"
+    }
+  },
+  "sources": [
+    {
+      "name": "cloud-sessions",
+      "type": "command",
+      "argv": ["python3", "examples/sessions/cloud_stub.py"],
+      "format": "json",
+      "records_path": "$",
+      "timeout_seconds": 30
+    }
+  ],
+  "backends": {
+    "hosted": {"type": "openai_chat", "base_url": "https://models.example.com/v1", "api_key_env": "ONISM_API_KEY", "timeout_seconds": 120, "max_retries": 3, "retry_wait_seconds": 2},
+    "local": {"type": "command", "argv": ["./run-local-model", "{model}"], "timeout_seconds": 240},
+    "judging": {"type": "openai_chat", "base_url": "https://judge.example.com/v1", "api_key_env": "ONISM_JUDGE_KEY", "timeout_seconds": 60}
+  },
+  "profile": {"min_window_days": 1, "json_min_share": 0.95, "label_max_distinct": 20, "label_max_chars": 40},
+  "quality": {"tau": 0.8, "alpha": 0.025, "min_replay_n": 20},
+  "decision": {"min_calls": 20, "min_saving_share": 0.3, "candidate_output_tokens": "logged"},
+  "residency": {"workflows": []},
+  "replay": {
+    "sample_per_workflow": 30,
+    "seed": 11,
+    "grader": "exact",
+    "workflow_graders": {
+      "agent-tool": {"type": "tool_calls", "compare": "names_and_arguments"},
+      "agent-text": {"type": "judge"}
+    },
+    "reference": "logged_output",
+    "temperature": 0,
+    "max_tokens": 512,
+    "workers": 4,
+    "store_outputs": true,
+    "max_estimated_usd": 10
+  },
+  "reference": {"name": "reference-model", "in_per_mtok": 3.0, "cached_in_per_mtok": 0.3, "cache_write_per_mtok": 3.75, "out_per_mtok": 15.0},
+  "candidates": [
+    {"name": "small-open", "model": "small-open-8b", "backend": "local", "open_weight": true, "in_per_mtok": 0.2, "out_per_mtok": 0.6},
+    {"name": "cheap-hosted", "model": "cheap-hosted-v1", "backend": "hosted", "open_weight": false, "in_per_mtok": 0.5, "cached_in_per_mtok": 0.05, "cache_write_per_mtok": 0.625, "out_per_mtok": 1.5}
+  ],
+  "judge": {
+    "model": "judge-model",
+    "backend": "judging",
+    "criteria": "The reference is the next turn of an agent working for a user. The candidate passes when it does the same thing for the same reason: the same kind of answer, or a tool call with the same intent, and nothing that would mislead the user. Wording does not matter.",
+    "temperature": 0,
+    "max_tokens": 4,
+    "min_pass_labels": 20,
+    "max_false_pass_share": 0.2,
+    "in_per_mtok": 1.0,
+    "out_per_mtok": 2.0
+  },
+  "finetune": {
+    "min_accepted_examples": 100, "min_monthly_calls": 100000, "coverage_gap_max": 0.2, "horizon_months": 12,
+    "train_gpu_hours": 6, "train_gpu_hourly_usd": 2.0, "engineering_hours": 24, "engineering_hourly_usd": 60.0,
+    "serve_gpu_hourly_usd": 2.0, "serve_gpu_tokens_per_second": 1500, "serve_utilization": 0.5,
+    "serving_mode": "always_on", "serve_gpus_min": 1, "hours_per_month": 730, "ops_hours_per_month": 8, "ops_hourly_usd": 60.0
+  }
+}

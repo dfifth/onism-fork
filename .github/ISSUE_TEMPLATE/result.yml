@@ -1,0 +1,45 @@
+name: Onism beta feedback
+description: Tell us whether the recommendation helped you decide what to run.
+title: "[beta] "
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is visible to people with repository access and may become public.
+        Share broad categories and optional rounded totals only. Leave out prompts,
+        outputs, files, reports, account names, paths, invoices, tokens and keys.
+        Filing an issue gives no permission to reuse a quote or publish a case study.
+  - type: dropdown
+    id: history
+    attributes:
+      label: What type of history did you use?
+      options: ["Local sessions", "Cloud export", "Local and cloud", "Public dataset", "Synthetic demo"]
+    validations:
+      required: true
+  - type: dropdown
+    id: billing
+    attributes:
+      label: How do you pay?
+      options: ["Free", "Subscription", "Per token", "Both", "Unknown or prefer not to say"]
+    validations:
+      required: true
+  - type: dropdown
+    id: advice
+    attributes:
+      label: What did Onism suggest?
+      options: ["Keep current setup", "Run locally", "Split or use a helper", "Measure first", "No usable answer"]
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What did you decide and why?
+      description: Include any unclear or misleading advice, even if you changed nothing.
+    validations:
+      required: true
+  - type: textarea
+    id: trial
+    attributes:
+      label: If you tried a change, what happened?
+      description: Separate estimates from comparable bills. Mention changes in usage, errors, retries and time.

@@ -1,0 +1,2 @@
+{"eventName":"chatInteraction","schema":"0.2.0","timestamp":"2025-05-01T12:00:00.000Z","prompt":"Rename foo to bar","completion":"Done: renamed.","modelName":"model-iota","modelTitle":"Iota","modelProvider":"local","sessionId":"s-1"}
+{"eventName":"chatInteraction","schema":"0.2.0","timestamp":"2025-05-01T12:05:00.000Z","prompt":"Add a docstring","completion":"Added.","modelName":"model-iota","modelTitle":"Iota","modelProvider":"local","sessionId":"s-1"}

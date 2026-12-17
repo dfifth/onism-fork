@@ -1,0 +1,6 @@
+interface:
+  display_name: "Onism"
+  short_description: "Compare local and hosted AI costs from usage history"
+  default_prompt: "Use $onism to explain my options. Start with the offline demo."
+policy:
+  allow_implicit_invocation: false

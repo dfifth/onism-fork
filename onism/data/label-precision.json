@@ -1,0 +1,85 @@
+{
+ "labels": {
+  "agent": {
+   "correct": 0,
+   "lower95": 0.0,
+   "precision": 0.0,
+   "predicted": 3
+  },
+  "analysis": {
+   "correct": 5,
+   "lower95": 0.0564,
+   "precision": 0.1389,
+   "predicted": 36
+  },
+  "classification": {
+   "correct": 1,
+   "lower95": 0.0037,
+   "precision": 0.0714,
+   "predicted": 14
+  },
+  "coding": {
+   "correct": 83,
+   "lower95": 0.4829,
+   "precision": 0.5533,
+   "predicted": 150
+  },
+  "conversation": {
+   "correct": 16,
+   "lower95": 0.6897,
+   "precision": 0.8889,
+   "predicted": 18
+  },
+  "debugging": {
+   "correct": 9,
+   "lower95": 0.2587,
+   "precision": 0.45,
+   "predicted": 20
+  },
+  "extraction": {
+   "correct": 0,
+   "lower95": 0.0,
+   "precision": 0.0,
+   "predicted": 8
+  },
+  "math": {
+   "correct": 20,
+   "lower95": 0.2772,
+   "precision": 0.3922,
+   "predicted": 51
+  },
+  "refactoring": {
+   "correct": 1,
+   "lower95": 0.05,
+   "precision": 1.0,
+   "predicted": 1
+  },
+  "research": {
+   "correct": 0,
+   "lower95": 0.0,
+   "precision": 0.0,
+   "predicted": 24
+  },
+  "summarization": {
+   "correct": 9,
+   "lower95": 0.2327,
+   "precision": 0.4091,
+   "predicted": 22
+  },
+  "tool use": {
+   "correct": 0,
+   "lower95": 0.0,
+   "precision": 0.0,
+   "predicted": 1
+  },
+  "writing": {
+   "correct": 191,
+   "lower95": 0.8701,
+   "precision": 0.9095,
+   "predicted": 210
+  }
+ },
+ "source": "WildChat-1M first user turns, hand-labeled samples A and B pooled (bench/advisor in the development repository), the shipped wiring as of 2026-12-17 (rules, then the default model), raw counts from a stratified draw, not reweighted. The rule fixes of 2026-12-17 were found on these samples, so these figures are optimistic; WildBench v2 (CC BY 4.0) is the independent check (docs/reference/PUBLIC-USERS.md).",
+ "threshold_lower95": 0.6,
+ "version": 2
+}

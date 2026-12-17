@@ -1,0 +1,48 @@
+{
+ "spans": [
+  {
+   "span_id": "s1",
+   "trace_id": "tr-aaaa",
+   "name": "llm",
+   "parent_span_id": null,
+   "kind": 1,
+   "start_time_unix_nano": 1767225600000000000,
+   "end_time_unix_nano": 1767225601500000000,
+   "status": {
+    "code": "STATUS_CODE_OK",
+    "message": ""
+   },
+   "events": [],
+   "links": [],
+   "attributes": {
+    "mlflow.spanType": "\"CHAT_MODEL\"",
+    "mlflow.llm.model": "\"demo-model\"",
+    "mlflow.spanInputs": "{\"messages\": [{\"role\": \"user\", \"content\": \"Say hello to the demo.\"}]}",
+    "mlflow.spanOutputs": "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"Hello from the demo.\"}}]}",
+    "mlflow.chat.tokenUsage": "{\"input_tokens\": 12, \"output_tokens\": 5, \"total_tokens\": 17}"
+   }
+  },
+  {
+   "span_id": "s2",
+   "trace_id": "tr-aaaa",
+   "name": "llm",
+   "parent_span_id": null,
+   "kind": 1,
+   "start_time_unix_nano": 1767225600000000000,
+   "end_time_unix_nano": 1767225601500000000,
+   "status": {
+    "code": "STATUS_CODE_OK",
+    "message": ""
+   },
+   "events": [],
+   "links": [],
+   "attributes": {
+    "mlflow.spanType": "\"CHAT_MODEL\"",
+    "mlflow.llm.model": "\"demo-model\"",
+    "mlflow.spanInputs": "{\"messages\": [{\"role\": \"user\", \"content\": \"Say hello to the demo.\"}]}",
+    "mlflow.spanOutputs": "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"c1\", \"type\": \"function\", \"function\": {\"name\": \"lookup\", \"arguments\": \"{\\\"q\\\": \\\"demo\\\"}\"}}]}}]}",
+    "mlflow.chat.tokenUsage": "{\"input_tokens\": 12, \"output_tokens\": 5, \"total_tokens\": 17}"
+   }
+  }
+ ]
+}

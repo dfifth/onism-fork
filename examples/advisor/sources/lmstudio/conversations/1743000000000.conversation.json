@@ -1,0 +1,94 @@
+{
+ "name": "Capital",
+ "pinned": false,
+ "createdAt": 1743000000000,
+ "tokenCount": 33,
+ "systemPrompt": "",
+ "messages": [
+  {
+   "versions": [
+    {
+     "type": "singleStep",
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "What is the capital of France?"
+      }
+     ]
+    }
+   ],
+   "currentlySelected": 0
+  },
+  {
+   "versions": [
+    {
+     "type": "multiStep",
+     "role": "assistant",
+     "senderInfo": {
+      "senderName": "local-model"
+     },
+     "steps": [
+      {
+       "type": "contentBlock",
+       "stepIdentifier": "1",
+       "content": [
+        {
+         "type": "text",
+         "text": "Lyon, I think.",
+         "isStructural": false
+        }
+       ],
+       "genInfo": {
+        "indexedModelIdentifier": "org/model-nu",
+        "stats": {
+         "promptTokensCount": 20,
+         "predictedTokensCount": 6,
+         "totalTokensCount": 26
+        }
+       }
+      }
+     ]
+    },
+    {
+     "type": "multiStep",
+     "role": "assistant",
+     "senderInfo": {
+      "senderName": "local-model"
+     },
+     "steps": [
+      {
+       "type": "contentBlock",
+       "stepIdentifier": "2",
+       "content": [
+        {
+         "type": "text",
+         "text": "Paris.",
+         "isStructural": false
+        }
+       ],
+       "genInfo": {
+        "indexedModelIdentifier": "org/model-nu",
+        "stats": {
+         "promptTokensCount": 24,
+         "predictedTokensCount": 14,
+         "totalTokensCount": 38
+        }
+       }
+      },
+      {
+       "type": "debugInfoBlock",
+       "stepIdentifier": "3",
+       "debugInfo": "naming"
+      }
+     ]
+    }
+   ],
+   "currentlySelected": 1
+  }
+ ],
+ "lastUsedModel": {
+  "identifier": "model-nu",
+  "indexedModelIdentifier": "org/model-nu"
+ }
+}

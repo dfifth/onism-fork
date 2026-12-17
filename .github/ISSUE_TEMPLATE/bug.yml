@@ -1,0 +1,22 @@
+name: Bug or wrong verdict
+description: Something broke, or onism gave a verdict you think the evidence doesn't support
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Use invented records and example paths. Leave out private logs, reports, settings, keys and screenshots.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: onism version, Python version

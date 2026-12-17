@@ -1,0 +1,22 @@
+[
+ {
+  "role": "user",
+  "content": [
+   {
+    "type": "text",
+    "text": "<task>Add a test</task>"
+   }
+  ],
+  "ts": 1742000000000
+ },
+ {
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "I added the test file."
+   }
+  ],
+  "ts": 1742000001000
+ }
+]

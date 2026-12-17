@@ -1,0 +1,58 @@
+{
+ "kind": "onism-machine-prices",
+ "retrieved": "2026-12-17",
+ "note": "What a machine that holds an open model costs, from public price lists. Renting: one provider's public on-demand list, so every price can be checked on one page; servers of 1, 2, 4 or 8 identical GPUs, the sizes GPU clouds sell. Buying: US street prices of December 2026 (memory shortages put them well above launch prices), spread over 36 months, plus power at the US average residential price. Unified-memory computers are listed but never decide: they read long prompts far more slowly than GPUs, and agent work re-reads long conversations. Storage, network and tax are left out. Memory is in GB as sold.",
+ "rent": {
+  "provider": "Runpod Secure Cloud, on-demand pods, billed per second with no commitment",
+  "url": "https://www.runpod.io/pricing",
+  "as_of": "2026-12-11",
+  "counts": [1, 2, 4, 8],
+  "gpus": [
+   {"name": "RTX A5000", "gb": 24, "usd_per_hour": 0.27},
+   {"name": "RTX 3090", "gb": 24, "usd_per_hour": 0.50},
+   {"name": "RTX 4090", "gb": 24, "usd_per_hour": 0.89},
+   {"name": "RTX 5090", "gb": 32, "usd_per_hour": 1.39},
+   {"name": "A40", "gb": 48, "usd_per_hour": 0.59},
+   {"name": "RTX A6000", "gb": 48, "usd_per_hour": 0.69},
+   {"name": "L40S", "gb": 48, "usd_per_hour": 1.09},
+   {"name": "A100 PCIe", "gb": 80, "usd_per_hour": 2.09},
+   {"name": "A100 SXM", "gb": 80, "usd_per_hour": 2.19},
+   {"name": "H100 PCIe", "gb": 80, "usd_per_hour": 2.89},
+   {"name": "H100 NVL", "gb": 94, "usd_per_hour": 3.19},
+   {"name": "RTX PRO 6000", "gb": 96, "usd_per_hour": 2.69},
+   {"name": "H200", "gb": 141, "usd_per_hour": 5.29},
+   {"name": "B200", "gb": 180, "usd_per_hour": 8.99},
+   {"name": "B300", "gb": 288, "usd_per_hour": 9.29}
+  ],
+  "check": "Taipei Ledger's GPU rental index of 2026-12-17 (https://taipeiledger.com/gpu/) puts the typical on-demand GPU-cloud price at $4.50 for an H100 SXM, $5.40 for an H200, $8.50 for a B200 and $1.56 for an L40S per GPU-hour: the same range."
+ },
+ "buy": {
+  "months": 36,
+  "usd_per_kwh": 0.1805,
+  "electricity_source": "EIA Electric Power Monthly, Table 5.3, US residential average, rolling 12 months ending September 2026 (released 2026-11-24): 18.05 cents per kWh. https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3",
+  "gpu_machines": [
+   {"name": "a PC with an RTX 5060 Ti 16 GB", "gb": 16, "usd": 2599.99, "watts": 180,
+    "source": "Benchmarque GPU street-price index, December 2026: card $799.99 (US retail, 2026-12-05), rated 180 W; plus the $1,800 tower the same index uses for its RTX 5090 build. http://thebenchmarque.com/reports/benchmarque-gpu-local-ai-index-2026-12.pdf"},
+   {"name": "a PC with an RTX 4090 24 GB", "gb": 24, "usd": 6599.0, "watts": 450,
+    "source": "Benchmarque, December 2026: card $4,799 (US retail, 2026-12-05), rated 450 W; plus a $1,800 tower."},
+   {"name": "a PC with an RTX 5090 32 GB", "gb": 32, "usd": 8299.0, "watts": 650,
+    "source": "Benchmarque, December 2026, 3-year cost table: $6,499 card plus $1,800 tower, 650 W under load."},
+   {"name": "a PC with two Radeon AI PRO R9700 32 GB", "gb": 64, "usd": 5960.0, "watts": 720,
+    "source": "Benchmarque, December 2026, 3-year cost table: $3,760 for two cards plus a $2,200 tower, 720 W under load (measured)."},
+   {"name": "a workstation with an RTX PRO 6000 96 GB", "gb": 96, "usd": 17800.0, "watts": 600,
+    "source": "Benchmarque, December 2026: card $16,000 (NVIDIA list, August 2026), rated 600 W; plus a $1,800 tower."},
+   {"name": "a workstation with two RTX PRO 6000 96 GB", "gb": 192, "usd": 33800.0, "watts": 1200,
+    "source": "Two of the card above ($16,000 each, 600 W each) plus a $1,800 tower; no public price for the assembled machine."}
+  ],
+  "unified": [
+   {"name": "a 128 GB Ryzen AI Max+ mini PC (GMKtec EVO-X2)", "gb": 96, "usd": 3499.99, "watts": 120,
+    "source": "Benchmarque, December 2026: $3,499.99 (GMKtec direct store), about 96 to 112 GB usable by the GPU, 120 W under load; 256 GB/s."},
+   {"name": "a 128 GB Mac Studio M5 Max", "gb": 96, "usd": 5099.0, "watts": 125,
+    "source": "Benchmarque, December 2026: $5,099 (Apple configured price), about 96 to 112 GB wired, 125 W under load; 614 GB/s."},
+   {"name": "a 192 GB Ryzen AI Max+ PRO 495 mini PC (Bosgame M5 Max)", "gb": 160, "usd": 6199.0, "watts": null,
+    "source": "adriancollier.com, What should you buy to run local AI at home in December 2026 (2026-12-01): $6,199, up to 160 GB to the GPU; 273 GB/s."},
+   {"name": "a 512 GB Mac Studio M5 Ultra", "gb": 384, "usd": 22299.0, "watts": 480,
+    "source": "Bay Information Systems, Unified Memory for Local LLMs (2026-10-19): Apple US price $22,299 with 512 GB; 1.2 TB/s. Usable memory is Onism's default macOS share (75%); 480 W is the Mac Studio's rated maximum (PerGB)."}
+  ]
+ }
+}

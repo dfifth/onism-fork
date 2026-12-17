@@ -1,0 +1,240 @@
+"""Contract checks for the input-only rules and descriptive matched comparisons."""
+from dataclasses import replace
+import json
+from pathlib import Path
+
+import pytest
+
+from onism import advisor_lang
+from onism.advisor_tasks import analyze
+from onism.errors import ConfigError
+from onism.logs import Call, read_calls
+
+
+def example(text, **kw):
+    call = Call("private-id", "private-model", "", text, (("user", text),), "private-output",
+                50, 20, None, "private-workflow", None)
+    return replace(call, **kw)
+
+
+
+
+@pytest.mark.parametrize("text,label", [
+    ("Debug a failing test", "debugging"),
+    ("Review this diff", "code review"),
+    ("Implement a new UI", "coding"),
+    ("Prove this theorem", "math"),
+    ("…", "unknown"),
+])
+def test_labels(text, label):
+    rows, _ = analyze([example(text)], ["x"])
+    assert rows[0]["task"] == label
+
+
+def test_pre_request_decision_has_no_target_or_future_leakage():
+    call = example("Extract dates from record 103")
+    later = example("Extract dates from record 104")
+    changed = replace(call, output="[tool call] read_file", accepted=False, truth="debugging",
+                      model="different", workflow="agent-tool", output_tokens=5000)
+    rows, summary = analyze([call, later], ["x", "y"], {"1": "extraction"})
+    other, second = analyze([changed], ["x"], {"1": "extraction"})
+    assert rows[0] == other[0]
+    assert rows[0]["routine"] and not rows[0]["repeated"] and rows[1]["repeated"]
+    assert summary["tool_replies"] == 0 and second["tool_replies"] == 1
+
+
+def test_session_and_subtasks_are_distinct():
+    calls = [example("Debug this error"), example("[tool result] review this diff"),
+             example("Summarize and translate my medical file"), example("Draft a reply about today's news")]
+    rows, summary = analyze(calls, ["id"] * 4)
+    assert rows[1]["task"] == "tool use"
+    assert rows[2]["labels"] == ["summarization", "translation"]
+    assert rows[2]["sensitive"] and rows[3]["external"]
+    assert not any(r["routine"] for r in rows)
+    assert summary["session_tasks"] == {"debugging": 1}
+    assert summary["multi_request_sessions"] == 1
+
+
+def test_no_feedback_as_truth_no_secret_disclosure_and_equal_input_weight():
+    a = example("Classify private-input", truth="target", output="target", accepted=False)
+    b = replace(a, model="private-other", output="private-output", accepted=True)
+    calls = [a, a, replace(a, output="other"), b, replace(b, truth=None),
+             replace(b, messages=(("user", "private-new"),))]
+    _, summary = analyze(calls, ["private-id"] * len(calls))
+    assert summary["truth_count"] == 5 and summary["exact_matches"] == 2
+    assert summary["accepted"] == 3 and summary["feedback_count"] == 6
+    comparison, = summary["comparisons"]
+    assert comparison["matched_inputs"] == 1
+    assert comparison["a_exact_equivalents"] == pytest.approx(2 / 3)
+    assert comparison["b_exact_equivalents"] == 0
+    assert "private-" not in json.dumps(summary)
+
+
+def test_manual_correction_cannot_override_sensitivity():
+    rows, _ = analyze([example("patient record")], ["id"], {"1": "extraction"})
+    assert rows[0]["task"] == "extraction" and not rows[0]["routine"]
+    for bad in ({"1": "untrusted label"}, {"0": "question"}, {"2": "unknown"}, {"1": []}, []):
+        with pytest.raises(ConfigError):
+            analyze([example("patient record")], ["id"], bad)
+
+
+def test_indirect_cues_need_review():
+    rows, _ = analyze([example("Identify which of these are cities")], [0])
+    assert rows[0]["task"] == "classification"
+    assert not rows[0]["routine"]
+
+
+@pytest.mark.parametrize("text,label", [
+    ("9 + 12", "math"),
+    ("    def foo(x):", "coding"),
+    ("RuntimeError: interrupted", "debugging"),
+])
+def test_structural_clues(text, label, monkeypatch):
+    monkeypatch.setattr(advisor_lang, "_MODEL", {})  # the structural rules are checked on their own here
+    rows, _ = analyze([example(text)], [0])
+    assert rows[0]["task"] == label
+    if rows[0]["cue"] == "structural cue":
+        assert not rows[0]["routine"]
+
+
+def test_bare_function_stub_is_code_completion(monkeypatch):
+    monkeypatch.setattr(advisor_lang, "_MODEL", {})
+    stub = 'from typing import List\n\n\ndef total(xs: List[int]) -> int:\n    """ Sum the list. """\n'
+    rows, _ = analyze([example(stub), example("def total(xs):\n    return sum(xs)")], [0, 1])
+    assert rows[0]["task"] == "code completion" and rows[0]["cue"] == "structural cue"
+    assert rows[1]["task"] == "coding"
+
+
+def test_repetition_and_similar_wording_are_separate():
+    base = "Extract totals for every invoice in "
+    calls = [example(base + city) for city in ("Paris", "London", "Paris")]
+    rows, summary = analyze(calls, ["one", "one", "two"])
+    assert [r["cluster"] for r in rows] == [1, 1, 1]
+    assert [r["repeated"] for r in rows] == [False, False, True]
+    # An unreliable label alone never makes work routable, and three repeats are too few to route by repetition.
+    assert [r["automation_candidate"] for r in rows] == [False, False, False]
+    rows, summary = analyze(calls, ["one", "one", "two"], {"1": "extraction", "2": "extraction", "3": "extraction"})
+    assert [r["automation_candidate"] for r in rows] == [False, False, True]
+    assert summary["clusters"] == [dict(task="extraction", requests=3, tokens=210, sessions=2, first_request=1)]
+    assert "Paris" not in json.dumps(summary)
+    assert rows[:2] == analyze(calls[:2], ["one", "one"], {"1": "extraction", "2": "extraction"})[0]
+
+
+def test_complexity_guard_uses_constraints_and_prior_turns():
+    a = example("Extract dates " + "x" * 5000)
+    b = example("Extract dates and then reconcile differences")
+    c = example("Translate my password")
+    rows, summary = analyze([a, b, c], [1, 2, 3], {"1": "extraction"})
+    assert rows[0]["routine"]
+    assert rows[1]["task"] == "extraction" and not rows[1]["routine"]
+    assert rows[2]["sensitive"] and not rows[2]["routine"]
+    assert summary["difficulty"] == {"elevated": 1, "routine candidate": 1, "uncertain": 1}
+
+
+def test_paired_sensitivity_and_overlap_exclude_conflicts():
+    calls = []
+    for i, (a, b) in enumerate([(True, True), (True, False), (False, True), (True, True)]):
+        call = example(f"Classify {i}", truth="yes", output="yes" if a else "no")
+        calls.append(call)
+        calls.append(replace(call, model="other", output="yes" if b else "no", truth="yes" if i < 3 else "no"))
+    calls.append(example("Classify 4", truth="yes", output="yes"))
+    _, summary = analyze(calls, list(range(len(calls))))
+    pair, = summary["comparisons"]
+    assert summary["conflicting_targets"] == 1
+    assert pair["a_labeled_inputs"] == 4 and pair["b_labeled_inputs"] == 3
+    assert pair["matched_inputs"] == 3 and pair["a_higher"] == pair["b_higher"] == pair["ties"] == 1
+    assert pair["gap_a_minus_b"] == 0 and pair["leave_one_out_gap"] == [-0.5, 0.5]
+
+
+def _plain(text, sid=0, **kw):
+    return Call("id", "model", "", text, (("user", text),), "out", 5, 5, None, "wf", None)
+
+
+def test_detail_mode_only_adds_fields():
+    calls = [_plain("Classify the sentiment of this review: fine"), _plain("Look at the attached screenshot and fix the failing tests across the repo")]
+    base, _ = analyze(calls, [0, 1])
+    rich, _ = analyze(calls, [0, 1], detail=True)
+    for a, b in zip(base, rich):
+        assert {k: v for k, v in b.items() if k in a} == a
+        assert set(b) - set(a) == {"label_details", "model_suggestion", "follows_session_objective", "indicators"}
+    assert not any("indicators" in row for row in base)
+
+
+def test_detail_lists_label_cue_and_confidence(monkeypatch):
+    import json
+    from onism import advisor_lang
+    raw = json.loads(advisor_lang.MODEL_PATH.read_text(encoding="utf-8"))
+    raw.pop("suppressed", None)
+    monkeypatch.setattr(advisor_lang, "_MODEL", advisor_lang.parse_model(raw))
+    rows, _ = analyze([_plain("Write a function that parses dates")], [0], detail=True)
+    for item in rows[0]["label_details"]:
+        assert set(item) == {"label", "cue", "confidence"} and item["cue"] == "prompt" and item["confidence"] is None
+    rows, _ = analyze([_plain("Find the value of x if 2x + 5 = 3")], [0], detail=True)
+    assert rows[0]["cue"] == "task model" and 0.5 < rows[0]["label_details"][0]["confidence"] <= 1
+    assert rows[0]["model_suggestion"]["label"] == rows[0]["task"]
+
+
+def test_corrections_appear_in_detail():
+    rows, _ = analyze([_plain("Write a poem")], [0], {"1": "conversation"}, detail=True)
+    assert rows[0]["label_details"] == [dict(label="conversation", cue="manual correction", confidence=None)]
+
+
+def test_session_objective_flag():
+    calls = [_plain("Summarize this report"), _plain("Translate it into German"), _plain("Summarize the second one")]
+    rows, _ = analyze(calls, [7, 7, 7], detail=True)
+    assert [r["follows_session_objective"] for r in rows] == [True, False, True]
+
+
+def test_indicators_are_explainable_and_conservative():
+    simple, hard, media = analyze([
+        _plain("Classify the sentiment of this review: fine"),
+        _plain("First, find the root cause across the repo. Then fix it step by step and run the tests until they pass.\n1. a\n2. b\n3. c"),
+        _plain("Extract the total from the attached invoice image"),
+    ], [0, 1, 2], detail=True)[0]
+    assert simple["indicators"]["small_model_suitability"]["level"] == "plausible"
+    assert simple["indicators"]["modality_requirement"]["level"] == "text"
+    assert hard["indicators"]["complexity"]["level"] in ("medium", "high") and hard["indicators"]["complexity"]["signals"]
+    assert hard["indicators"]["small_model_suitability"]["level"] != "plausible"
+    assert media["indicators"]["modality_requirement"]["level"] == "needs image or file"
+    assert media["indicators"]["small_model_suitability"]["level"] == "unlikely"
+    for row in (simple, hard, media):
+        for name, value in row["indicators"].items():
+            assert "level" in value and "signals" in value, name
+
+
+def test_labels_file_corrects_categories_end_to_end(tmp_path):
+    import json
+    from onism import cli
+    data = tmp_path / "h.jsonl"
+    data.write_text("".join(json.dumps(dict(id=str(i), prompt=f"Please look at item {i}", output="ok", model="gpt-4o",
+                    usage=dict(prompt_tokens=100, completion_tokens=10))) + "\n" for i in range(3)))
+    labels = tmp_path / "labels.json"
+    labels.write_text(json.dumps({"1": "extraction", "2": "bogus"}))
+    assert cli.main(["analyze", str(data), "--labels", str(labels), "--out", str(tmp_path / "bad"), "--monthly", "5"]) != 0
+    labels.write_text(json.dumps({"overrides": {"1": "extraction"}}))
+    assert cli.main(["analyze", str(data), "--labels", str(labels), "--out", str(tmp_path / "ok"), "--monthly", "5", "--explain-labels"]) == 0
+    rows = json.loads((tmp_path / "ok" / "report.json").read_text())["tasks"]["requests"]
+    assert rows[0]["task"] == "extraction" and rows[0]["cue"] == "manual correction" and rows[0]["label_details"]
+
+
+def _task(text):
+    from onism.logs import Call
+    from onism import advisor_tasks
+    return advisor_tasks._signals(Call(call_id="1", model="m", system="", prompt=text, messages=(("user", text),), output="",
+                                       input_tokens=0, output_tokens=0, timestamp=0., workflow="chat", accepted=None), None)["task"]
+
+
+def test_words_that_also_mean_something_else_do_not_make_a_coding_math_or_analysis_label():
+    # Fixed on 2026-12-17 from counts on hand-labeled real prompts (WildChat) and checked on WildBench v2.
+    assert _task("Write a script for a short film about two old friends meeting again") != "coding"
+    assert _task("How would my cat react to a new puppy in the house?") != "coding"
+    assert _task("Which computer is best for video editing on a budget?") != "math"
+    assert _task("My wallpaper is 1920x1080, from 2020-2023 I used a smaller one") != "math"
+    assert _task("I excel at swimming, give me a weekly plan") != "analysis"
+
+
+def test_the_same_words_in_their_technical_sense_still_label_the_task():
+    assert _task("Write a python script that renames every file in a folder") == "coding"
+    assert _task("Build a React component for a login form") == "coding"
+    assert _task("Calculate 12 * 7 and then 3 + 4") == "math"
+    assert _task("Make a chart in Excel of my monthly sales") == "analysis"

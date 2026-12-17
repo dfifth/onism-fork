@@ -1,0 +1,203 @@
+{
+ "kind": "onism-long-context-terms",
+ "retrieved": "2026-12-17",
+ "note": "Whether a hosted model's list price holds for very long prompts, from each provider's own pricing page. The bundled catalog's prices come from a public model list that does not say; without this, a prompt over 200,000 tokens on such a model is left unpriced. Only the prompt-length terms are taken from here: the base prices stay the catalog's.",
+ "models": {
+  "openai/gpt-6.2-astra": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 16.0,
+    "output": 60.0,
+    "cached": 0.8,
+    "cache_write_5m": 20.0,
+    "cache_write_1h": 40.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6.2-sol": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 4.0,
+    "output": 15.0,
+    "cached": 0.2,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 10.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6-astra": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 20.0,
+    "output": 75.0,
+    "cached": 2.0,
+    "cache_write_5m": 25.0,
+    "cache_write_1h": 50.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6.1-sol": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 4.0,
+    "output": 15.0,
+    "cached": 0.2,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 10.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6.1-terra": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 2.0,
+    "output": 7.5,
+    "cached": 0.1,
+    "cache_write_5m": 2.5,
+    "cache_write_1h": 5.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6-luna": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 0.2,
+    "output": 0.75,
+    "cached": 0.02,
+    "cache_write_5m": 0.25,
+    "cache_write_1h": 0.5
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-6-sol": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 4.0,
+    "output": 15.0,
+    "cached": 0.4,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 10.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-5.6-sol": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 10.0,
+    "output": 45.0,
+    "cached": 1.0,
+    "cache_write_5m": 12.5,
+    "cache_write_1h": 25.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-5.6-terra": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 4.0,
+    "output": 18.0,
+    "cached": 0.4,
+    "cache_write_5m": 5.0,
+    "cache_write_1h": 10.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "openai/gpt-5.6-luna": {
+   "tier_start": 272000,
+   "over_tier_price": {
+    "input": 0.4,
+    "output": 1.8,
+    "cached": 0.04,
+    "cache_write_5m": 0.5,
+    "cache_write_1h": 1.0
+   },
+   "long_context": "tiered: prompts over 272,000 input tokens pay the long-context prices for the whole request",
+   "source": "https://developers.openai.com/api/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing table (standard tier, short and long context columns), and each model page: prompts with more than 272K input tokens are priced at 2x input and 1.5x output for the full request."
+  },
+  "minimax/minimax-m3": {
+   "tier_start": 512000,
+   "over_tier_price": {
+    "input": 0.6,
+    "output": 2.4,
+    "cached": 0.12,
+    "cache_write_5m": null,
+    "cache_write_1h": null
+   },
+   "long_context": "tiered: prompts over 512k input tokens pay the higher prices",
+   "source": "https://platform.minimax.io/docs/pricing",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing overview, standard tier: MiniMax-M3 <= 512k input tokens $0.30 input, $1.20 output, $0.06 cache read; > 512k input tokens $0.60, $2.40, $0.12 (permanent 50% off). 512k is read as 512,000 tokens, so a prompt near the boundary is priced at the higher tier."
+  },
+  "z-ai/glm-5.3": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "as_of": "2026-12-16",
+   "evidence": "Official pricing page lists one input, cached input and output price per model, with no prompt-length tiers."
+  },
+  "z-ai/glm-5.3-flash": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "as_of": "2026-12-16",
+   "evidence": "Official pricing page lists one input, cached input and output price per model, with no prompt-length tiers."
+  },
+  "z-ai/glm-5.2": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "as_of": "2026-12-16",
+   "evidence": "Official pricing page lists one input, cached input and output price per model, with no prompt-length tiers."
+  },
+  "z-ai/glm-5.1": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "as_of": "2026-12-16",
+   "evidence": "Official pricing page lists one input, cached input and output price per model, with no prompt-length tiers."
+  },
+  "z-ai/glm-5": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://docs.z.ai/guides/overview/pricing",
+   "as_of": "2026-12-16",
+   "evidence": "Official pricing page lists one input, cached input and output price per model, with no prompt-length tiers."
+  },
+  "deepseek/deepseek-v4-flash": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://api-docs.deepseek.com/quick_start/pricing",
+   "as_of": "2026-12-04",
+   "evidence": "Official models and pricing page: prices per 1M tokens by cache hit, cache miss and output, with peak and off-peak rates and no prompt-length tiers; the legacy name deepseek-v4-flash is served and billed as the Flash model."
+  },
+  "moonshotai/kimi-k2.7-code": {
+   "long_context": "flat: one price across the model's whole context window",
+   "source": "https://platform.moonshot.ai/docs/pricing/chat-k27-code",
+   "as_of": "2026-12-17",
+   "evidence": "Official pricing page: one price per 1M tokens (cache hit $0.19, cache miss $0.95, output $4.00) for the whole 262,144-token window."
+  }
+ }
+}
