@@ -192,11 +192,11 @@ def test_request_id_overlap_and_partial_sessions(tmp_path):
 def test_size_limits_are_named_in_the_answer(tmp_path, monkeypatch, capsys):
     """A history made only of files over the per-file limit says so, instead of reading as an empty history."""
     from onism import advisor_sources, cli
-    write(tmp_path / "big.jsonl", dict(prompt="X" * 1000, output="World"))
+    (tmp_path / "big.json").write_text(json.dumps([dict(prompt="X" * 1000, output="World")]))
     monkeypatch.setattr(advisor_sources, "MAX_FILE", 100)
     assert cli.main(["analyze", str(tmp_path), "--monthly", "0", "--non-interactive"]) == 0
     out = capsys.readouterr().out
-    assert "per-file limit was not read" in out and "--additional-suffix=.jsonl" in out
+    assert "per-file limit was not read" in out and "big.json > big.jsonl" in out
 
 
 def test_a_spent_total_budget_is_not_called_an_oversized_file(tmp_path, monkeypatch):
@@ -207,3 +207,32 @@ def test_a_spent_total_budget_is_not_called_an_oversized_file(tmp_path, monkeypa
     monkeypatch.setattr(advisor_sources, "MAX_TOTAL", size * 5 // 2)   # reading charges about twice a file's size: room for one
     calls, stats = read([tmp_path])
     assert len(calls) == 1 and not stats.get("oversized_files") and stats["limit_reached"] == 1
+
+
+
+def test_a_json_lines_file_over_the_per_file_limit_is_read_a_line_at_a_time(tmp_path, monkeypatch):
+    """The same calls and counts as a small file, so a session spread over the file's lines stays whole."""
+    from onism import advisor_sources
+    import dataclasses
+    rows = [dict(id=str(i), model="m", prompt=f"Question {i} " + "x" * 50, output="ok") for i in range(30)]
+    write(tmp_path / "big.jsonl", *rows)
+    whole = read([tmp_path])
+    monkeypatch.setattr(advisor_sources, "STREAM_ABOVE", 100)
+    streamed = read([tmp_path])
+    assert len(streamed[0]) == 30 and [dataclasses.asdict(c) for c in streamed[0]] == [dataclasses.asdict(c) for c in whole[0]]
+    assert streamed[1] == whole[1]
+
+
+def test_a_streamed_file_still_keeps_the_line_and_total_limits(tmp_path, monkeypatch):
+    from onism import advisor_sources
+    write(tmp_path / "a.jsonl", *[dict(id=str(i), prompt=f"Q {i}", output="ok") for i in range(50)])
+    monkeypatch.setattr(advisor_sources, "STREAM_ABOVE", 10)
+    monkeypatch.setattr(advisor_sources, "MAX_FILE", 40)   # every line is longer than this
+    calls, stats = read([tmp_path])
+    assert not calls and stats["oversized_files"] == 1
+    monkeypatch.setattr(advisor_sources, "MAX_FILE", 32 << 20)
+    size = (tmp_path / "a.jsonl").stat().st_size
+    from collections import Counter
+    counts = Counter()
+    grown = advisor_sources._streamed_lines(tmp_path / "a.jsonl", size // 2, counts)   # the file grew past what was checked
+    assert grown is not None and 0 < len(grown[0]) < 50 and grown[1] <= size // 2 and counts["limit_reached"] == 1

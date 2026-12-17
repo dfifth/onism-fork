@@ -377,15 +377,17 @@ def size_limit_notes(stats):
     out = []
     if stats.get("oversized_files"):
         n = stats["oversized_files"]
-        out.append(f"{files(n)} over the {mib} MiB per-file limit {'was' if n == 1 else 'were'} not read. Split a large "
-                   f"log by line into parts under {mib} MiB that keep its file ending, in a new folder, and analyze that "
-                   "(for example `split -l 20000 --additional-suffix=.jsonl big.jsonl parts/part-`).")
+        out.append(f"{files(n)} over the {mib} MiB per-file limit {'was' if n == 1 else 'were'} not read. JSON Lines files "
+                   "of any size are read, but a JSON file is read whole. If it holds a list of records, such as a chat export, "
+                   "write it as JSON Lines, one record a line, and analyze that: `python3 -c \"import json,sys; d=json.load(open("
+                   "sys.argv[1])); [print(json.dumps(r)) for r in (d if isinstance(d, list) else [d])]\" big.json > big.jsonl`.")
     if stats.get("oversized_members"):
         out.append(f"{files(stats['oversized_members'])} inside an archive over the {mib} MiB limit were not read. "
                    "Unpack the archive and analyze the folder.")
     if stats.get("limit_reached"):
         out.append(f"Reading stopped at the limit of {advisor_sources.MAX_FILES:,} files or "
-                   f"{advisor_sources.MAX_TOTAL >> 20} MiB in all, so later files were not read. Analyze fewer folders at a time.")
+                   f"{advisor_sources.MAX_TOTAL >> 20} MiB in all, so the rest was not read and the answer covers only what was. "
+                   "Analyze fewer folders, or a shorter stretch of a long log, at a time.")
     return out
 
 

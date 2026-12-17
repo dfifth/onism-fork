@@ -207,22 +207,62 @@ def _spliced(line):
     return None
 
 
+LINES = (".jsonl", ".ndjson")
+STREAM_ABOVE = MAX_FILE   # bytes: a JSON Lines file larger than this is read a line at a time
+
+
+def _line_rows(lines, counts):
+    rows = []
+    for line in lines:
+        if len(rows) >= MAX_ROWS:
+            counts["oversized_documents"] += 1
+            break
+        if line.strip():
+            try:
+                rows.append(json.loads(line))
+            except BAD_ROW:
+                counts["malformed"] += 1
+                rescued = _spliced(line)
+                if rescued is not None:
+                    rows.append(rescued)
+    return rows
+
+
+def _streamed_lines(path, budget, counts):
+    """(rows, bytes read, digest) of a JSON Lines file over the per-file limit, read a line at a time so that the file is never
+    held whole; or None when one line is itself over the per-file limit. The file stays one document, so a session spread
+    over its lines stays whole. The total budget and the row limit bound it as they bound small files."""
+    digest, read, lines = hashlib.sha256(), [0], []
+
+    def each(f):
+        while True:
+            line = f.readline(MAX_FILE + 1)
+            if not line:
+                return
+            if len(line) > MAX_FILE and not line.endswith(b"\n"):
+                raise _TooLong()
+            if read[0] + len(line) > budget:   # an app still writing the file can grow it past what was checked
+                counts["limit_reached"] += 1
+                return
+            digest.update(line)
+            read[0] += len(line)
+            yield line
+
+    try:
+        with path.open("rb") as f:
+            rows = _line_rows(each(f), counts)
+    except _TooLong:
+        return None
+    return rows, read[0], digest.hexdigest()
+
+
+class _TooLong(Exception):
+    pass
+
+
 def _records(path, raw, counts):
-    if path.suffix.lower() in (".jsonl", ".ndjson"):
-        rows = []
-        for line in io.BytesIO(raw):
-            if len(rows) >= MAX_ROWS:
-                counts["oversized_documents"] += 1
-                break
-            if line.strip():
-                try:
-                    rows.append(json.loads(line))
-                except BAD_ROW:
-                    counts["malformed"] += 1
-                    rescued = _spliced(line)
-                    if rescued is not None:
-                        rows.append(rescued)
-        return rows
+    if path.suffix.lower() in LINES:
+        return _line_rows(io.BytesIO(raw), counts)
     data = json.loads(raw)
     if isinstance(data, dict) and isinstance(data.get("data"), list):
         data = data["data"]
@@ -1871,8 +1911,9 @@ def read(paths, roots=None):
                 calls[-1] = replace(call, workflow=SUBAGENT + call.workflow)
             prints[_fingerprint(call)].add("api" if adapter in API_ADAPTERS else "app")
 
-    def document_rows(path, document, prefix):
-        """Rows and metadata records of one document, or None when it was fully handled."""
+    def document_rows(path, document, prefix, streamed=None):
+        """Rows and metadata records of one document, or None when it was fully handled. `streamed` holds the rows of a JSON
+        Lines file read a line at a time, in place of `document`."""
         name = path.name.lower()
         if path.suffix.lower() == ".csv":
             table = advisor_metadata.usage_totals_from_csv(document, counts, MAX_ROWS)
@@ -1893,7 +1934,7 @@ def read(paths, roots=None):
                 info["ignored_log_files"] += 1
             metadata.extend(records)
             return []
-        rows = _records(path, document, counts)
+        rows = streamed if streamed is not None else _records(path, document, counts)
         if rows and advisor_webevents.is_web_events(rows):
             info["new_format_records"] += len(rows)
             web_pool.append((path, rows))  # joined after every file is read, so saved pages can be merged
@@ -1960,11 +2001,38 @@ def read(paths, roots=None):
                         ingest_rows(path, [row], _digest(path.name, row["info"]["id"]))
                     continue
                 size = path.stat().st_size
+                streams = size > STREAM_ABOVE and path.suffix.lower() in LINES
+                if size > budget[0] and not (streams and budget[0] > 0):   # the total budget is spent
+                    counts["limit_reached" if size <= MAX_FILE or streams else "oversized_files"] += 1
+                    continue
+                if streams:   # read up to what the budget holds, as reading stops between files at the limit
+                    streamed = _streamed_lines(path, budget[0], counts)
+                    if streamed is None:
+                        counts["oversized_files"] += 1
+                        continue
+                    rows, used, prefix = streamed
+                    budget[0] -= used
+                    try:
+                        rows = document_rows(path, b"", prefix, streamed=rows)
+                        if rows:
+                            found_meta, rows = advisor_metadata.split(rows, counts)
+                            metadata.extend(found_meta)
+                    except BAD_ROW:
+                        counts["malformed"] += 1
+                        continue
+                    if rows is None:
+                        continue
+                    counts["read_files"] += 1
+                    if not rows:
+                        continue
+                    if counts["source_records"] + len(rows) > 5 * MAX_ROWS:
+                        counts["limit_reached"] += 1
+                        continue
+                    counts["source_records"] += len(rows)
+                    ingest_rows(path, rows, prefix)
+                    continue
                 if size > MAX_FILE:
                     counts["oversized_files"] += 1
-                    continue
-                if size > budget[0]:   # under the per-file limit, but the total budget is spent
-                    counts["limit_reached"] += 1
                     continue
                 with path.open("rb") as f:
                     raw = f.read(MAX_FILE + 1)
