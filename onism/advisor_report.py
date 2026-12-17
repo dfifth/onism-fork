@@ -107,6 +107,25 @@ def _md(value):
     return re.sub(r"([\\|`*_[\]#])", r"\\\1", escape(_plain(value), quote=False))
 
 
+def speed_lines(v):
+    """What a quality check measured of the candidate's speed, one line per workflow. A hand-edited value that is not a
+    positive number is left out."""
+    cand = v.get("candidate") or {}
+    where = "on this computer" if cand.get("route") == "local" else "from its endpoint"
+    out = []
+    for w in v.get("workflows") or ():
+        rate, n = w.get("output_tokens_per_second"), w.get("speed_calls")
+        if type(rate) not in (int, float) or not rate > 0 or type(n) is not int or n < 1:
+            continue
+        median = w.get("median_ms")
+        call = f", median call {median / 1000:.1f} s" if type(median) in (int, float) and median >= 0 else ""
+        basis = ("SIMULATED by a fake backend, not a measurement" if v.get("provenance") == "simulated"
+                 else "MEASURED end to end, prompt reading included; an agent job makes many such calls in a row")
+        out.append(f"Speed {where}, {w.get('id', '?')}: {rate:,.1f} output tokens a second over {n} "
+                   f"{'call' if n == 1 else 'calls'}{call}. {basis}.")
+    return out
+
+
 def validation_notes(report):
     """One line for each validation count that was not used, naming its file, its counts and why. Empty when all were used."""
     out = []
@@ -997,6 +1016,7 @@ def summary(report):
             cand = v.get("candidate") or {}
             lines += _wrap([f"  File {v.get('file', '?')}: {cand.get('model', 'unknown')} ({cand.get('route', 'unknown')}) "
                             f"{u['successes']}/{u['total']} for {u['task']}, used." for u in v.get("used") or ()])
+            lines += _wrap(["  " + x for x in speed_lines(v)])
         lines += _wrap(["  " + n for n in validation_notes(report)])
     prov = report.get("provenance")
     if prov and prov["authorized_http_sources"]:
@@ -1102,7 +1122,7 @@ def _sections(r):
         cand = v.get("candidate") or {}
         yield "Quality check on your own requests", [
             f"Candidate {cand.get('model', 'unknown')} ({cand.get('route', 'unknown')}). Counts are MEASURED only for these request types.",
-            *v.get("notes", []), *validation_notes({"validation": [v]})], ("Workflow", "Task", "Check", "Sent", "Errors"), [
+            *v.get("notes", []), *validation_notes({"validation": [v]}), *speed_lines(v)], ("Workflow", "Task", "Check", "Sent", "Errors"), [
             (w["id"], w["task"], w.get("method", "—"), str(w.get("sent", 0)), str(w.get("errors", 0))) for w in v.get("workflows", [])]
     stale = stale_data(r)
     yield "Limits of this answer", [*r.get("limitations", []), *([stale] if stale else [])], (), []
