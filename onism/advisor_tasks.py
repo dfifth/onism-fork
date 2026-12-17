@@ -1,5 +1,6 @@
 """Private, rule-based task signals. Only the request side enters routing decisions."""
 
+import functools
 import json
 import re
 from pathlib import Path
@@ -85,6 +86,15 @@ _ROUTINE = {"classification", "extraction", "translation", "summarization", "edi
 _RISK = re.compile(r"\b(?:confidential|private|medical|patient|passport|password|secret|ssn|"
                    r"bank account|credit card|personal data|legal advice|diagnos\w*|salary|"
                    r"api[_ -]?key|sensitive)\b|\S@\S", re.I)
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def _risky(text):
+    """Whether `text` names sensitive material. Cached by text: each call of an agent session carries every earlier message
+    of that session, so without the cache a session's check grows with the square of its length."""
+    return bool(_RISK.search(text))
+
+
 _CORRECTION = re.compile(r"\b(?:wrong|try again|incorrect|still (?:broken|fails)|you missed)\b", re.I)
 _EXTERNAL = re.compile(r"\b(?:latest|today|current news|web search|browse|search online)\b", re.I)
 
@@ -129,7 +139,7 @@ def _signals(call, override):
     prompt = call.prompt
     tool = any(role in ("function", "tool") or TOOL_CALL in text or TOOL_RESULT in text
                or text.startswith("The assistant had these tools:") for role, text in call.messages)
-    sensitive = any(_RISK.search(text) for _, text in call.messages) or bool(_RISK.search(system + "\n" + prompt))
+    sensitive = any(_risky(text) for _, text in call.messages) or bool(_RISK.search(system + "\n" + prompt))
     correction = bool(_CORRECTION.search(prompt))
     external = bool(_EXTERNAL.search(prompt))
     followup = any(role == "assistant" for role, _ in call.messages)

@@ -80,12 +80,30 @@ PATTERNS = (
 )
 
 
+# Patterns every match of which contains one of these words, ignoring case: a text with none of them skips the pattern. The
+# named-secret patterns are the slowest to search, and most text holds none of the words.
+_NAME_WORDS = ("api", "secret", "token", "passw", "pwd", "credential", "private", "auth", "access")
+_REQUIRES = {pattern: (_NAME_WORDS if NAME in pattern.pattern else ("passw", "pwd"))
+             for kind, pattern, _, _ in PATTERNS if kind == "named secret"}
+
+
+def _folded(text):
+    # Case-insensitive matching maps dotless i to i, which casefold keeps apart.
+    return text.casefold().replace("\u0131", "i")
+
+
 def _matches(text):
     """The kind of every built-in pattern that matches, in order of PATTERNS and without repeats."""
     kinds = []
+    folded = None
     for kind, pattern, group, accept in PATTERNS:
         if kind in kinds:
             continue
+        words = _REQUIRES.get(pattern)
+        if words:
+            folded = _folded(text) if folded is None else folded
+            if not any(w in folded for w in words):
+                continue
         for match in pattern.finditer(text):
             if accept is None or accept(match.group(group)):
                 kinds.append(kind)

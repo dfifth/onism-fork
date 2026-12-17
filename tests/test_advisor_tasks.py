@@ -238,3 +238,27 @@ def test_the_same_words_in_their_technical_sense_still_label_the_task():
     assert _task("Build a React component for a login form") == "coding"
     assert _task("Calculate 12 * 7 and then 3 + 4") == "math"
     assert _task("Make a chart in Excel of my monthly sales") == "analysis"
+
+
+def test_sensitive_check_of_a_long_session_is_linear():
+    """Each call of an agent session carries every earlier message; the sensitive-text check runs once per distinct text."""
+    from onism.advisor_tasks import _risky
+    _risky.cache_clear()
+    history = [("user", f"step {i} output " * 50) for i in range(300)]
+    for n in range(1, len(history) + 1):
+        any(_risky(text) for _, text in history[:n])
+    assert _risky.cache_info().misses == len(history)
+
+
+def test_named_secret_prefilter_keeps_every_match():
+    from onism import sensitive
+    texts = ["db_password = 'Xk9!pq2Lm7'", "PASSWD: Zq8mT3vLp9", "my_api_key=AbC123xyz789QwErTy456",
+             "\u017fecret_value = aB3dE5gH7jK9mN1pQ3", "ACCESS_KEY: aB3dE5gH7jK9mN1pQ3sT5", "plain text"]
+    required = dict(sensitive._REQUIRES)
+    try:
+        sensitive._REQUIRES.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._REQUIRES.update(required)
+    assert [sensitive._matches(t) for t in texts] == unfiltered
+    assert unfiltered[0] == ["named secret"] and unfiltered[-1] == []
