@@ -349,3 +349,28 @@ def test_cues_match_lower_cased_text_as_they_did_ignoring_case():
 
     assert [advisor_lang.folded_matches(t) for t in texts] == [ignoring_case(t) for t in texts]
     assert sum(map(bool, map(ignoring_case, texts))) > 1500
+
+
+@pytest.mark.parametrize("text,wrong,right", [
+    ("As a prompt generator you will create image prompts for the AI to visualize. Concept: a lighthouse", "analysis", None),
+    ("Visualize the sales data by month", None, "analysis"),
+    ("Write a product title, no html or formatting, only plain text", "coding", None),
+    ("Write an html page with a contact form", None, "coding"),
+    ("Giant pandas primarily eat bamboo. Write a paragraph about them", "coding", None),
+    ("Group the rows by country using pandas", None, "coding"),
+    ("Her coordination fails and the waves crash on the shore. Continue the story", "debugging", None),
+    ("My build fails to compile after the upgrade", None, "debugging"),
+    ("She walks to the cafe each day and the schedule never changes. Write the next scene", "automation", None),
+    ("Write a script to back up my photos folder every night", None, "automation"),
+    ("I collected the blue goo for research. Continue the scene", "research", None),
+    ("Find peer-reviewed sources on sleep and memory", None, "research"),
+    ("I want to create a process that randomly generates terrain", "agent", None),
+    ("Review the provided character profiles and suggest improvements", "code review", None),
+    ("What's the formula for the area of a square?", "document processing", None),
+    ("Which of the following defines an array in programming?", "classification", None),
+    ("Which of these are mammals: dog, shark, bat, eel", None, "classification"),
+])
+def test_cues_found_wrong_on_ai_labeled_real_prompts(text, wrong, right):
+    # Found on 2026-12-17 on the tuning half of an AI-labeled WildChat sample (bench/labels); checked on its held-out half.
+    task = _task(text)
+    assert task != wrong if wrong else task == right

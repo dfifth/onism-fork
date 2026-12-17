@@ -15,12 +15,12 @@ from .sessions import TOOL_CALL, TOOL_RESULT
 # Order breaks ties at the same position. Earlier instructions outrank quoted material.
 _RULES = {
     "agent": r"autonomous|multi[- ]step|run (?:the )?tests|across (?:the )?(?:repo|files)",
-    "debugging": r"debug(?:ging)?|traceback|exception|stack trace|fails?|failing|crash(?:es)?|fix (?:the |this |a )?(?:bug|error)",
+    "debugging": r"debug(?:ging)?|traceback|exception|stack trace|(?:tests?|builds?|it|code|script|program|query|request|install(?:ation)?|command|function|deploy(?:ment)?|import|compil(?:e|ation)|app|server|pipeline|job|login|connection)\s+(?:fails?|failing|failed|crash(?:es|ed)?)|fails? to (?:compile|run|start|build|load|install|connect|import|parse|open|launch)|failing (?:tests?|builds?|jobs?|checks?)|crash(?:es|ed|ing)? (?:on|at|during|after) (?:startup|start|launch|boot|load|loading|open|opening|exit)|keeps? crashing|fix (?:the |this |a )?(?:bug|error)",
     "code review": r"code review|review (?:the |this |my )?(?:diff|code|pr|pull request)",
     "refactoring": r"refactor(?:ing)?|restructure",
     "architecture": r"architecture|system design|design (?:the |a )?(?:system|api|database)",
     "code completion": r"autocomplete|complete (?:the |this )?(?:code|function|method)",
-    "research": r"research|literature review|sources|citations?|peer.reviewed",
+    "research": r"(?:do|conduct|carry out|help me|can you|please)\s+(?:some\s+|a\s+|the\s+)?research|research (?:papers?|articles?|studies)|literature review|peer.reviewed|(?:find|cite|give me|list|provide|suggest)\s+(?:\w+\s+){0,2}(?:sources|citations|references)",
     "math": r"derive|prove|integrate|solve|equation|theorem|probability",
     "analysis": r"analy[sz]e|data analysis|correlation|regression|dataset|statistics",
     "classification": r"classify|classification|categorize|label|triage|sentiment",
@@ -31,7 +31,7 @@ _RULES = {
     "documentation": r"documentation|readme|docstrings?|document (?:the |this )?(?:code|api)",
     "writing": r"draft (?:an?|the|my)|compose (?:an?|the|my)|poem|short story|write (?:an? )?(?:email|reply|letter)",
     "explanation": r"explain|how does|walk me through",
-    "automation": r"automate|batch process|schedule|cron",
+    "automation": r"automate|batch process|schedule (?:a |the |this )?(?:job|task|script|backup|workflow|report|email)s?|cron",
     "coding": r"implement|generate code|code|python|javascript|typescript|rust|function|sql|\w+\.(?:py|js|rs|go|ts|java)",
     "tool use": r"use (?:a |the )?tool|search files|read file|tool call|tool result",
 }
@@ -45,7 +45,7 @@ _RULES = {label: re.compile(r"\b(?:" + expr + r")\b", re.I) for label, expr in _
 # Weaker descriptions observed on the development fold. These can suggest a
 # category for review but cannot on their own authorize a cheaper route.
 _INDIRECT = {
-    "classification": r"identify which|which of (?:these|the following)|each of the following|group (?:these|the following)",
+    "classification": r"identify which|which of (?:these|the following) (?:\w+ )?(?:are|belong)|each of the following|group (?:these|the following)",
     "extraction": r"from the passage|comma[ -]separated|separate them with|list the names of",
     "summarization": r"key (?:points|takeaways)|main (?:points|ideas)|in your own words|from the given text",
     "writing": r"write an?|imagine you are|letter to|diary entry|make up a|short fiction|bedtime story",
