@@ -977,7 +977,8 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
     step_context = _p90(sizes)
     out = dict(steps=handed, step_context_p90=step_context, saved_share=[round(x, 4) for x in share],
                measured=dict(helper=measured["helper"], samples=measured["samples"], report_share=measured["report_share"],
-                             facts_kept=measured.get("facts_kept"), by_kind=measured.get("by_kind") or {}) if measured else None,
+                             facts_kept=measured.get("facts_kept"), by_kind=measured.get("by_kind") or {},
+                             **({"speed": measured["speed"]} if measured.get("speed") else {})) if measured else None,
                saved_per_30_days=[round(x * scale, 2) if scale is not None else None for x in saved], tools=tools[:8], helpers=[],
                reasons=[])
     out["cost_parts"] = {k: round(parts[k] / spent, 4) for k in ("answers", "reread", "long_outputs", "writes", "new")}
@@ -1093,16 +1094,18 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
     if measured and measured.get("local") and measured.get("facts_kept") is not None and verdict in ("measure first", "frontier"):
         # Your own measurement of a helper you run settles what public tests could not.
         kept, tag = measured["facts_kept"], measured.get("helper")
+        speed = measured.get("speed")
+        pace = (f" It wrote {speed['output_tokens_per_second']:,.1f} output tokens a second on this computer, end to end." if speed else "")
         if kept >= KEEP_MIN:
             verdict = "hybrid"
             r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts (Onism wants "
-                     f"{KEEP_MIN:.0%}), so it takes the long steps.")
+                     f"{KEEP_MIN:.0%}), so it takes the long steps." + pace)
             out["helpers"].insert(0, dict(kind="owned, measured", model=tag, fits_here=True, net_share=out["saved_share"]))
             out.update(model=tag, fits_here=True)
         else:
             verdict = "frontier"
             r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts, under the "
-                     f"{KEEP_MIN:.0%} Onism wants, so the long steps stay with the boss.")
+                     f"{KEEP_MIN:.0%} Onism wants, so the long steps stay with the boss." + pace)
         out["deciding"] = []
     vouched = any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 and h.get("evidence") for h in out["helpers"])
     if any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 for h in out["helpers"]) and (verdict == "frontier" or vouched):
