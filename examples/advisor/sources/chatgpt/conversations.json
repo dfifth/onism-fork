@@ -1,0 +1,173 @@
+[
+ {
+  "id": "conv-0001",
+  "title": "Recursion",
+  "create_time": 1736000000.0,
+  "update_time": 1736000006.0,
+  "current_node": "a2",
+  "default_model_slug": "model-delta",
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "sys"
+    ]
+   },
+   "sys": {
+    "id": "sys",
+    "message": {
+     "id": "sys",
+     "author": {
+      "role": "system"
+     },
+     "create_time": 1736000000.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       ""
+      ]
+     },
+     "metadata": {
+      "is_visually_hidden_from_conversation": true
+     }
+    },
+    "parent": "root",
+    "children": [
+     "u1"
+    ]
+   },
+   "u1": {
+    "id": "u1",
+    "message": {
+     "id": "u1",
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1736000001.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Explain recursion"
+      ]
+     },
+     "metadata": {}
+    },
+    "parent": "sys",
+    "children": [
+     "a1",
+     "a1b"
+    ]
+   },
+   "a1": {
+    "id": "a1",
+    "message": {
+     "id": "a1",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1736000002.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Recursion is a function calling itself."
+      ]
+     },
+     "metadata": {
+      "model_slug": "model-delta"
+     }
+    },
+    "parent": "u1",
+    "children": [
+     "u2"
+    ]
+   },
+   "a1b": {
+    "id": "a1b",
+    "message": {
+     "id": "a1b",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1736000003.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "A function that solves a problem by solving smaller copies of it."
+      ]
+     },
+     "metadata": {
+      "model_slug": "model-delta"
+     }
+    },
+    "parent": "u1",
+    "children": []
+   },
+   "u2": {
+    "id": "u2",
+    "message": {
+     "id": "u2",
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1736000004.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Show code"
+      ]
+     },
+     "metadata": {}
+    },
+    "parent": "a1",
+    "children": [
+     "th"
+    ]
+   },
+   "th": {
+    "id": "th",
+    "message": {
+     "id": "th",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1736000005.0,
+     "content": {
+      "content_type": "thoughts",
+      "parts": [
+       "Thinking about code"
+      ]
+     },
+     "metadata": {
+      "model_slug": "model-delta"
+     }
+    },
+    "parent": "u2",
+    "children": [
+     "a2"
+    ]
+   },
+   "a2": {
+    "id": "a2",
+    "message": {
+     "id": "a2",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1736000006.0,
+     "content": {
+      "content_type": "code",
+      "text": "def f(n): return 1 if n < 2 else n * f(n - 1)",
+      "language": "python"
+     },
+     "metadata": {
+      "model_slug": "model-delta"
+     }
+    },
+    "parent": "th",
+    "children": []
+   }
+  }
+ }
+]

@@ -1,0 +1,43 @@
+{
+ "requesterUsername": "demo-user",
+ "responderUsername": "GitHub Copilot",
+ "initialLocation": "panel",
+ "requests": [
+  {
+   "requestId": "r1",
+   "message": {
+    "text": "Explain the demo function.",
+    "parts": []
+   },
+   "response": [
+    {
+     "value": "It adds two "
+    },
+    {
+     "kind": "inlineReference",
+     "inlineReference": {
+      "name": "add"
+     }
+    },
+    {
+     "value": "numbers."
+    }
+   ],
+   "isCanceled": false,
+   "result": {
+    "details": "Demo Model \u2022 1x",
+    "timings": {
+     "firstProgress": 300,
+     "totalElapsed": 900
+    }
+   },
+   "followups": []
+  },
+  {
+   "requestId": "r2",
+   "message": "Old style question",
+   "response": "Old style answer",
+   "isCanceled": false
+  }
+ ]
+}

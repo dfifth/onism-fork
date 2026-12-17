@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use onism or its measurements, please cite it as below."
+title: "Onism — Compare local and hosted AI by task"
+authors:
+  - name: "onism contributors"
+type: software
+license: MIT
+repository-code: "https://github.com/nmayp/onism"
+version: "0.5.1rc1"
+keywords:
+  - llm
+  - open-weight models
+  - cost
+  - model selection
+  - fine-tuning
+  - evaluation
+abstract: >-
+  Onism is a terminal tool for analyzing local AI sessions and saved cloud histories.
+  It estimates which tasks to keep hosted, run locally or split between models.
+  It distinguishes subscription capacity from metered costs and reports missing
+  evidence. Optional replay and quality checks can test the recommendations.

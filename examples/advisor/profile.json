@@ -1,0 +1,12 @@
+{
+  "monthly": [
+    20
+  ],
+  "metered": true,
+  "days": 30,
+  "ram_gib": 16,
+  "available_gib": 10,
+  "vram_gib": 8,
+  "disk_gib": 20,
+  "local_monthly": 2
+}

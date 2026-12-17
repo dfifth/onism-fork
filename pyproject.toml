@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "onism"
+version = "0.5.1rc1"
+description = "Analyze AI usage locally and compare hosted, self-hosted and hybrid strategies."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["llm", "cost", "open-weight", "fine-tuning", "audit", "evaluation"]
+
+[project.urls]
+Source = "https://github.com/nmayp/onism"
+Issues = "https://github.com/nmayp/onism/issues"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+onism = "onism.cli:main"
+
+[tool.setuptools]
+packages = ["onism"]
+
+[tool.setuptools.package-data]
+onism = ["data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.exclude-package-data]
+onism = ["data/advisor-task-model-sharealike.json"]

@@ -1,0 +1,60 @@
+{
+ "schema": 1,
+ "kind": "plan_limits",
+ "retrieved": "2026-12-16",
+ "unit": "USD of list-price API use: every token of the traffic priced at the provider's official API rates, cache reads and cache writes included",
+ "note": "Providers do not publish flat-plan limits in tokens or dollars. These are third-party measurements on real accounts, copied by hand from the cited pages with their dates; each value is the source's central figure and, where it gives one, its interval. They describe the stated weeks only: providers change limits without notice. In URLs, {v} stands for the provider's product word, filled in by the code.",
+ "sources": {
+  "wokey": {"name": "wokey.ai plan limits, measured weekly", "url": "https://wokey.ai/coding-plan-comparison",
+            "method": "real subscription accounts; meter fitted to token logs each week, values at one fixed traffic split (about 92% cache reads); published at 5 or more accounts", "read": "2026-12-14"},
+  "wokey-codex": {"name": "wokey.ai Codex limits, measured weekly", "url": "https://wokey.ai/codex-usage-limits",
+                  "method": "as wokey; only data after the provider's 2026-09-29 change", "read": "2026-12-14"},
+  "mulletiq": {"name": "MulletIQ: Max 20x vs 5x, measured", "url": "https://mulletiq.com/blog/{v}-max-20x-vs-5x",
+               "method": "one heavy account, hourly meter readings matched to token logs, 95% bootstrap intervals", "read": "2026-10-21"},
+  "tamperan": {"name": "Tamperan: what a plan buys, in API dollars", "url": "https://tamperan.com/writing/2026-10-23-what-a-{v}-plan-buys",
+               "method": "meter polled every 5 minutes against transcripts of a production agent pipeline, fitted through the origin, 90% intervals", "read": "2026-10-23"},
+  "hypercho": {"name": "Hypercho: plan limits in tokens", "url": "https://hypercho.com/blog/{v}-plan-limits-in-tokens-pro-max-team-opus-fable-sonnet-haiku",
+               "method": "log-based study; Max 5x weekly cap never hit, so a lower bound", "read": "2026-10-08"}
+ },
+ "meter": [
+  {"source": "tamperan", "finding": "the meter follows list price per token type: R squared 0.952 (Max 20x), 0.996 and 0.999 (two Team seats), against 0.890 to 0.982 for raw token counts"},
+  {"source": "wokey", "finding": "cache reads barely count, cache writes count about like uncached input, output about 4 to 7 times input; one newer flagship model uses about 0.6 times the limit per token of the others"}
+ ],
+ "providers": {
+  "h-c70eca6b": [
+   {"plan": "Pro", "monthly": 20, "five_hour_limit": true,
+    "weekly": [{"source": "wokey", "value": 205, "low": 193, "high": 213, "accounts": 49, "week": "2026-12-07 to 2026-12-14"}],
+    "five_hour": [{"source": "wokey", "value": 27}, {"source": "tamperan", "value": 19, "implied": true}]},
+   {"plan": "Team Standard seat", "monthly": 25, "five_hour_limit": true, "team": true,
+    "weekly": [{"source": "wokey", "value": 210, "low": 187, "high": 221, "accounts": 12, "week": "2026-12-07 to 2026-12-14"},
+               {"source": "tamperan", "value": 236}],
+    "five_hour": [{"source": "wokey", "value": 32}, {"source": "tamperan", "value": 24, "low": 23.6, "high": 24.4}]},
+   {"plan": "Max 5x", "monthly": 100, "five_hour_limit": true,
+    "weekly": [{"source": "wokey", "value": 785, "low": 741, "high": 826, "accounts": 10, "week": "2026-11-30 to 2026-12-07"},
+               {"source": "mulletiq", "value": 1248, "low": 1032, "high": 1447},
+               {"source": "tamperan", "value": 1113},
+               {"source": "hypercho", "value": 1217, "lower_bound": true}],
+    "five_hour": [{"source": "wokey", "value": 63}, {"source": "mulletiq", "value": 125}, {"source": "tamperan", "value": 96},
+                  {"source": "hypercho", "value": 37}]},
+   {"plan": "Team Premium seat", "monthly": 125, "five_hour_limit": true, "team": true,
+    "weekly": [{"source": "wokey", "value": 1024, "low": 968, "high": 1054, "accounts": 51, "week": "2026-12-07 to 2026-12-14"},
+               {"source": "tamperan", "value": 1096}],
+    "five_hour": [{"source": "wokey", "value": 150}, {"source": "tamperan", "value": 112, "low": 110, "high": 116}]},
+   {"plan": "Ultra (formerly Max 20x)", "monthly": 200, "five_hour_limit": false,
+    "note": "verified accounts have no 5-hour limit; the 5-hour figures come from accounts that still had one",
+    "weekly": [{"source": "wokey", "value": 1974, "low": 1779, "high": 2098, "accounts": 25, "week": "2026-12-07 to 2026-12-14"},
+               {"source": "mulletiq", "value": 2494, "low": 2418, "high": 2593},
+               {"source": "tamperan", "value": 2322},
+               {"source": "hypercho", "value": 1860}],
+    "five_hour": [{"source": "wokey", "value": 514}, {"source": "mulletiq", "value": 457}, {"source": "tamperan", "value": 382, "low": 356, "high": 410}]}
+  ],
+  "h-7d3194f7": [
+   {"plan": "Plus", "monthly": 20, "five_hour_limit": true, "note": "the source marks its latest week as up 154% and being rechecked",
+    "weekly": [{"source": "wokey-codex", "value": 137, "low": 99, "high": 168, "accounts": 211, "week": "2026-12-07 to 2026-12-14"}],
+    "five_hour": [{"source": "wokey-codex", "value": 22}]},
+   {"plan": "Pro 200", "monthly": 200, "five_hour_limit": false, "note": "the source marks its latest week as down 37% and being rechecked",
+    "weekly": [{"source": "wokey-codex", "value": 919, "low": 828, "high": 976, "accounts": 9, "week": "2026-12-07 to 2026-12-14"}],
+    "five_hour": []}
+  ]
+ }
+}

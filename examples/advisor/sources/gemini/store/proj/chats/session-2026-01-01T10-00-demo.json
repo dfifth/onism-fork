@@ -1,0 +1,67 @@
+{
+ "sessionId": "demo-1",
+ "projectHash": "abc",
+ "startTime": "2026-01-01T10:00:00.000Z",
+ "lastUpdated": "2026-01-01T10:00:09.000Z",
+ "messages": [
+  {
+   "id": "m1",
+   "timestamp": "2026-01-01T10:00:00.500Z",
+   "type": "user",
+   "content": "Read the demo file."
+  },
+  {
+   "id": "m2",
+   "timestamp": "2026-01-01T10:00:03.000Z",
+   "type": "gemini",
+   "content": "I will read the file.",
+   "model": "demo-gemini",
+   "tokens": {
+    "input": 100,
+    "output": 10,
+    "cached": 0,
+    "thoughts": 4,
+    "tool": 0,
+    "total": 114
+   },
+   "toolCalls": [
+    {
+     "id": "read_file-1",
+     "name": "read_file",
+     "args": {
+      "file_path": "demo.txt"
+     },
+     "status": "success",
+     "timestamp": "2026-01-01T10:00:03.100Z",
+     "result": [
+      {
+       "functionResponse": {
+        "id": "read_file-1",
+        "name": "read_file",
+        "response": {
+         "output": "demo file body"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m3",
+   "timestamp": "2026-01-01T10:00:08.000Z",
+   "type": "gemini",
+   "content": "The file says demo.",
+   "model": "demo-gemini",
+   "tokens": {
+    "input": 160,
+    "output": 8,
+    "cached": 100,
+    "thoughts": 0,
+    "tool": 0,
+    "total": 168
+   },
+   "toolCalls": []
+  }
+ ]
+}

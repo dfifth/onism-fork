@@ -1,0 +1,36 @@
+{
+ "info": {
+  "trace_id": "tr-0001",
+  "state": "OK"
+ },
+ "data": {
+  "spans": [
+   {
+    "span_id": "s1",
+    "name": "agent",
+    "start_time_unix_nano": 1744000000000000000,
+    "end_time_unix_nano": 1744000002000000000,
+    "attributes": {
+     "mlflow.spanType": "\"AGENT\""
+    }
+   },
+   {
+    "span_id": "s2",
+    "parent_id": "s1",
+    "name": "chat",
+    "start_time_unix_nano": 1744000000100000000,
+    "end_time_unix_nano": 1744000001100000000,
+    "status": {
+     "code": "STATUS_CODE_OK"
+    },
+    "attributes": {
+     "mlflow.spanType": "\"CHAT_MODEL\"",
+     "mlflow.llm.model": "\"model-xi\"",
+     "mlflow.spanInputs": "{\"messages\": [{\"role\": \"user\", \"content\": \"Say hello\"}]}",
+     "mlflow.spanOutputs": "{\"choices\": [{\"message\": {\"role\": \"assistant\", \"content\": \"Hello!\"}}]}",
+     "mlflow.chat.tokenUsage": "{\"input_tokens\": 11, \"output_tokens\": 3, \"total_tokens\": 14}"
+    }
+   }
+  ]
+ }
+}

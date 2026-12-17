@@ -1,0 +1,20 @@
+{
+ "id": "msg_0002",
+ "sessionID": "ses_0001",
+ "role": "assistant",
+ "modelID": "model-zeta",
+ "providerID": "local",
+ "time": {
+  "created": 1740000001000
+ },
+ "tokens": {
+  "input": 900,
+  "output": 40,
+  "reasoning": 10,
+  "cache": {
+   "read": 500,
+   "write": 20
+  }
+ },
+ "cost": 0
+}

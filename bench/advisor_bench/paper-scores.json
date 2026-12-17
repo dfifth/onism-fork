@@ -1,0 +1,190 @@
+{
+ "kind": "onism-paper-scores",
+ "note": "Scores copied from the result tables of public papers, with the table each comes from. Model names are matched to catalog ids by hand, exactly; a model the catalog does not list (HY3, Doubao Seed 2.1 Pro, Hy4-Preview, DeepSeek-Flash, Qwen3.8-Max) is left out. Ids that hold a vendor word are stored as hashed catalog references. Left out: CompactionRL's summarizer table (2607.05378) and Squeez's tool-output pruning table (2604.04979) compare open models only, so the median of the models they tested would not be a bar any closed model set.",
+ "sources": {
+  "papers": {
+   "name": "Agent-context compaction papers (CompAct-Bench, Compact-Bench, transparent compaction for lightweight coding agents)",
+   "url": "https://arxiv.org/abs/2611.25673",
+   "license": "arXiv papers; scores cited as facts",
+   "license_url": "https://arxiv.org/licenses/nonexclusive-distrib/1.0/",
+   "table": "CompAct-Bench: working-context compaction in long-horizon agent tasks (https://arxiv.org/abs/2611.25673): Table 2, Overall post-compaction Avg@3 accuracy at 10% retention, 200 instances; Compact-Bench: what context compaction costs long-horizon coding agents (https://arxiv.org/abs/2610.31710): Table 2, stable Task Preservation damage among 22 validated repairs (one fixed production prompt, Kimi-K3 continuation); stored as preserved/22; Maximising Transparency in Context Compaction (https://arxiv.org/abs/2610.20116, CC BY-NC-SA 4.0): Table 4, pass rate of 27 real-session commitment probes x 3 repetitions with Pi's default model-written summary (pi-default), and Table 5, planted-fact recall after three compactions with pi-default (the frontier row is the paper's exploratory update); each model writes its own summary and answers from it",
+   "check": "Top three (68.5, 65.5, 62.0), range 46.0 to 68.5 and mean 56.7 match the paper's text; Counts as printed in Table 2; pi-default columns: Qwen3.8-27B 64.2 and 75.3, GPT-6 Luna 30.9 and 55.0, Gemma 4 31B 35.8 and 51.5, GPT-6.1 Sol 74.1 and 75.6, as printed"
+  }
+ },
+ "rows": [
+  {
+   "m": "catalog#568e0eb3a95b5113",
+   "b": "compactbench_accuracy",
+   "v": 0.685,
+   "r": "Opus 5 (Max)"
+  },
+  {
+   "m": "google/gemini-3.8-flash",
+   "b": "compactbench_accuracy",
+   "v": 0.655,
+   "r": "Gemini 3.8 Flash (High)"
+  },
+  {
+   "m": "moonshotai/kimi-k3",
+   "b": "compactbench_accuracy",
+   "v": 0.62,
+   "r": "Kimi K3 (Max)"
+  },
+  {
+   "m": "openai/gpt-5.6-sol",
+   "b": "compactbench_accuracy",
+   "v": 0.595,
+   "r": "GPT-5.6-Sol (Max)"
+  },
+  {
+   "m": "deepseek/deepseek-v4-pro",
+   "b": "compactbench_accuracy",
+   "v": 0.578,
+   "r": "DeepSeek V4 Pro (Max)"
+  },
+  {
+   "m": "z-ai/glm-5.3-flash",
+   "b": "compactbench_accuracy",
+   "v": 0.57,
+   "r": "GLM 5.3 Flash (Max)"
+  },
+  {
+   "m": "qwen/qwen3.8-flash",
+   "b": "compactbench_accuracy",
+   "v": 0.545,
+   "r": "Qwen 3.8 Flash (Max)"
+  },
+  {
+   "m": "z-ai/glm-5.2",
+   "b": "compactbench_accuracy",
+   "v": 0.52,
+   "r": "GLM 5.2 (Max)"
+  },
+  {
+   "m": "google/gemini-3.1-pro-preview",
+   "b": "compactbench_accuracy",
+   "v": 0.515,
+   "r": "Gemini 3.1 Pro Preview (High)"
+  },
+  {
+   "m": "qwen/qwen3.7-plus",
+   "b": "compactbench_accuracy",
+   "v": 0.485,
+   "r": "Qwen 3.7 Plus (64K)"
+  },
+  {
+   "m": "catalog#cccbc1ce3042d216",
+   "b": "compact_preservation",
+   "v": 0.9545,
+   "r": "Opus 4.8: 21/22 preserved"
+  },
+  {
+   "m": "moonshotai/kimi-k3",
+   "b": "compact_preservation",
+   "v": 0.8182,
+   "r": "Kimi-K3: 18/22 preserved"
+  },
+  {
+   "m": "openai/gpt-5.6-luna",
+   "b": "compact_preservation",
+   "v": 0.8182,
+   "r": "GPT-5.6-Luna: 18/22 preserved"
+  },
+  {
+   "m": "openai/gpt-5.6-sol",
+   "b": "compact_preservation",
+   "v": 0.7273,
+   "r": "GPT-5.6-Sol: 16/22 preserved"
+  },
+  {
+   "m": "catalog#86c0c8bf10aa4a0d",
+   "b": "compact_preservation",
+   "v": 0.6364,
+   "r": "Fable 5: 14/22 preserved"
+  },
+  {
+   "m": "catalog#98ee7005cf45b532",
+   "b": "compact_preservation",
+   "v": 0.6364,
+   "r": "Fable 5.1: 14/22 preserved"
+  },
+  {
+   "m": "openai/gpt-6-astra",
+   "b": "compact_preservation",
+   "v": 0.5909,
+   "r": "GPT-6-Astra: 13/22 preserved"
+  },
+  {
+   "m": "openai/gpt-5.6-terra",
+   "b": "compact_preservation",
+   "v": 0.5455,
+   "r": "GPT-5.6-Terra: 12/22 preserved"
+  },
+  {
+   "m": "catalog#cfe0652e9d685783",
+   "b": "compact_preservation",
+   "v": 0.5455,
+   "r": "Opus 5.5: 12/22 preserved"
+  },
+  {
+   "m": "z-ai/glm-5.3",
+   "b": "compact_preservation",
+   "v": 0.5,
+   "r": "GLM-5.3: 11/22 preserved"
+  },
+  {
+   "m": "deepseek/deepseek-v4-pro",
+   "b": "compact_preservation",
+   "v": 0.4545,
+   "r": "DeepSeek-V4-Pro: 10/22 preserved"
+  },
+  {
+   "m": "qwen/qwen3.8-27b",
+   "b": "pi_commitments",
+   "v": 0.642,
+   "r": "Qwen3.8-27B: pi-default, Table 4"
+  },
+  {
+   "m": "qwen/qwen3.8-27b",
+   "b": "pi_planted_facts",
+   "v": 0.753,
+   "r": "Qwen3.8-27B: pi-default, Table 5"
+  },
+  {
+   "m": "openai/gpt-6-luna",
+   "b": "pi_commitments",
+   "v": 0.309,
+   "r": "GPT-6 Luna: pi-default, Table 4"
+  },
+  {
+   "m": "openai/gpt-6-luna",
+   "b": "pi_planted_facts",
+   "v": 0.55,
+   "r": "GPT-6 Luna: pi-default, Table 5"
+  },
+  {
+   "m": "google/gemma-4-31b-it",
+   "b": "pi_commitments",
+   "v": 0.358,
+   "r": "Gemma 4 31B: pi-default, Table 4"
+  },
+  {
+   "m": "google/gemma-4-31b-it",
+   "b": "pi_planted_facts",
+   "v": 0.515,
+   "r": "Gemma 4 31B: pi-default, Table 5"
+  },
+  {
+   "m": "openai/gpt-6.1-sol",
+   "b": "pi_commitments",
+   "v": 0.741,
+   "r": "GPT-6.1 Sol (frontier): pi-default, Table 4"
+  },
+  {
+   "m": "openai/gpt-6.1-sol",
+   "b": "pi_planted_facts",
+   "v": 0.756,
+   "r": "GPT-6.1 Sol (frontier): pi-default, Table 5"
+  }
+ ]
+}

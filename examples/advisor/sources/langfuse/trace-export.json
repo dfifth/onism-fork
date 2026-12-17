@@ -1,0 +1,95 @@
+{
+ "trace": {
+  "id": "trace-1",
+  "name": "demo"
+ },
+ "observations": [
+  {
+   "id": "obs-span",
+   "traceId": "trace-1",
+   "type": "SPAN",
+   "name": "agent",
+   "startTime": "2026-01-01T00:00:00Z",
+   "input": "start",
+   "output": "end"
+  },
+  {
+   "id": "obs-gen-1",
+   "traceId": "trace-1",
+   "type": "GENERATION",
+   "name": "chat",
+   "model": "demo-model",
+   "startTime": "2026-01-01T00:00:01Z",
+   "endTime": "2026-01-01T00:00:03Z",
+   "input": [
+    {
+     "role": "user",
+     "content": "What is the weather in the demo town?"
+    }
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+     {
+      "name": "get_weather",
+      "args": {
+       "town": "demo"
+      },
+      "id": "call-1"
+     }
+    ]
+   },
+   "usageDetails": {
+    "input": 40,
+    "output": 8,
+    "total": 48
+   },
+   "level": "DEFAULT"
+  },
+  {
+   "id": "obs-gen-2",
+   "traceId": "trace-1",
+   "type": "GENERATION",
+   "name": "chat",
+   "model": "demo-model",
+   "startTime": "2026-01-01T00:00:04Z",
+   "endTime": "2026-01-01T00:00:05Z",
+   "input": [
+    {
+     "role": "user",
+     "content": "What is the weather in the demo town?"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "name": "get_weather",
+       "args": {
+        "town": "demo"
+       },
+       "id": "call-1"
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "content": {
+      "type": "function",
+      "result": "sunny"
+     }
+    }
+   ],
+   "output": {
+    "role": "assistant",
+    "content": "It is sunny in the demo town."
+   },
+   "usageDetails": {
+    "input": 72,
+    "output": 9,
+    "total": 81
+   }
+  }
+ ]
+}

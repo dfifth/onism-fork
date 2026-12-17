@@ -1,0 +1,47 @@
+[
+ {
+  "header": "Gemini Apps",
+  "title": "Prompted What is the capital of France?",
+  "titleUrl": "https://gemini.example/app/c1a2b3c4d5",
+  "time": "2025-04-01T10:00:00.000Z",
+  "products": [
+   "Gemini Apps"
+  ],
+  "safeHtmlItem": [
+   {
+    "html": "<p>The capital of France is <b>Paris</b>.</p>"
+   }
+  ]
+ },
+ {
+  "header": "Gemini Apps",
+  "title": "Prompted And of Spain?",
+  "titleUrl": "https://gemini.example/app/c1a2b3c4d5",
+  "time": "2025-04-01T10:01:00.000Z",
+  "products": [
+   "Gemini Apps"
+  ],
+  "safeHtmlItem": [
+   {
+    "html": "<p>Madrid.</p>"
+   }
+  ]
+ },
+ {
+  "header": "Gemini Apps",
+  "title": "Prompted A question with no stored answer",
+  "titleUrl": "https://gemini.example/app/ffeeddccbb",
+  "time": "2025-04-02T08:00:00.000Z",
+  "products": [
+   "Gemini Apps"
+  ]
+ },
+ {
+  "header": "Gemini Apps",
+  "title": "Used Gemini Apps",
+  "time": "2025-04-02T08:05:00.000Z",
+  "products": [
+   "Gemini Apps"
+  ]
+ }
+]

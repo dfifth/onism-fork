@@ -1,0 +1,43 @@
+{
+ "schema": 1,
+ "kind": "delegation_evidence",
+ "retrieved": "2026-12-16",
+ "note": "Published experiments that ran the same coding-agent task with and without handing steps to a cheaper helper, copied by hand from the cited pages. Costs are list-price dollars. They fix the overheads Onism subtracts from a hand-off saving and are the cases its hand-off model is checked against. In URLs, {v} stands for the provider's product word, filled in by the code.",
+ "sources": {
+  "corepass": {"name": "Corepass: the myth of the cheap subagent", "url": "https://www.corepass.com/research/the-myth-of-the-cheap-subagent", "read": "2026-12-14",
+               "method": "36 full sessions and 80+ subagent runs, every call priced at one full rate, a strong boss with a cheap helper"},
+  "flaviocopes": {"name": "Flavio Copes: splitting a coding task across models cost more", "url": "https://flaviocopes.com/one-model-for-everything", "read": "2026-12-16",
+                  "method": "two real tasks of one app, each run once per setup, per-model usage from the agent's own report"},
+  "ntt": {"name": "NTT docomo Business: subagent cost measured", "url": "https://engineers.ntt.com/entry/202609-subagent-cost/entry", "read": "2026-10-01",
+          "method": "one app, a small change 3 runs per setup and a 2,100-line change 1 run, an orchestrator with research, implementation and review roles"},
+  "openrouter": {"name": "OpenRouter: subagents, when they save money", "url": "https://openrouter.ai/blog/tutorials/subagents/", "read": "2026-12-09",
+                 "method": "one reading task over five pages, 3 runs per setup, scored on 10 exact answers"},
+  "model-router": {"name": "Model router experiments", "url": "https://github.com/Manuele-T/{v}-model-router", "read": "2026-12-13",
+                   "method": "hundreds of runs on several codebases, scored blind"}
+ },
+ "parameters": {
+  "helper_start_tokens": {"value": 30000, "source": "corepass",
+                          "finding": "a helper cannot read the boss's cache, so its first call writes its own instructions and tool descriptions: median about 30,000 tokens (about 45,000 for a general-purpose helper)"},
+  "boss_extra_output_per_helper_token": {"low": 0.0, "high": 0.018, "sources": ["openrouter", "flaviocopes"],
+                                         "finding": "what the boss writes extra per token the helper reads (briefs, reading reports back, re-checking): none in the reading task (the boss wrote less than alone); in the small coding task the boss wrote 11,173 more output tokens while its helpers read 617,533, that is 1.8%"}
+ },
+ "cases": [
+  {"source": "corepass", "task": "short read-only lookup", "solo": 0.234, "delegated": 0.316, "change": 0.35, "shape": "few calls, small outputs"},
+  {"source": "corepass", "task": "read-only inventory, 46 tools", "solo": 0.316, "delegated_low": 0.45, "delegated_high": 0.49, "change_low": 0.42, "change_high": 0.54, "shape": "few calls, small outputs"},
+  {"source": "corepass", "task": "read-only inventory, 41 docs", "solo": 0.246, "delegated_low": 0.41, "delegated_high": 0.44, "change_low": 0.67, "change_high": 0.81, "shape": "few calls, small outputs"},
+  {"source": "corepass", "task": "fix with 169 tests, test loop handed off", "solo": 0.874, "delegated": 0.566, "change": -0.35, "shape": "repeated long test output re-read by the boss"},
+  {"source": "corepass", "task": "fix with 138 tests", "solo": 0.846, "delegated": 0.766, "change": -0.10, "shape": "within run-to-run noise"},
+  {"source": "corepass", "task": "fix with 505 tests, 10-second suite", "solo": 0.447, "delegated": 0.448, "change": 0.003, "shape": "short failure output, nothing big to hand off"},
+  {"source": "flaviocopes", "task": "reorder feature", "solo": 2.15, "delegated": 3.02, "change": 0.40, "shape": "boss output doubled (11,069 to 22,242 tokens) with 4 hand-offs"},
+  {"source": "flaviocopes", "task": "larger engine task", "solo": 10.73, "delegated": 12.49, "change": 0.16, "shape": "boss output 95,501 to 130,465 tokens with 5 hand-offs"},
+  {"source": "ntt", "task": "small change, with a review role", "solo": 1.78, "delegated": 3.16, "change": 0.78, "shape": "boss cost fell 12%, the added roles cost more"},
+  {"source": "ntt", "task": "2,100-line change, with a review role", "solo": 10.44, "delegated": 10.87, "change": 0.04, "shape": "boss cost halved, the added roles cost the same"},
+  {"source": "openrouter", "task": "reading five pages", "solo": 0.087, "delegated": 0.020, "change": -0.77, "shape": "the reading moved entirely to the helper"},
+  {"source": "model-router", "task": "85-page documentation check with 16 helpers", "change": -0.60, "shape": "many independent pieces of reading"}
+ ],
+ "rules": [
+  "Quick lookups that finish in a few calls cost more when handed off (35% to 81% more).",
+  "Hand-offs pay where the boss would otherwise re-read long outputs many times: test loops, log filtering, large reading.",
+  "The helper's own cost was small (3% to 12% of the total); the extra cost sat with the boss."
+ ]
+}

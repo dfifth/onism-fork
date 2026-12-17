@@ -1,0 +1,43 @@
+{
+ "version": 3,
+ "sessionId": "aa11",
+ "creationDate": 1741000000000,
+ "requesterUsername": "user",
+ "responderUsername": "Assistant",
+ "requests": [
+  {
+   "requestId": "request_1",
+   "timestamp": 1741000001000,
+   "message": {
+    "text": "Rename the helper",
+    "parts": []
+   },
+   "modelId": "model-eta",
+   "response": [
+    {
+     "value": "Renamed it to "
+    },
+    {
+     "kind": "inlineReference",
+     "inlineReference": {
+      "path": "a.py"
+     }
+    },
+    {
+     "value": "load_rows."
+    }
+   ]
+  },
+  {
+   "requestId": "request_2",
+   "timestamp": 1741000002000,
+   "message": {
+    "text": "Cancelled one",
+    "parts": []
+   },
+   "modelId": "model-eta",
+   "response": [],
+   "isCanceled": true
+  }
+ ]
+}

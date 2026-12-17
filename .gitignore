@@ -1,0 +1,17 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.venv/
+.env
+# the pinned dataset is downloaded, never committed
+/data/
+# your own logs, settings and reports
+/private/
+onism-report-*/
+# the default output folder of check-quality holds a spot-check sheet with reply text
+onism-validate-*/
+
+# Keep historical, non-distributed training output out of source control.
+/onism/data/advisor-task-model-sharealike.json

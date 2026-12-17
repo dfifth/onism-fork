@@ -1,0 +1,2 @@
+{"eventName":"tokensGenerated","schema":"0.2.0","timestamp":"2025-05-01T12:00:01.000Z","model":"model-iota","provider":"local","promptTokens":151,"generatedTokens":36}
+{"eventName":"tokensGenerated","schema":"0.2.0","timestamp":"2025-05-01T12:05:01.000Z","model":"model-iota","provider":"local","promptTokens":170,"generatedTokens":12}

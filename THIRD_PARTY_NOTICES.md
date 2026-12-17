@@ -1,0 +1,14 @@
+# Onism data credits
+
+The MIT license covers the Onism code. The bundled task classifier contains learned statistics. Its training inputs and the benchmark sources have separate terms.
+
+## Task classifier
+
+- [Mostly Basic Python Problems (MBPP)](https://huggingface.co/datasets/google-research-datasets/mbpp/tree/4bb6404fdc6cacfda99d4ac4205087b89d32030c), Jacob Austin and colleagues, Google Research, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The training pipeline labels problem descriptions as coding requests.
+- [CLINC150](https://huggingface.co/datasets/clinc/clinc_oos/tree/155b9c710419136e17307b80d0a13e68cd46b4ec), Stefan Larson and colleagues, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The training pipeline selects small-talk intents and maps them to the conversation label.
+
+The pipeline extracts features, fits a classifier and stores quantized weights. See the [classifier notes](docs/guides/TASKS.md#license-of-the-weights), [dataset revisions](bench/advisor/fetch.py) and the source license metadata in the bundled model. This release distributes only the default weights.
+
+## Benchmark scores
+
+[Epoch AI, Capabilities & benchmarking](https://epoch.ai/benchmarks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Onism selects scores, matches model identifiers, normalizes values and pairs comparable results. The snapshot also uses results from Vectara, Berkeley Function Calling Leaderboard, tau-bench, Stanford HELM and NVIDIA RULER. The [benchmark source notes](bench/advisor_bench/README.md) identify each source, the recorded license and limitations of the license review. No endorsement is implied.

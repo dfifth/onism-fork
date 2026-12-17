@@ -1,0 +1,426 @@
+{
+  "citation": "Epoch AI, 'Capabilities & benchmarking'. Published online at epoch.ai. Retrieved from https://epoch.ai/benchmarks",
+  "date": "2026-12-17",
+  "demo": [
+    {
+      "covered": 6.525,
+      "eligible": 150,
+      "model": "qwen3:8b",
+      "requests": 170,
+      "total": 16.425,
+      "upkeep": 3,
+      "verdict": "split"
+    },
+    {
+      "covered": 6.525,
+      "eligible": 150,
+      "model": "qwen3:8b",
+      "requests": 170,
+      "total": 16.425,
+      "upkeep": 10,
+      "verdict": "frontier"
+    }
+  ],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "models": 129,
+  "names": {
+    "google/gemma-3-27b-it": "Gemma 3 27B",
+    "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+    "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B",
+    "microsoft/phi-4": "Phi-4",
+    "openai/gpt-4o-2024-11-20": "GPT-4o",
+    "openai/gpt-4o-mini-2024-07-18": "GPT-4o mini"
+  },
+  "pairs": [
+    {
+      "a": "openai/gpt-4o-mini-2024-07-18",
+      "b": "meta-llama/llama-3.1-8b-instruct",
+      "rows": [
+        {
+          "a": 0.37721,
+          "b": 0.269571,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.913,
+          "b": 0.824,
+          "description": "Exact match on grade-school word problems.",
+          "name": "GSM8K",
+          "protocol": "8"
+        },
+        {
+          "a": 0.526341,
+          "b": 0.228758,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.069444,
+          "b": 0.016667,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 8
+    },
+    {
+      "a": "openai/gpt-4o-mini-2024-07-18",
+      "b": "meta-llama/llama-3.3-70b-instruct",
+      "rows": [
+        {
+          "a": 0.37721,
+          "b": 0.474432,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.4315,
+          "b": 0.3659,
+          "description": "Average accuracy on the coding tasks of one LiveBench release.",
+          "name": "LiveBench coding average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4996,
+          "b": 0.4949,
+          "description": "Average accuracy on table reformatting, joining and column-type annotation tasks of one LiveBench release.",
+          "name": "LiveBench data analysis average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.568,
+          "b": 0.8267,
+          "description": "Average accuracy on the verifiable instruction-following tasks of one LiveBench release.",
+          "name": "LiveBench instruction following average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.3631,
+          "b": 0.4224,
+          "description": "Average accuracy on the mathematics tasks of one LiveBench release.",
+          "name": "LiveBench mathematics average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.3275,
+          "b": 0.5075,
+          "description": "Average accuracy on the reasoning tasks of one LiveBench release.",
+          "name": "LiveBench reasoning average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.526341,
+          "b": 0.415974,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.069444,
+          "b": 0.051389,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 4
+    },
+    {
+      "a": "openai/gpt-4o-mini-2024-07-18",
+      "b": "google/gemma-3-27b-it",
+      "rows": [
+        {
+          "a": 0.036,
+          "b": 0.049,
+          "description": "Share of 225 multi-language code-editing exercises passing after the second attempt.",
+          "name": "Aider polyglot",
+          "protocol": "whole"
+        },
+        {
+          "a": 0.37721,
+          "b": 0.477273,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.4315,
+          "b": 0.3987,
+          "description": "Average accuracy on the coding tasks of one LiveBench release.",
+          "name": "LiveBench coding average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4996,
+          "b": 0.5145,
+          "description": "Average accuracy on table reformatting, joining and column-type annotation tasks of one LiveBench release.",
+          "name": "LiveBench data analysis average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.568,
+          "b": 0.749,
+          "description": "Average accuracy on the verifiable instruction-following tasks of one LiveBench release.",
+          "name": "LiveBench instruction following average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.3631,
+          "b": 0.5539,
+          "description": "Average accuracy on the mathematics tasks of one LiveBench release.",
+          "name": "LiveBench mathematics average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.3275,
+          "b": 0.4375,
+          "description": "Average accuracy on the reasoning tasks of one LiveBench release.",
+          "name": "LiveBench reasoning average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.526341,
+          "b": 0.74037,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.069444,
+          "b": 0.225,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 3
+    },
+    {
+      "a": "meta-llama/llama-3.1-8b-instruct",
+      "b": "meta-llama/llama-3.3-70b-instruct",
+      "rows": [
+        {
+          "a": 0.269571,
+          "b": 0.474432,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.228758,
+          "b": 0.415974,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.016667,
+          "b": 0.051389,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 7
+    },
+    {
+      "a": "meta-llama/llama-3.3-70b-instruct",
+      "b": "google/gemma-3-27b-it",
+      "rows": [
+        {
+          "a": 0.474432,
+          "b": 0.477273,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.3659,
+          "b": 0.3987,
+          "description": "Average accuracy on the coding tasks of one LiveBench release.",
+          "name": "LiveBench coding average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4949,
+          "b": 0.5145,
+          "description": "Average accuracy on table reformatting, joining and column-type annotation tasks of one LiveBench release.",
+          "name": "LiveBench data analysis average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.8267,
+          "b": 0.749,
+          "description": "Average accuracy on the verifiable instruction-following tasks of one LiveBench release.",
+          "name": "LiveBench instruction following average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4224,
+          "b": 0.5539,
+          "description": "Average accuracy on the mathematics tasks of one LiveBench release.",
+          "name": "LiveBench mathematics average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.5075,
+          "b": 0.4375,
+          "description": "Average accuracy on the reasoning tasks of one LiveBench release.",
+          "name": "LiveBench reasoning average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.415974,
+          "b": 0.74037,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.051389,
+          "b": 0.225,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 2
+    },
+    {
+      "a": "meta-llama/llama-3.3-70b-instruct",
+      "b": "microsoft/phi-4",
+      "rows": [
+        {
+          "a": 0.474432,
+          "b": 0.560606,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.3659,
+          "b": 0.3067,
+          "description": "Average accuracy on the coding tasks of one LiveBench release.",
+          "name": "LiveBench coding average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4949,
+          "b": 0.4517,
+          "description": "Average accuracy on table reformatting, joining and column-type annotation tasks of one LiveBench release.",
+          "name": "LiveBench data analysis average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.8267,
+          "b": 0.5838,
+          "description": "Average accuracy on the verifiable instruction-following tasks of one LiveBench release.",
+          "name": "LiveBench instruction following average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4224,
+          "b": 0.4198,
+          "description": "Average accuracy on the mathematics tasks of one LiveBench release.",
+          "name": "LiveBench mathematics average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.5075,
+          "b": 0.4783,
+          "description": "Average accuracy on the reasoning tasks of one LiveBench release.",
+          "name": "LiveBench reasoning average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.415974,
+          "b": 0.649358,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.051389,
+          "b": 0.1375,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 1
+    },
+    {
+      "a": "openai/gpt-4o-2024-11-20",
+      "b": "meta-llama/llama-3.3-70b-instruct",
+      "rows": [
+        {
+          "a": 0.478851,
+          "b": 0.474432,
+          "description": "Share of expert-written graduate science multiple-choice questions answered correctly.",
+          "name": "GPQA diamond (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.4608,
+          "b": 0.3659,
+          "description": "Average accuracy on the coding tasks of one LiveBench release.",
+          "name": "LiveBench coding average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.5615,
+          "b": 0.4949,
+          "description": "Average accuracy on table reformatting, joining and column-type annotation tasks of one LiveBench release.",
+          "name": "LiveBench data analysis average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.6494,
+          "b": 0.8267,
+          "description": "Average accuracy on the verifiable instruction-following tasks of one LiveBench release.",
+          "name": "LiveBench instruction following average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.4287,
+          "b": 0.4224,
+          "description": "Average accuracy on the mathematics tasks of one LiveBench release.",
+          "name": "LiveBench mathematics average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.5575,
+          "b": 0.5075,
+          "description": "Average accuracy on the reasoning tasks of one LiveBench release.",
+          "name": "LiveBench reasoning average",
+          "protocol": "LiveBench-2024-11-25"
+        },
+        {
+          "a": 0.497734,
+          "b": 0.415974,
+          "description": "Share of the hardest competition problems of the MATH set answered correctly.",
+          "name": "MATH level 5 (Epoch runs)",
+          "protocol": ""
+        },
+        {
+          "a": 0.0625,
+          "b": 0.051389,
+          "description": "Share of mock AIME problems answered correctly.",
+          "name": "OTIS Mock AIME 2024-2025",
+          "protocol": ""
+        }
+      ],
+      "skipped": 5
+    }
+  ],
+  "scores": 894,
+  "sha256": "543b79b3ccf25d214f404e8564f1731be60682175a08c952f154c41fa0b1c441",
+  "snapshot": "benchmarks-2026-12-17.json",
+  "source": "https://epoch.ai/benchmarks",
+  "version": "0.5.1rc1"
+}
