@@ -3,10 +3,12 @@
 Install with Python 3.10 or later. No GPU or runtime dependency is required.
 
 ```sh
-python -m pip install git+https://github.com/nmayp/onism.git
+python3 -m pip install onism    # or: pipx install onism
 onism demo
 onism analyze ./my-logs --ask
 ```
+
+For the latest unreleased version, install from source with `python3 -m pip install git+https://github.com/nmayp/onism.git`.
 
 Analysis prints to the terminal and saves no report by default. Add `--details` for the full breakdown and `--next` for the evidence that could change the decision. For an optional export, add `--out private/example` to create a new folder containing `report.md` and `report.json`. Treat derived reports as private even though prompts, answers, original paths and session identifiers are omitted.
 

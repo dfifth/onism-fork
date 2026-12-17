@@ -1,0 +1,57 @@
+name: release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install build twine
+      - run: python -m build
+      - name: Refuse to publish the share-alike classifier
+        run: |
+          python - <<'EOF'
+          import pathlib, sys, tarfile, zipfile
+          bad = []
+          for f in sorted(pathlib.Path("dist").iterdir()):
+              if f.suffix == ".whl":
+                  names = zipfile.ZipFile(f).namelist()
+              elif f.name.endswith(".tar.gz"):
+                  names = tarfile.open(f).getnames()
+              else:
+                  sys.exit(f"unexpected file in dist: {f.name}")
+              print(f"{f.name}: {len(names)} members")
+              bad += [f"{f.name}: {n}" for n in names if "sharealike" in n.lower()]
+          if bad:
+              sys.exit("share-alike files in dist:\n" + "\n".join(bad))
+          EOF
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/onism/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
