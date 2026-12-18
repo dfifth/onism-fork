@@ -10,6 +10,8 @@ from pathlib import Path
 
 import pytest
 
+from onism import datafiles
+
 ROOT = Path(__file__).resolve().parent.parent
 
 FORBIDDEN_WORDS = [
@@ -36,7 +38,7 @@ FORBIDDEN_PATTERNS = {
 # above. Only these named files are exempt, and only from those two words: every other word and pattern still applies
 # to them, and every other file is scanned for all of it.
 VENDOR_WORDS = FORBIDDEN_WORDS[:2]
-VENDOR_WORD_EXEMPT_FILES = frozenset({"onism/data/catalog-2026-12-14.json"})
+VENDOR_WORD_EXEMPT_FILES = frozenset({datafiles.latest("catalog", ROOT / "onism" / "data").relative_to(ROOT).as_posix()})
 NOREPLY_SUFFIX = "@users.noreply.github.com"
 NOREPLY_ALIAS = "norep" + "ly@git" + "hub.com"
 MAX_FILE_BYTES = 1_000_000

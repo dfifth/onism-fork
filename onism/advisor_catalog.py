@@ -17,13 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import datafiles
 from .errors import ConfigError
 
 SCHEMA = 1
 OPENROUTER = "https://openrouter.ai/api/v1/models"
 HUGGINGFACE = "https://huggingface.co"
 VLLM_MODELS = "https://raw.githubusercontent.com/vllm-project/vllm/main/docs/models/supported_models.md"
-BUNDLED = Path(__file__).with_name("data") / "catalog-2026-12-14.json"
+BUNDLED = datafiles.latest("catalog")
 GIB = 1024 ** 3
 KV_BYTES = {"f16": 2.0, "q8_0": 34 / 32, "q4_0": 18 / 32}  # ggml block layouts: scale plus 32 values
 # Nominal bits per weight. Real files differ by tensor mix, so every derived size is an estimate.

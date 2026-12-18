@@ -10,6 +10,8 @@ import json
 from functools import lru_cache
 from pathlib import Path
 
+from . import datafiles
+
 DATA = Path(__file__).with_name("data")
 HEADROOM_GB = 1.0      # the same margin the hardware check leaves on a machine you have
 ALWAYS_ON_HOURS = 730  # hours in an average month
@@ -18,8 +20,8 @@ NOT_CHECKED = "Speed is not checked: these prices assume one machine keeps up wi
 
 @lru_cache(maxsize=1)
 def load():
-    files = sorted(DATA.glob("machine-prices-*.json"))
-    return json.loads(files[-1].read_text()) if files else None
+    path = datafiles.latest("machine-prices", DATA)
+    return json.loads(path.read_text()) if path else None
 
 
 def work_hours(timestamps, days):

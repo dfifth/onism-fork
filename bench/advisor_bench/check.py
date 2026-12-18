@@ -1,6 +1,6 @@
 """Check the bundled benchmark table against the saved public files. Offline: reads --raw and the table only.
 
-    python bench/advisor_bench/check.py --raw data/advisor_bench [--table onism/data/benchmarks-2026-12-17.json]
+    python bench/advisor_bench/check.py --raw data/advisor_bench [--table onism/data/benchmarks-<date>.json]
 
 Verifies, independently of the builder's own output:
   1. the saved files have the SHA-256 digests the table records;

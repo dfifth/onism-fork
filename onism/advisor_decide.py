@@ -36,7 +36,7 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, datafiles, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
 from .advisor_workflows import SUBAGENT, _type
@@ -69,12 +69,11 @@ MIN_HANDOFF = 0.05  # share of a job's cost: a hand-off plan that saves less eve
 def _delegation():
     """Overheads of a hand-off, from published experiments (onism/data/delegation-evidence-*.json)."""
     import json
-    from pathlib import Path
     try:
-        doc = json.loads((Path(__file__).resolve().parent / "data" / "delegation-evidence-2026-12-16.json").read_text())
+        doc = json.loads(datafiles.latest("delegation-evidence").read_text())
         par = doc["parameters"]
         return int(par["helper_start_tokens"]["value"]), float(par["boss_extra_output_per_helper_token"]["high"])
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, AttributeError):
         return 30_000, 0.018
 
 

@@ -12,7 +12,7 @@ from bisect import bisect_right
 from collections import Counter
 from pathlib import Path
 
-from . import portfolio
+from . import datafiles, portfolio
 
 WINDOWS = (("5-hour", 5 * 3600), ("7-day", 7 * 86400))
 
@@ -60,7 +60,7 @@ def plan_load(calls, catalog, saved_share=None):
     return out
 
 
-PLANS = Path(__file__).resolve().parent / "data" / "plan-limits-2026-12-16.json"
+PLANS = datafiles.latest("plan-limits")
 PRODUCT = {"h-c70eca6b": "cl" + "aude"}   # the product word some source URLs carry, kept out of the data file's text
 
 
