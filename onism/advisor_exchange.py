@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import urllib.parse
 
+from . import advisor_confidence
 from .errors import ConfigError
 
 
@@ -36,9 +37,13 @@ def share(report, demo=False):
     phrases = {"frontier": "keep hosted", "own": "consider self-hosting", "split": "split by task",
                "hybrid": "consider a helper", "measure first": "measure first"}
     kinds = [phrase for key, phrase in phrases.items() if key in verdicts]
+    # How sure, as the fixed level names only: never the reason, which names models and figures.
+    levels = {(w.get("confidence") or {}).get("level") for w in workflows}
+    sure = [level for level in advisor_confidence.LEVELS if level in levels]
     lines = ["DEMO  /  invented data"] if demo else []
-    lines += ["ONISM  /  local analysis", f"Requests: {bucket}", "Suggestions: " + (", ".join(kinds) or "insufficient evidence"),
-              "Estimates only. Check costs and quality before switching."]
+    lines += ["ONISM  /  local analysis", f"Requests: {bucket}", "Suggestions: " + (", ".join(kinds) or "insufficient evidence")]
+    lines += ["How sure: " + ", ".join(sure)] if sure else []
+    lines += ["Estimates only. Check costs and quality before switching."]
     print("\n".join(lines))
     print("github.com/nmayp/onism")
     print("\nReport this result in one step. The link fills in only the lines above, and nothing is sent until you submit:")
