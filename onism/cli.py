@@ -1,5 +1,5 @@
-"""Command line: analyze, next, cloud-steps, ledger, check-quality, check-helper, setup-helper, condense, refresh-prices and
-refresh-catalog."""
+"""Command line: analyze, band, next, cloud-steps, ledger, check-quality, check-helper, setup-helper, condense, refresh-prices
+and refresh-catalog."""
 
 import argparse
 import os
@@ -18,11 +18,12 @@ def build_parser():
     parser.add_argument("--version", action="version", version=f"onism {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
     from . import advisor, advisor_cloudsteps, advisor_condense, advisor_helper, advisor_ledger, advisor_next, advisor_validate
-    from . import advisor_demo
+    from . import advisor_band, advisor_demo
     demo = sub.add_parser("demo", help="try a synthetic example offline without reading your history")
     demo.add_argument("--share", action="store_true", help="preview the short sharing format with invented data")
     demo.set_defaults(func=advisor_demo.run)
     advisor.register(sub)
+    advisor_band.register(sub)
     advisor_cloudsteps.register(sub)
     advisor_next.register(sub)
     advisor_ledger.register(sub)

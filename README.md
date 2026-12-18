@@ -92,6 +92,8 @@ Useful options:
 - `--details` for the reasoning, `--next` for what would settle an uncertain answer.
 - `--out FOLDER` to save `report.md` and `report.json`. Keep them private: they show your usage and costs.
 - `--share` for a short result with no names, paths or figures, ending in a link that reports it to the project in one step.
+- `--band FILE` to keep the answer in view: `onism band` shows it in a terminal, `--line` in a status line, tmux or a shell
+  prompt, `--json` in an app ([guide](https://github.com/nmayp/onism/blob/main/docs/guides/BAND.md)). `onism band --demo` shows one now.
 
 ## Why agent work usually comes out "hybrid"
 

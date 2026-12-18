@@ -62,6 +62,7 @@ decision already holds. It recomputes nothing: a new deciding figure needs a fie
 | Plan limits | `advisor_planload.py`, `onism/data/plan-limits-*.json` | `test_advisor_planload.py` |
 | The words of the answer | `advisor_report.plain_summary` | `test_advisor_plain.py`, `test_advisor_report.py` |
 | The short shared result | `advisor_exchange.share` (fixed phrases only) | `test_exchange.py` |
+| The band (`onism band`, `analyze --band`) | `advisor_band.py` (reads only figures the report holds) | `test_advisor_band.py` |
 | Public scores | `advisor_bench.py`, `bench/advisor_bench/` (refresh, build, check) | `test_advisor_bench.py`, `python -m bench.publish --check` |
 | Model catalog | `advisor_catalog.py`, `bench/catalog/` | `test_advisor_catalog.py` |
 | Quality checks on your own requests | `advisor_validate.py`, `backends.py`, `grade.py`, `judge.py` | `test_advisor_validate.py` |

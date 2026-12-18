@@ -44,8 +44,14 @@ def _quality(plain, owning):
     if gap is None or bar is None or not model:
         return None
     inside = gap + bar   # above zero: within the bar
-    where = (f"the best model you could run yourself, {_short(model)}, is {abs(gap) * 100:.0f} points "
-             + ("above" if gap > 0 else "below") + f" what you use now; this work allows {bar * 100:.0f} below")
+    # Points are public test scores out of 100. Said in full, so a reader who has not seen the report follows it.
+    task, loop, points = plain.get("task"), plain.get("loop_p90") or 0, round(abs(gap) * 100)
+    tests = f"public tests of {task} work" if task else "public tests"
+    than = ("the same score as" if not points else f"{points} points " + ("higher than" if gap > 0 else "lower than"))
+    need = (f"your jobs run {loop}+ steps in a row, where one wrong step can spoil the job, so it would have to be within "
+            f"{bar * 100:.0f} points" if loop >= 10 else f"this work needs it within {bar * 100:.0f} points")
+    where = (f"on {tests}, scored out of 100, the best model you could run yourself, {_short(model)}, gets {than} what "
+             f"you use now; {need}")
     if owning != (inside >= 0):
         return None   # this check does not hold the answer up: the quality bar is passed but something else decides
     return ("close call" if abs(inside) < CLOSE_POINTS else "clear"), where

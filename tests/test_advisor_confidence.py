@@ -19,7 +19,10 @@ def plain(gap, bar=.10, **kw):
 def test_quality_far_from_the_bar_is_clear_and_near_it_a_close_call():
     assert C.assess(dict(verdict="frontier", plain=plain(-.30)))["level"] == "clear"
     near = C.assess(dict(verdict="frontier", plain=plain(-.12)))
-    assert near["level"] == "close call" and "12 points below" in near["because"] and "allows 10 below" in near["because"]
+    assert near["level"] == "close call" and near["because"] == ("on public tests of extraction work, scored out of 100, the best model you could run "
+                                                  "yourself, x-8b, gets 12 points lower than what you use now; this work needs it within 10 points")
+    long = C.assess(dict(verdict="frontier", plain=plain(-.30, loop_p90=71)))["because"]
+    assert long.endswith("; your jobs run 71+ steps in a row, where one wrong step can spoil the job, so it would have to be within 10 points")
 
 
 def test_a_quality_bar_that_is_passed_does_not_hold_up_a_frontier_answer_its_cost_does():

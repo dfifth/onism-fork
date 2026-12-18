@@ -17,7 +17,7 @@ def register(parser):
 
 
 def check_options(args):
-    if args.share and (args.list_sources or args.ask or args.out or args.details or args.show_next or
+    if args.share and (args.list_sources or args.ask or args.out or args.details or args.show_next or args.band or
                        args.explain_labels or args.ccusage or args.llmfit or args.cloud or args.all or args.settings):
         raise ConfigError("--share is a standalone output mode for local histories. Omit other output flags and cloud imports.")
 

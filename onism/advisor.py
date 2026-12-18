@@ -41,6 +41,7 @@ def register(sub):
     mode.add_argument("--ask", action="store_true", help="ask a few optional billing questions")
     mode.add_argument("--non-interactive", action="store_true", help="default")
     a.add_argument("--out", type=Path, help="optionally export Markdown and JSON to a new folder (default is terminal only)")
+    a.add_argument("--band", type=Path, help="also save the answer for `onism band` to this file, replacing an earlier one")
     a.add_argument("--details", action="store_true", help="print every section in the terminal, not only the plain summary")
     a.add_argument("--next", action="store_true", dest="show_next", help="show what would settle open decisions in this run")
     advisor_exchange.register(a)
@@ -518,6 +519,11 @@ def run(a):
         from . import advisor_next
         print()
         advisor_next.show(report)
+    if a.band:
+        from . import advisor_band
+        advisor_band.save(a.band, advisor_band.summarize(saved))
+        whole = advisor_band.save_report(a.band, advisor_report.markdown(saved))
+        print("Band written to", a.band, "and its report to", whole)
     if a.out is None:
         return 0
     out = a.out
