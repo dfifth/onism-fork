@@ -71,7 +71,8 @@ def test_disagreements_between_official_and_aggregator_are_recorded():
 
 
 def test_bundled_catalog_has_official_records_and_no_zero_or_missing_price_passed_off_as_listed():
-    snap = json.loads((ROOT / "onism" / "data" / "catalog-2026-12-14.json").read_text())
+    from onism import datafiles
+    snap = json.loads(datafiles.latest("catalog").read_text())
     official = [r for r in snap["hosted"] if r.get("evidence") == "OFFICIAL"]
     assert len(official) >= 4 and snap["omitted_for_repository_policy"] == 0
     for r in official:

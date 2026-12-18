@@ -93,7 +93,8 @@ def test_diff_and_validation_and_host_allowlist(snap):
 
 def test_bundled_snapshot_is_valid_and_dated():
     s = cat.load()
-    assert s["retrieved"] == "2026-12-14" and len(s["hosted"]) > 100 and len(s["open_weights"]) > 50
+    assert cat.BUNDLED.name == f"catalog-{s['retrieved']}.json"            # the file is named for the day it was retrieved
+    assert len(s["hosted"]) > 100 and len(s["open_weights"]) > 50
     assert all(r["source"] and r["retrieved"] for r in s["hosted"][:50])
     families = {r["id"].split("/")[0] for r in s["open_weights"]}
     assert {"qwen", "mistralai", "deepseek", "google"} <= families | {r["id"].split("/")[0] for r in s["hosted"]}

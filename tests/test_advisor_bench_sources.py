@@ -216,13 +216,13 @@ def test_built_tables_validate_and_carry_per_source_licenses(built):
     assert {s["license"] for s in table["sources"].values()} == {"CC BY 4.0", "Apache-2.0", "MIT", "arXiv papers; scores cited as facts"}
 
 
-def test_bundled_coverage_equals_a_recount_and_keeps_the_old_numbers():
+def test_bundled_coverage_equals_a_recount_and_the_docs_quote_it():
     t = json.loads(ab.BUNDLED.read_text())
     assert build.coverage(t) == t["coverage"]
     cov = t["coverage"]
-    # the pair counts of the 2026-12-16 table (knowledge fell from 855 as Epoch's files changed between the two downloads)
-    assert (cov["code"]["usable_pairs"], cov["math"]["usable_pairs"], cov["knowledge"]["usable_pairs"],
-            cov["summarization"]["usable_pairs"]) == (113, 55, 815, 903)
+    # The counts change with each refresh; the docs quote them, and bench/advisor_bench/doc_counts.py keeps them equal.
+    import doc_counts
+    assert doc_counts.main(["--check"]) == 0
     # agentic work had no usable pair before; every new label family has one
     for fid in ("agentic", "tool_calling", "instruction_following", "translation", "classification", "extraction", "document"):
         assert cov[fid]["usable_pairs"] > 0, fid
