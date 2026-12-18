@@ -260,10 +260,14 @@ def build(calls, stats, p, hw, catalog, models=None, table=None):
     bench_table = table if table is not None else advisor_bench.load()
     if found_workflows:
         from . import advisor_decide
-        decision = advisor_decide.decide(calls, session_ids, rows, snapshot, bench_table, p, days,
-                                         {w["workflow"]: w for w in found_workflows["workflows"]}, catalog, hw)
+        costs = {w["workflow"]: w for w in found_workflows["workflows"]}
+        decision = advisor_decide.decide(calls, session_ids, rows, snapshot, bench_table, p, days, costs, catalog, hw)
         if decision:
             result["own_or_frontier"] = decision
+            if calls:
+                from . import advisor_sensitivity
+                again = lambda: advisor_decide.decide(calls, session_ids, rows, snapshot, bench_table, p, days, costs, catalog, hw)
+                result["sensitivity"] = advisor_sensitivity.check(again, decision)
     result["answer"] = _answer(result, calls, meta)
     result["data_dates"] = dict(catalog=(snapshot or {}).get("retrieved"), benchmarks=(bench_table or {}).get("retrieved"))
     if calls and not p.get("metered"):

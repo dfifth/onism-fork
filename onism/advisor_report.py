@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_confidence, advisor_machines, advisor_speed
+from . import advisor_confidence, advisor_machines, advisor_sensitivity, advisor_speed
 
 
 def short_span(report):
@@ -577,6 +577,20 @@ def measured_tasks(report):
     return list(dict.fromkeys(t for t in found if t))
 
 
+def sensitivity_lines(report):
+    """--details and the saved report: for each workflow, the bars that flip it when moved one step, or that none do."""
+    result = report.get("sensitivity")
+    if not result:
+        return []
+    out = []
+    for w in (report.get("own_or_frontier") or {}).get("workflows") or ():
+        for line in advisor_sensitivity.lines(result, w["workflow"]):
+            out.append(f"{w['workflow']}: {line}")
+    if result.get("unchecked"):
+        out.append("Not checked in time: " + ", ".join(result["unchecked"]) + ".")
+    return out
+
+
 def verify_items(report):
     """Every "run your own model" answer made from public tests, with the check that would confirm it: [(workflow, test)]."""
     d = report.get("own_or_frontier") or {}
@@ -794,6 +808,7 @@ def plain_summary(report):
     sure = advisor_confidence.line(main.get("confidence"))
     if sure:
         out += ["", sure]
+    out += [y for x in advisor_sensitivity.lines(report.get("sensitivity"), main["workflow"]) for y in ("", x)]
     out += verify_lines(report)
     if mix:
         out += ["", "Your plan, from your logs:"] + [f"  {i}. {x}" for i, x in enumerate(_mix_plan(report, main, pl, mix), 1)]
@@ -950,6 +965,7 @@ def decision_lines(report):
                 out.append(indent + f"Training {t['title'][:1].lower() + t['title'][1:]}: {VERDICT_WORDS.get(t['verdict'], t['verdict'].upper())}. "
                            + " ".join(t["why"][:2]))
     out.append("  Frontier = " + d["frontier_reference"] + ". " + d["basis"])
+    out += ["  " + x for x in sensitivity_lines(report)]
     lines = []
     for x in out:
         lead = x[:len(x) - len(x.lstrip())]
@@ -1135,6 +1151,10 @@ def _sections(r):
         if train:
             yield "Training an open model", ["Per direction: would training an open model help this work, and why."], (
                 "Workflow", "Direction", "Verdict", "Why"), train
+        if sensitivity_lines(r):
+            yield "Rules of thumb this answer rests on", [
+                "Each hand-set bar (onism/advisor_bars.py) moved one step down and up, one at a time.",
+                *sensitivity_lines(r)], (), []
     meta = r.get("metadata")
     if meta:
         yield "Spending and usage records", [*_meta_notes(meta), *plan_lines(r)], ("Evidence kind", "Requests", "Tokens", "Observed USD"), _meta_rows(meta)
