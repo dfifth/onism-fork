@@ -847,7 +847,14 @@ def plain_summary(report):
     stale = stale_data(report)
     if stale:
         out += ["", stale]
-    out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
+    used = [(v.get("candidate") or {}, u) for v in report.get("validation") or () for u in v.get("used") or ()]
+    if used:
+        checked = "; ".join(f"{_short(c.get('model', 'unknown'))} passed {u['successes']}/{u['total']} of your {u['task']} requests"
+                            for c, u in used)
+        out += ["", f"Measured on your own requests: {checked}. The rest is a best guess from public tests and your logs. "
+                    "All reasons: --details."]
+    else:
+        out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
     lines = []
     for item in out:
         for x in item.split("\n"):

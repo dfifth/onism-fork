@@ -81,6 +81,16 @@ New keys: `validation` in the profile and `--validation` in `analyze`; in `repor
 - Pooling workflows of the same task hides a weak template. Read the per-workflow counts in the report.
 - It is not a guarantee. Keep your original route available and check a fresh sample after switching.
 
+## A real run, for reference
+
+This ran on 2026-12-17 on a 4-core cloud computer with no GPU, against Ollama 0.40.23 serving the model `onism analyze examples/advisor/history --next` suggested (Llama 3.2 3B Instruct, Q4_K_M, 2.0 GB download). Steps 1, 2 and 4 above ran as written, using the commands Onism printed.
+
+- 30 requests sent in 101 seconds. Speed: 12.2 output tokens a second, median call 3.1 s, slowest 5% 5.7 s.
+- Score: 0 of 30 under exact match (95% interval 0% to 11.6%). This is the right answer. The bundled example history is synthetic: its prompts say "Extract totals from invoice 72" without the invoice, and every logged answer is "42". The model asked for the invoice each time.
+- `onism analyze ... --validation quality/validation.json` used the file. It kept the hosted model, shows the measured speed, and ends with "Measured on your own requests: llama-3.2-3b-instruct passed 0/30 of your extraction requests."
+
+On your own history the score depends on your requests. The run shows that the parts between your logs and the answer work against a real model server.
+
 ## Simulated results are never measurements
 
 A validation file records which kind of backend produced it (`backend.kind` in `validation.json`): `endpoint` for a real model server, `simulated` when the server announced itself as a test double (header `X-Onism-Simulated: 1`, set by the repository's own test server), or when you pass `--simulated` or set `ONISM_SIMULATED_BACKEND=1`. `onism analyze` labels evidence from a simulated file SIMULATED instead of MEASURED, puts a SIMULATED line first in the limitations, and shows the note in the "Quality check on your own requests" section. A file with no recorded backend is flagged as unverified provenance. Any counts quoted in documentation or in test output that came from the test server are fixtures, not results.

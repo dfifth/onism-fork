@@ -569,6 +569,16 @@ def test_validation_changes_the_recommendation(tmp_path):
     assert "redacted-marker" not in json.dumps(good)
 
 
+def test_the_short_answer_says_what_was_measured(tmp_path):
+    from onism.advisor_report import plain_summary
+    profile = dict(GPU, days=30, local_monthly=1, metered=True, minimum_success=.8)
+    end = lambda report: " ".join(plain_summary(report)[-3:])
+    assert "not a measured result" in end(analyze(tmp_path, profile, [], "none"))
+    bad = end(analyze(tmp_path, profile, [manual_doc(10, 30)], "bad"))
+    assert "Measured on your own requests: qwen3:4b passed 10/30 of your extraction requests." in bad
+    assert "not a measured result" not in bad
+
+
 def test_profile_field_names_validation_files_relative_to_the_profile(tmp_path):
     (tmp_path / "v.json").write_text(json.dumps(manual_doc(30, 30)))
     path = tmp_path / "input.json"

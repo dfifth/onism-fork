@@ -1,0 +1,2 @@
+# Real tool outputs, kept byte for byte: trailing spaces and Windows line endings are part of the sample.
+tests/fixtures/hardware/** -whitespace -text
