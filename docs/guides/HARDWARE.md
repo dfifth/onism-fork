@@ -33,11 +33,13 @@ Detection reads local files and fixed system programs only. It makes no network 
 
 | Platform | Memory | GPUs |
 | --- | --- | --- |
-| Linux | `/proc/meminfo`, cgroup v2 limits | `nvidia-smi` (fixed path); AMD and Intel from `/sys/class/drm` (vendor, `mem_info_vram_*`, `lmem_total_bytes`, `mem_info_gtt_total`); optional `rocm-smi --json` and `xpu-smi discovery -j` at fixed paths fill gaps without duplicating a card |
+| Linux | `/proc/meminfo`, cgroup v2 limits | `nvidia-smi` (fixed path); AMD and Intel from `/sys/class/drm` (vendor, `mem_info_vram_*`, `lmem_total_bytes`, `mem_info_gtt_total`); optional `rocm-smi --json` (or `amd-smi static --json` where ROCm no longer ships rocm-smi) and `xpu-smi discovery -j` at fixed paths fill gaps without duplicating a card |
 | macOS | `sysctl hw.memsize`, `vm_stat` (free plus inactive pages) | Apple chip from `sysctl`, GPU core count from `system_profiler SPDisplaysDataType`, wired limit from `sysctl iogpu.wired_limit_mb` |
 | Windows | system memory API | `nvidia-smi.exe` in the system directory; other adapters from the display-class registry key (`DriverDesc`, `HardwareInformation.qwMemorySize`), read only |
 
-Parsers for `rocm-smi`, `xpu-smi`, `clinfo` and the registry are tested on fixtures written from the documented output formats. They have not been run against real AMD, Intel or Windows hardware by us. Treat their first result on your machine as something to confirm.
+The `nvidia-smi`, `rocm-smi`, `amd-smi`, `xpu-smi` and `clinfo` parsers are tested on real outputs that people posted in public issues: Instinct MI100, Radeon RX 6900 XT, 7800 XT, 7900 XT and XTX, 9070 XT, AI PRO R9700, Strix Halo, Arc Pro B60 and B70, an Intel Gen9 iGPU and two GeForce cards (tests/fixtures/hardware/SOURCES.md lists each source). Those outputs found four bugs, now fixed: Strix Halo reports its name as "N/A"; clinfo reports an integrated chip's share of system RAM as if it were its own memory; new Intel cards are listed as `Intel(R) Graphics [0xe211]`; and recent ROCm releases drop rocm-smi for amd-smi. The parsers have still not run on a machine we control, and the Windows registry reader has no real sample. Treat the first result on your machine as something to confirm.
+
+An AMD APU (Strix Halo, Radeon 680M or 890M) is read with the memory its BIOS sets aside for graphics: 512 MiB to 96 GiB. Memory the chip borrows from system RAM as it runs (GTT) is counted as RAM, not as GPU memory.
 
 Rules in `place()` (shared by the bundled builds, the catalog and the encoder screen):
 
@@ -45,6 +47,7 @@ Rules in `place()` (shared by the bundled builds, the catalog and the encoder sc
 - Apple Silicon counts unified memory once. The default GPU working set is 67% of memory up to 32 GiB and 75% above, the rule published by the localLLMrig open data (CC BY 4.0) and consistent with one public measurement (21.8 GB on a 32 GB M2 Max). It is not Apple documentation. A configured `iogpu.wired_limit_mb` replaces it. A model that fits memory but not the working set is THEORETICAL.
 - Memory other programs keep is the `machine.apps_reserved_gib` option, subtracted from system and unified memory. Without it the free memory reading is used.
 - If weights and cache exceed the GPU but fit GPU plus system memory, the result is THEORETICAL with an `offload` object: the share of the model on the GPU, the layers on the GPU when the layer count is known, and a qualitative speed class. It is never `feasible` and no speed number is given.
+- Speed (`onism/advisor_speed.py`) is estimated only for a model wholly on GPUs Onism can name. The card's name is matched against the public llama.cpp boards after vendor words, memory sizes and the SXM form are dropped (`NVIDIA A100-SXM4-80GB` reads as `A100`); laptop parts and PCIe boards keep their own names. NVIDIA cards use the CUDA board unless `machine.runtime` says Vulkan; AMD and Intel cards the Vulkan board; Apple chips the Metal board at the listed GPU core count at or below theirs. Split across cards, the slowest card sets the pace. Name a card the detector misses in `machine.gpus`.
 - Cache size scales with context and streams. `machine.kv_cache` chooses f16 (2 bytes per value), q8_0 (34 bytes per 32 values) or q4_0 (18 bytes per 32 values), the ggml block layouts. Runtime overhead stays an allowance of 1 GiB per run.
 - A rented or remote machine is described by the user in `machine.remote` (name, RAM, GPUs with memory and count, optional hourly price). It replaces local hardware for the analysis. Nothing is contacted.
 

@@ -1,0 +1,57 @@
+{
+  "card0": {
+    "VRAM Total Memory (B)": "34342961152",
+    "VRAM Total Used Memory (B)": "6762496",
+    "Card Series": "AMD Instinct MI100",
+    "Card Model": "0x738c",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "D3431401",
+    "Subsystem ID": "0x0c34",
+    "Device Rev": "0x01",
+    "Node ID": "4",
+    "GUID": "4106",
+    "GFX Version": "gfx908"
+  },
+  "card1": {
+    "VRAM Total Memory (B)": "34342961152",
+    "VRAM Total Used Memory (B)": "6762496",
+    "Card Series": "AMD Instinct MI100",
+    "Card Model": "0x738c",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "D3431401",
+    "Subsystem ID": "0x0c34",
+    "Device Rev": "0x01",
+    "Node ID": "3",
+    "GUID": "57403",
+    "GFX Version": "gfx908"
+  },
+  "card2": {
+    "VRAM Total Memory (B)": "34342961152",
+    "VRAM Total Used Memory (B)": "6762496",
+    "Card Series": "AMD Instinct MI100",
+    "Card Model": "0x738c",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "D3431401",
+    "Subsystem ID": "0x0c34",
+    "Device Rev": "0x01",
+    "Node ID": "2",
+    "GUID": "45163",
+    "GFX Version": "gfx908"
+  },
+  "card3": {
+    "VRAM Total Memory (B)": "34342961152",
+    "VRAM Total Used Memory (B)": "6762496",
+    "Card Series": "AMD Instinct MI100",
+    "Card Model": "0x738c",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "D3431401",
+    "Subsystem ID": "0x0c34",
+    "Device Rev": "0x01",
+    "Node ID": "1",
+    "GUID": "33624",
+    "GFX Version": "gfx908"
+  },
+  "system": {
+    "Driver version": "6.12.107+deb13p2p-amd64"
+  }
+}

@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_machines
+from . import advisor_confidence, advisor_machines, advisor_speed
 
 
 def short_span(report):
@@ -105,6 +105,25 @@ def _plain(value):
 
 def _md(value):
     return re.sub(r"([\\|`*_[\]#])", r"\\\1", escape(_plain(value), quote=False))
+
+
+def speed_lines(v):
+    """What a quality check measured of the candidate's speed, one line per workflow. A hand-edited value that is not a
+    positive number is left out."""
+    cand = v.get("candidate") or {}
+    where = "on this computer" if cand.get("route") == "local" else "from its endpoint"
+    out = []
+    for w in v.get("workflows") or ():
+        rate, n = w.get("output_tokens_per_second"), w.get("speed_calls")
+        if type(rate) not in (int, float) or not rate > 0 or type(n) is not int or n < 1:
+            continue
+        median = w.get("median_ms")
+        call = f", median call {median / 1000:.1f} s" if type(median) in (int, float) and median >= 0 else ""
+        basis = ("SIMULATED by a fake backend, not a measurement" if v.get("provenance") == "simulated"
+                 else "MEASURED end to end, prompt reading included; an agent job makes many such calls in a row")
+        out.append(f"Speed {where}, {w.get('id', '?')}: {rate:,.1f} output tokens a second over {n} "
+                   f"{'call' if n == 1 else 'calls'}{call}. {basis}.")
+    return out
 
 
 def validation_notes(report):
@@ -567,7 +586,16 @@ def settle_lines(report):
             flip = flip.split(" (saves")[0]   # the saving differs per workflow: --next gives each
         out.append(f"  - {where[:1].upper() + where[1:]}: {item.get('short_missing') or item['missing']}. "
                    f"{flip[:1].upper() + flip[1:]}.")
+        test = item.get("test") or {}
+        if test.get("pull"):
+            out += ["    Or settle it yourself now. It runs a model on this computer, after a preview:",
+                    "      " + test["pull"], "      " + test["command"]]
     return out
+
+
+def is_command(line):
+    """A command line to copy: printed whole, never wrapped, so it still runs when pasted."""
+    return line.lstrip().startswith(("onism ", "ollama pull "))
 
 
 def _own_models(w):
@@ -638,11 +666,22 @@ def plain_summary(report):
     verdicts = [x["verdict"].split(" (")[0] for x in d["workflows"]]
     main = d["workflows"][0]
     pl = main.get("plain") or ((main.get("parts") or [{}])[0].get("plain")) or {}
-    off = main.get("offload") or {}
-    owns = main["verdict"].startswith(("own", "split"))
-    mix = off if not owns and (off.get("drives_verdict") or ((off.get("owned_choice") or {}).get("model") and off.get("saved_share"))) else None
+    # Agent jobs that hand work to subagents are judged in parts: the planner can take a helper while its subagents' work
+    # is owned. The headline then follows the planner's mix and names the owned part after it.
+    parts = main.get("parts") or []
+    mixed = next((x for x in parts if x["verdict"].startswith("hybrid") and x.get("offload")), None)
+    owned_parts = [x for x in parts if x["verdict"].startswith(("own", "split"))] if mixed else []
+    off = main.get("offload") or (mixed or {}).get("offload") or {}
+    if mixed:
+        pl = mixed.get("plain") or pl
+    owns = main["verdict"].startswith(("own", "split")) and not mixed
+    mix = off if not owns and off.get("too_small") is None and (off.get("drives_verdict") or (
+        (off.get("owned_choice") or {}).get("model") and off.get("saved_share"))) else None
     bill = main.get("billing") or {}
-    if mix:
+    if not owns and off.get("too_small") is not None and all(v == "frontier" for v in verdicts):
+        out.append(f"Keep your agent jobs as they are. Handing their long tool outputs to a helper would save at most "
+                   f"{max(off['too_small'], 0):.0%} of what they cost, too little to be worth changing how you work.")
+    elif mix:
         hosted = next((h for h in mix.get("helpers", []) if h["kind"].startswith("hosted") and h["net_share"][0] > 0), None)
         pick = mix.get("owned_choice") or {}
         only_owned = bool(pick.get("model") and not pick.get("worth_buying") and not pick.get("fits_here"))
@@ -663,6 +702,9 @@ def plain_summary(report):
         elif only_owned:
             out.append("Keep the AI you pay for as the boss of your agent jobs. A helper you run yourself could take its long, "
                        f"simple steps, but only on a machine you already have ({pick['tier']} or more).")
+        elif pick.get("passes") and pick.get("model") and mix.get("verdict", "").startswith("hybrid"):
+            out.append("Keep the AI you pay for as the boss of your agent jobs, and give its long, simple steps to a helper you "
+                       f"run yourself: {_short(pick['model'])}, which public tests vouch for.")
         else:
             out.append("Keep the AI you pay for as the boss of your agent jobs. A helper you run yourself"
                        + (f", {_short(pick['model'])}," if pick.get("model") else "") + " could take its long, simple steps, "
@@ -705,6 +747,13 @@ def plain_summary(report):
         if trial:
             out.append("Keep what you use for " + ", ".join(PLAIN_NAMES.get(t, t) for t in trial) + " for now. A model you run "
                        "yourself could take it, but public tests cannot settle that yet.")
+    for x in owned_parts:
+        what = "The work it hands to helper agents" if x["workflow"] == "subagents" else "Its planning"
+        out.append(f"{what} could also run on {_own_models(x)}, a model you run yourself{_own_where(x)} "
+                   f"(it covers {x.get('covered_share', 0):.0%} of those requests).")
+    sure = advisor_confidence.line(main.get("confidence"))
+    if sure:
+        out += ["", sure]
     if mix:
         out += ["", "Your plan, from your logs:"] + [f"  {i}. {x}" for i, x in enumerate(_mix_plan(report, main, pl, mix), 1)]
     out += ["", "Why:" if not mix else "What Onism looked at:"]
@@ -746,8 +795,10 @@ def plain_summary(report):
                 + (f"; the work it covers costs you about ${machine['covered_cost']:,.0f} per 30 days now"
                    if machine.get("covered_cost") is not None else "")
                 + ":" if best else "Machines that hold it, at public prices:")
-        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine)))
-    hybrid = main.get("offload") or {}
+        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed")))))
+    if main["verdict"].startswith(("own", "split")) and main.get("speed"):
+        reasons.extend(advisor_speed.words(main["speed"]))
+    hybrid = off
     if not mix and hybrid.get("verdict") in ("hybrid", "hybrid (rent a machine)", "hybrid (buy a machine)", "measure first") and hybrid.get("saved_share"):
         low, high = hybrid["saved_share"]
         model = (f" ({_short(hybrid['model'])} fits the computer Onism ran on)" if hybrid.get("model") and hybrid.get("fits_here", True)
@@ -819,11 +870,21 @@ def plain_summary(report):
     stale = stale_data(report)
     if stale:
         out += ["", stale]
-    out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
+    used = [(v.get("candidate") or {}, u) for v in report.get("validation") or () for u in v.get("used") or ()]
+    if used:
+        checked = "; ".join(f"{_short(c.get('model', 'unknown'))} passed {u['successes']}/{u['total']} of your {u['task']} requests"
+                            for c, u in used)
+        out += ["", f"Measured on your own requests: {checked}. The rest is a best guess from public tests and your logs. "
+                    "All reasons: --details."]
+    else:
+        out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
     lines = []
     for item in out:
         for x in item.split("\n"):
             lead = x[:len(x) - len(x.lstrip())]
+            if is_command(x):
+                lines.append(x)
+                continue
             lines.extend(textwrap.wrap(x.strip(), width=78, initial_indent=lead, subsequent_indent=lead + ("   " if lead else "")) or [""])
     return lines
 
@@ -997,6 +1058,7 @@ def summary(report):
             cand = v.get("candidate") or {}
             lines += _wrap([f"  File {v.get('file', '?')}: {cand.get('model', 'unknown')} ({cand.get('route', 'unknown')}) "
                             f"{u['successes']}/{u['total']} for {u['task']}, used." for u in v.get("used") or ()])
+            lines += _wrap(["  " + x for x in speed_lines(v)])
         lines += _wrap(["  " + n for n in validation_notes(report)])
     prov = report.get("provenance")
     if prov and prov["authorized_http_sources"]:
@@ -1102,7 +1164,7 @@ def _sections(r):
         cand = v.get("candidate") or {}
         yield "Quality check on your own requests", [
             f"Candidate {cand.get('model', 'unknown')} ({cand.get('route', 'unknown')}). Counts are MEASURED only for these request types.",
-            *v.get("notes", []), *validation_notes({"validation": [v]})], ("Workflow", "Task", "Check", "Sent", "Errors"), [
+            *v.get("notes", []), *validation_notes({"validation": [v]}), *speed_lines(v)], ("Workflow", "Task", "Check", "Sent", "Errors"), [
             (w["id"], w["task"], w.get("method", "—"), str(w.get("sent", 0)), str(w.get("errors", 0))) for w in v.get("workflows", [])]
     stale = stale_data(r)
     yield "Limits of this answer", [*r.get("limitations", []), *([stale] if stale else [])], (), []

@@ -1,0 +1,2 @@
+$ cat /sys/class/drm/card0/device/mem_info_vram_total
+103079215104

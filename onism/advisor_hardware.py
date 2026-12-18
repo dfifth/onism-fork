@@ -255,10 +255,13 @@ def _read(path):
         return ""
 
 
+_SLOW_TOOLS = {"amd-smi": 10}   # a Python tool: its start-up alone can take a few seconds
+
+
 def _probe(path, *args):
     # Fixed system binaries only. In particular never run executables in a session folder.
     try:
-        return subprocess.check_output([path, *args], timeout=3, stderr=subprocess.DEVNULL,
+        return subprocess.check_output([path, *args], timeout=_SLOW_TOOLS.get(Path(path).name, 3), stderr=subprocess.DEVNULL,
                                        text=True, encoding="ascii", errors="ignore")
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -266,16 +269,37 @@ def _probe(path, *args):
 
 _NAME = re.compile(r"[A-Za-z0-9 .()/+_-]{1,80}")
 
+
+def _json(text):
+    """The JSON value in a tool's output. Real outputs pasted from a terminal can start with warning or error lines
+    (`[Error] ...`, a Python SyntaxWarning), so the value is read from the first line that parses to the end."""
+    text = str(text or "")
+    try:
+        return json.loads(text)
+    except ValueError:
+        pass
+    lines = text.splitlines()
+    for i, line in enumerate(lines[:40]):
+        if line.lstrip()[:1] in "{[" and line.strip():
+            try:
+                return json.loads("\n".join(lines[i:]))
+            except ValueError:
+                continue
+    return None
+
 # ---------------------------------------------------------------------------------------------------------------
 # Device readers. Each parser takes text and is tested on fixtures. Probes run fixed system binaries read-only.
 
 
 def _nvidia(path):
+    return parse_nvidia_smi(_probe(path, "--query-gpu=name,memory.total,memory.free", "--format=csv,noheader,nounits"))
+
+
+def parse_nvidia_smi(text):
+    """`nvidia-smi --query-gpu=name,memory.total,memory.free --format=csv,noheader,nounits`: one `name, MiB, MiB` line a card."""
     gpus = []
-    output = _probe(path, "--query-gpu=name,memory.total,memory.free",
-                    "--format=csv,noheader,nounits")
-    for line in output.splitlines():
-        match = re.fullmatch(r"([A-Za-z0-9 .()/-]{1,80}), *(\d+), *(\d+)", line)
+    for line in str(text or "").splitlines():
+        match = re.fullmatch(r"([A-Za-z0-9 .()/-]{1,80}), *(\d+), *(\d+)", line.strip())
         if match:
             name, size, available = match.groups()
             gpus.append(dict(model=name, vendor="NVIDIA", backend="cuda", vram_gib=int(size)/1024, free_gib=int(available)/1024,
@@ -285,62 +309,104 @@ def _nvidia(path):
 
 def parse_rocm_smi(text):
     """`rocm-smi --showproductname --showmeminfo vram --json`: {"card0": {"Card Series": ..., "VRAM Total Memory (B)": ...}}."""
-    try:
-        data = json.loads(text)
-    except (TypeError, ValueError):
-        return []
+    data = _json(text)
     gpus = []
     for key, card in sorted(data.items() if isinstance(data, dict) else []):
         if not (isinstance(card, dict) and re.fullmatch(r"card\d+", str(key))):
             continue
-        name = next((card[k] for k in ("Card Series", "Card series", "Card Model", "Card model") if isinstance(card.get(k), str)), None)
         total, used = (str(card.get("VRAM Total" + s, "")) for s in (" Memory (B)", " Used Memory (B)"))
-        if not (name and _NAME.fullmatch(name.strip())) or not total.isdigit():
+        if not total.isdigit():
             continue
-        name = name.strip()
+        name = _amd_name(*(card.get(k) for k in ("Card Series", "Card series", "Card Model", "Card model")),
+                         gfx=card.get("GFX Version"))
         gpus.append(dict(model=name if name.lower().startswith("amd") else "AMD " + name, vendor="AMD", backend="rocm",
                          vram_gib=int(total)/GIB, free_gib=(int(total)-int(used))/GIB if used.isdigit() else None,
                          integrated=False, source="rocm-smi", card=str(key)))
     return gpus
 
 
-def parse_xpu_smi(text):
-    """`xpu-smi discovery -j`: {"device_list": [{"device_name": ..., "memory_physical_size_byte": ...}]}."""
-    try:
-        data = json.loads(text)
-    except (TypeError, ValueError):
-        return []
+def _amd_name(*names, gfx=None):
+    """A card's name from rocm-smi or amd-smi. Some chips report "N/A" or a bare PCI id such as 0x1586 (Strix Halo);
+    those fall back to the graphics target, so the card still has a readable name."""
+    for name in names:
+        name = name.strip() if isinstance(name, str) else ""
+        if _NAME.fullmatch(name) and name.upper() not in ("N/A", "NA", "UNKNOWN") and not re.fullmatch(r"(?i)0x[0-9a-f]+", name):
+            return name
+    return "AMD GPU" + (f" ({gfx})" if isinstance(gfx, str) and re.fullmatch(r"gfx[0-9a-f]{3,5}", gfx) else "")
+
+
+def parse_amd_smi(text):
+    """`amd-smi static --asic --vram --json`: a list of cards (ROCm 6) or {"gpu_data": [...]} (ROCm 7), each with
+    asic.market_name and vram.size as {"value": 16368, "unit": "MB"}; amd-smi's MB are MiB."""
+    data = _json(text)
+    cards = data.get("gpu_data") if isinstance(data, dict) else data
     gpus = []
-    for item in data.get("device_list", []) if isinstance(data, dict) else []:
+    for i, card in enumerate(cards if isinstance(cards, list) else []):
+        if not isinstance(card, dict):
+            continue
+        asic, vram = card.get("asic") or {}, card.get("vram") or {}
+        size = vram.get("size") if isinstance(vram, dict) else None
+        if isinstance(size, dict):
+            value, unit = size.get("value"), str(size.get("unit", "MB"))
+        else:
+            match = re.fullmatch(r"\s*(\d+)\s*([KMG]i?B)\s*", str(size or ""))
+            value, unit = (int(match[1]), match[2]) if match else (None, "")
+        scale = {"KB": 1/1024**2, "KIB": 1/1024**2, "MB": 1/1024, "MIB": 1/1024, "GB": 1, "GIB": 1}.get(unit.upper())
+        if not (isinstance(value, int) and value > 0 and scale and isinstance(asic, dict)):
+            continue
+        name = _amd_name(asic.get("market_name"), gfx=asic.get("target_graphics_version"))
+        gpus.append(dict(model=name if name.lower().startswith("amd") else "AMD " + name, vendor="AMD", backend="rocm",
+                         vram_gib=value * scale, free_gib=None, integrated=False, source="amd-smi",
+                         card_index=card.get("gpu", i)))
+    return gpus
+
+
+def parse_xpu_smi(text):
+    """`xpu-smi discovery -j` ({"device_list": [...]}) or one device's `xpu-smi discovery -d N -j` (a single object).
+    Newer versions list devices without memory; the per-device query has memory_physical_size_byte, a JSON string."""
+    data = _json(text)
+    items = data.get("device_list", [data] if "device_name" in data else []) if isinstance(data, dict) else []
+    gpus = []
+    for item in items:
         if not isinstance(item, dict):
             continue
         name, size = item.get("device_name"), str(item.get("memory_physical_size_byte", ""))
-        if isinstance(name, str) and _NAME.fullmatch(name.strip()):
-            gpus.append(dict(model=name.strip(), vendor="Intel", backend="level_zero",
+        if isinstance(name, str):
+            # A device the driver cannot name yet is listed by PCI id: "Intel(R) Graphics [0xe211]" (Arc Pro B60).
+            name = re.sub(r"\s*\[(0x[0-9a-fA-F]{4})\]$", r" (\1)", name.strip())
+        drm = re.fullmatch(r"/dev/dri/(card\d+)", str(item.get("drm_device", "")))
+        if isinstance(name, str) and _NAME.fullmatch(name):
+            gpus.append(dict(model=name, vendor="Intel", backend="level_zero",
                              vram_gib=int(size)/GIB if size.isdigit() and int(size) else None, free_gib=None,
-                             integrated=False, source="xpu-smi"))
+                             # Intel's integrated graphics always sits at PCI 00:02.0; discrete cards are on their own bus.
+                             integrated=str(item.get("pci_bdf_address", "")).endswith("00:02.0"),
+                             source="xpu-smi", device_id=item.get("device_id"),
+                             **({"card": drm[1]} if drm else {})))
     return gpus
 
 
 def parse_clinfo(text):
     """`clinfo --raw`: lines such as `[Platform/0] CL_DEVICE_NAME   name` and `CL_DEVICE_GLOBAL_MEM_SIZE   bytes`."""
-    gpus, name, vendor, kind = [], None, None, None
+    devices, current = [], None
     for line in str(text).splitlines():
-        match = re.search(r"\bCL_DEVICE_(NAME|VENDOR|TYPE|GLOBAL_MEM_SIZE)\s+(.+?)\s*$", line)
+        match = re.search(r"\bCL_DEVICE_(NAME|VENDOR|TYPE|GLOBAL_MEM_SIZE|HOST_UNIFIED_MEMORY)\s+(.+?)\s*$", line)
         if not match:
             continue
         field, value = match.groups()
         if field == "NAME":
-            name, vendor, kind = value, None, None
-        elif field == "VENDOR":
-            vendor = value
-        elif field == "TYPE":
-            kind = value
-        elif name and field == "GLOBAL_MEM_SIZE" and value.isdigit() and kind and "GPU" in kind.upper() \
-                and _NAME.fullmatch(name):
-            gpus.append(dict(model=name, vendor=(vendor or "").split()[0] if vendor else None, backend="opencl",
-                             vram_gib=int(value)/GIB, free_gib=None, integrated=False, source="clinfo"))
-            name = None
+            current = {"NAME": value}
+            devices.append(current)
+        elif current is not None:
+            current.setdefault(field, value)
+    gpus = []
+    for d in devices:
+        name, size, vendor = d["NAME"], d.get("GLOBAL_MEM_SIZE", ""), d.get("VENDOR")
+        if size.isdigit() and "GPU" in d.get("TYPE", "").upper() and _NAME.fullmatch(name):
+            # CL_TRUE: the device uses the computer's own memory (an integrated chip). Its global memory size is a share
+            # of system RAM, not memory of its own, so it must not be read as VRAM.
+            gpus.append(dict(model=name, vendor=vendor.split()[0] if vendor else None, backend="opencl",
+                             vram_gib=int(size)/GIB, free_gib=None,
+                             integrated=d.get("HOST_UNIFIED_MEMORY", "").upper() == "CL_TRUE", source="clinfo"))
     return gpus
 
 
@@ -382,7 +448,7 @@ def _merge_gpus(*groups):
                 same = next((g for g in out if g.get("vendor") == gpu.get("vendor")
                              and (g.get("model") == gpu.get("model") or g.get("model") == g.get("vendor"))
                              and g.get("source") != gpu.get("source") and abs((g.get("vram_gib") or 0) - (gpu.get("vram_gib") or 0)) < .05
-                             and gpu.get("source") in ("clinfo", "xpu-smi", "rocm-smi") and g.get("vram_gib")), None)
+                             and gpu.get("source") in ("clinfo", "xpu-smi", "rocm-smi", "amd-smi") and g.get("vram_gib")), None)
             if same:
                 if same.get("model") == same.get("vendor") and gpu.get("model"):
                     same["model"] = gpu["model"]
@@ -477,11 +543,23 @@ def _linux():
     # Optional read-only vendor tools at fixed locations. A missing tool simply adds nothing.
     rocm = next((g for g in (parse_rocm_smi(_probe(p, "--showproductname", "--showmeminfo", "vram", "--json"))
                              for p in ("/opt/rocm/bin/rocm-smi", "/usr/bin/rocm-smi")) if g), [])
+    if not rocm:
+        # amd-smi replaces rocm-smi, which newer ROCm releases no longer ship.
+        rocm = next((g for g in (parse_amd_smi(_probe(p, "static", "--asic", "--vram", "--json"))
+                                 for p in ("/opt/rocm/bin/amd-smi", "/usr/bin/amd-smi")) if g), [])
     xpu = parse_xpu_smi(_probe("/usr/bin/xpu-smi", "discovery", "-j"))
+    for g in xpu[:8]:
+        if g["vram_gib"] is None and not g["integrated"] and isinstance(g.get("device_id"), int):
+            # Newer xpu-smi lists devices without memory; the per-device query reports it.
+            one = parse_xpu_smi(_probe("/usr/bin/xpu-smi", "discovery", "-d", str(g["device_id"]), "-j"))
+            if one and one[0]["vram_gib"]:
+                g["vram_gib"] = one[0]["vram_gib"]
     gpus += _merge_gpus(sysfs, rocm, xpu)
     if not any(g.get("vendor") in ("AMD", "Intel") and not g.get("integrated") for g in gpus):
         # OpenCL is the last resort for AMD and Intel memory. It reports a global memory size that can be capped by the driver.
         for g in parse_clinfo(_probe("/usr/bin/clinfo", "--raw")):
+            if g["integrated"]:
+                continue   # a share of system RAM, already counted as RAM
             vendor = "AMD" if re.match(r"(?i)advanced|amd", g.get("vendor") or "") else "Intel" if re.match(r"(?i)intel", g.get("vendor") or "") else None
             if vendor and not any(x.get("vendor") == vendor and not x.get("integrated") for x in gpus):
                 gpus.append(dict(g, vendor=vendor))

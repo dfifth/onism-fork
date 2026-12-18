@@ -16,17 +16,33 @@ def test_share_is_an_allow_list(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(socket, "socket", lambda *a, **k: pytest.fail("network"))
     assert cli.main(["demo", "--share"]) == 0
     text = capsys.readouterr().out
-    assert "DEMO" in text and "split by task" in text and "100-999" in text
+    assert "DEMO" in text and "split by task" in text and "100-999" in text and "How sure: clear" in text
     assert "$" not in text and "extraction" not in text and "qwen" not in text
     secret = "PRIVATE-NAME-304"
     exchange.share(dict(stats=dict(requests=632), answer=secret, own_or_frontier=dict(workflows=[
-        dict(verdict="hybrid (" + secret + ")", workflow=secret), dict(verdict=secret)])))
+        dict(verdict="hybrid (" + secret + ")", workflow=secret, confidence=dict(level="close call", because=secret)),
+        dict(verdict=secret, confidence=dict(level=secret, because=secret)), dict(verdict="frontier", confidence=dict(level="open"))])))
     text = capsys.readouterr().out
     assert "consider a helper" in text and secret not in text and "632" not in text
+    assert "How sure: close call, open\n" in text                  # the fixed level names, in order; nothing else
     assert cli.main(["analyze", str(EXAMPLE / "history"), "--share"]) == 0
     text = capsys.readouterr().out
     assert "100-999" in text and "120" not in text and "gpt-" not in text
     assert not list(tmp_path.iterdir())
+
+
+def test_share_ends_with_a_link_to_the_result_form_holding_only_the_lines_above(capsys):
+    import re
+    import urllib.parse
+    assert cli.main(["demo", "--share"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    url = urllib.parse.urlsplit(lines[-1])
+    assert (url.scheme, url.netloc, url.path) == ("https", "github.com", "/nmayp/onism/issues/new")
+    query = urllib.parse.parse_qs(url.query, strict_parsing=True)
+    assert set(query) == {"template", "summary"} and query["template"] == ["result.yml"]
+    assert query["summary"] == ["\n".join(lines[:6])] and lines[0].startswith("DEMO")
+    form = (Path(__file__).resolve().parents[1] / ".github/ISSUE_TEMPLATE" / query["template"][0]).read_text(encoding="utf-8")
+    assert re.search(r"- type: textarea\n    id: summary\n", form)
 
 
 @pytest.mark.parametrize("flag", ["--ask", "--details", "--next", "--cloud", "--explain-labels", "--list-sources"])

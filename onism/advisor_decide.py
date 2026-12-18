@@ -36,7 +36,7 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_hardware, advisor_machines, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
 from .advisor_workflows import SUBAGENT, _type
@@ -65,6 +65,7 @@ MIN_PEERS = 3       # a benchmark counts for the reference only with at least th
 SUBAGENT_FAMILIES = ("tool_calling", "summarization")
 KEEP_MIN = 0.80   # a measured helper must keep this share of the key facts (errors, file names, counts) to be trusted
 SUMMARY_HIGH, SUMMARY_LOW = 0.25, 0.10   # a subagent's summary as a share of the raw output: a range, not one figure
+MIN_HANDOFF = 0.05  # share of a job's cost: a hand-off plan that saves less even at its hopeful end is not worth the change
 def _delegation():
     """Overheads of a hand-off, from published experiments (onism/data/delegation-evidence-*.json)."""
     import json
@@ -96,6 +97,45 @@ JUDGED = {
     "conversation and writing": dict(families=("instruction_following", "summarization"), label="writing and answers", agent=False),
     "quick question": dict(families=("knowledge",), label="short requests", agent=False),
 }
+
+
+def _speed(bench, model, local, hw, memory, machine, covered, sessions):
+    """How fast the owned model would run where the answer puts it: this computer when it fits, else the machine priced
+    for it. (estimate, None) or (None, why not). Speed never changes a verdict; it can make one less sure."""
+    if local and model in advisor_hardware.MODELS:
+        spec = advisor_hardware.MODELS[model]
+        total, active = spec["parameters_billion"], spec.get("active_parameters_billion") or spec["parameters_billion"]
+        weights = spec["download_gb"] * 1e9 / GIB * active / total
+        kv = 2 * spec["layers"] * spec["kv_heads"] * spec["head_dim"] * 2
+        shape = dict(params_b=active, kv_bytes=kv, attention_layers=spec["layers"], moe=False)
+    elif model in bench.hosted:
+        record = bench.hosted[model]
+        rec = bench.open_index.get((record.get("huggingface") or "").lower()) or {}
+        params, kv = _params(record, bench.open_index)
+        if not params:
+            return None, "the model's size is not known"
+        arch = rec.get("architecture") or {}
+        weights = params * 1e9 * Q4_BITS / 8 / GIB
+        shape = dict(params_b=params, kv_bytes=kv, attention_layers=arch.get("attention_layers") or arch.get("layers"),
+                     moe=bool(arch.get("experts")))
+    else:
+        return None, "the model's size is not known"
+    kv_factor = advisor_hardware.KV_BYTES[hw.get("kv_cache", "f16")] / 2 if hw else 1.0
+    best = (machine or {}).get("cheapest")
+    if best:   # the machine priced for this work: one or more identical GPUs
+        name = best.get("gpu") or re.sub(r"^an? (PC|workstation) with (an?|two) |\s\d+ GB$", "", best["name"])
+        ref = advisor_speed.lookup(name, "CUDA" if re.search(r"rtx|^[ahlb]\d", name, re.I) else None)
+        where = f"on {best['name']}"
+        if not ref:
+            return None, f"{name} is not on the public llama.cpp boards Onism carries"
+    elif hw:
+        ref, why = advisor_speed.device(hw, advisor_hardware.place(hw, memory + 1)["placement"] if memory else None)
+        where = "on this computer"
+        if not ref:
+            return None, why
+    else:
+        return None, "no machine is known"
+    return advisor_speed.estimate(ref, weights, calls=covered, sessions=sessions, kv_factor=kv_factor, where=where, **shape), None
 
 
 def _scores(table):
@@ -235,6 +275,20 @@ class _Bench:
     def families(self, task, default):
         fam = self.labels.get(task)
         return (fam,) if fam and fam in self.table.get("families", {}) else tuple(f for f in default if f in self.table.get("families", {}))
+
+    def run_tag(self, model):
+        """(tag, source) that a local runtime can pull for `model` at the quantization the memory screen assumes, or (None, None).
+        A bundled build keeps its own tag. Another open model uses the most downloaded GGUF conversion with a Q4_K_M file, which
+        Ollama pulls as hf.co/REPO:Q4_K_M: a third-party conversion, so its card and license are the reader's to check."""
+        if model in advisor_hardware.LOCALS:
+            return model, None
+        rec = self.open_index.get(((self.hosted.get(model) or {}).get("huggingface") or "").lower()) or {}
+        for repo in sorted(rec.get("gguf_repos") or [], key=lambda r: -(r.get("downloads") or 0)):
+            name = repo.get("repo")
+            if (repo.get("validated") is not False and isinstance((repo.get("files") or {}).get("Q4_K_M"), int)
+                    and isinstance(name, str) and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", name)):
+                return f"hf.co/{name}:Q4_K_M", f"a third-party GGUF conversion ({name}): check its card and license"
+        return None, None
 
     def memory(self, model, context):
         params, kv = _params(self.hosted[model], self.open_index)
@@ -387,9 +441,10 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                                                 f"{incumbent} (or of closed models priced like it) on {missing['names']}, these "
                                                 "requests move to your own model",
                                          test=dict(model=local, task=task, bar=p.get("minimum_success", DEFAULT_SUCCESS),
-                                                   command=f"onism check-quality LOGS --candidate LOCAL_TAG_OF_{_short_id(local)} "
-                                                           f"--catalog-id {local}",
-                                                   then="onism analyze LOGS --validation validation.json",
+                                                   **_pull(bench, local),
+                                                   command=f"onism check-quality LOGS --candidate {_tag(bench, local)} "
+                                                           f"--catalog-id {local} --out quality",
+                                                   then="onism analyze LOGS --validation quality/validation.json",
                                                    flips=f"if {_short_id(local)} succeeds on at least "
                                                          f"{p.get('minimum_success', DEFAULT_SUCCESS):.0%} of your {task} requests "
                                                          "(95% lower bound), they move to your own model; if not, they stay on the "
@@ -494,6 +549,8 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                     f"the covered work is worth only about ${task_money:,.2f} per 30 days at these rates")
         reasons.append(f"{task}: {best[2]} would need about {mem:,.0f} GB ({_tier(mem)}). "
                        f"Keep it hosted because {why_cost}.")
+        if plain.get("task") == task:   # the figures behind it, for how sure the answer is
+            plain["kept_hosted"] = dict(cost=task_money, owning=owning, fixed=costs.plan is not None and task_money == 0)
     share = sum(covered) / len(idx) if idx else 0.
     trial_share = sum(to_measure) / len(idx) if idx else 0.
     verdict = "own" if share >= OWN_ALL else "split" if share >= SPLIT_MIN else "frontier"
@@ -559,6 +616,13 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
         else:
             verdict = "frontier"
             reasons.append(f"That work costs you ${cost_now or 0:,.2f} per 30 days now; under ${MIN_OWN:.0f} buying a machine for it is not plausible.")
+    speed = speed_why = None
+    if verdict.split(" ")[0] in ("own", "split"):
+        speed, speed_why = _speed(bench, main[2], main[3] is None, hw, memory, None if fits_here else machine,
+                                  [calls[i] for i in covered_ids], sessions)
+        if speed and machine:
+            reasons = [x for x in reasons if x.strip() != advisor_machines.NOT_CHECKED]
+        reasons.extend(advisor_speed.words(speed) if speed else [f"Speed not estimated: {speed_why}."])
     hybrid = offload(sessions, bench, hw, money, owning, incumbent, p.get("helper_check"), p.get("history_days"),
                      fixed=costs.plan is not None) if name in ("agent: build and run", "planner") else None
     if hybrid and costs.plan == 0:
@@ -579,7 +643,7 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
     return dict(workflow=name, verdict=verdict, plain=plain, offload=hybrid, covered_share=round(share, 4), requests=len(idx), needed_context=int(statistics.median(needed)),
                 needed_p90=_p90(needed), carried_context=int(statistics.median(carried)), carried_p90=_p90(carried),
                 owned_candidate=max(chosen.values())[2] if chosen else None, memory_gib=round(memory, 1) if memory else None,
-                machine=machine, billing=billing,
+                machine=machine, billing=billing, speed=speed, speed_unknown=speed_why,
                 strict=strict, bars=bars, reasons=reasons, training=training, tasks={t: c[2] for t, c in chosen.items()},
                 deciding=deciding if verdict == "measure first" else [])
 
@@ -822,7 +886,7 @@ def _saving_span(a, b):
     return f"saves {a:.0%}" if round(a, 2) == round(b, 2) else f"saves {a:.0%} to {b:.0%}"
 
 
-def _helper_deciding(model, pick, incumbent, hybrid_saved=None):
+def _helper_deciding(model, pick, incumbent, hybrid_saved=None, bench=None):
     """What would settle an owned helper that public tests cannot vouch for yet: the missing score and the flip."""
     comp = pick.get("compaction_benchmarks") or "a context-compaction benchmark"
     tools = pick.get("tool_benchmarks") or "a tool-use benchmark"
@@ -835,14 +899,25 @@ def _helper_deciding(model, pick, incumbent, hybrid_saved=None):
                          f"closed models priced like {_short_id(incumbent)}"),
                 public=(f"if {_short_id(model)} scores within {GAP * 100:.0f} points of the compaction bar on {comp}, this becomes "
                         f"hybrid with {_short_id(model)} as helper{saved}"),
-                test=dict(model=model, command=f"onism check-helper SESSION_LOGS --helper LOCAL_TAG_OF_{_short_id(model)}",
-                          then="onism analyze LOGS --helper-check helper.json",
+                test=dict(model=model, **_pull(bench, model),
+                          command=f"onism check-helper SESSION_LOGS --helper {_tag(bench, model)} --out helper",
+                          then="onism analyze LOGS --helper-check helper/helper.json",
                           flips=(f"if its reports keep at least {KEEP_MIN:.0%} of the key facts, this becomes hybrid with "
                                  f"{_short_id(model)}; if not, frontier")))
 
 
 def _short_id(model):
     return str(model).split("/")[-1]
+
+
+def _tag(bench, model):
+    """The runtime tag to test `model` with, or a placeholder naming it when the catalog has no build to pull."""
+    return (bench.run_tag(model)[0] if bench is not None else None) or f"LOCAL_TAG_OF_{_short_id(model)}"
+
+
+def _pull(bench, model):
+    tag, source = bench.run_tag(model) if bench is not None else (None, None)
+    return dict(pull=f"ollama pull {tag}", **({"build": source} if source else {})) if tag else {}
 
 
 def _write_price(spec):
@@ -951,7 +1026,8 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
     step_context = _p90(sizes)
     out = dict(steps=handed, step_context_p90=step_context, saved_share=[round(x, 4) for x in share],
                measured=dict(helper=measured["helper"], samples=measured["samples"], report_share=measured["report_share"],
-                             facts_kept=measured.get("facts_kept"), by_kind=measured.get("by_kind") or {}) if measured else None,
+                             facts_kept=measured.get("facts_kept"), by_kind=measured.get("by_kind") or {},
+                             **({"speed": measured["speed"]} if measured.get("speed") else {})) if measured else None,
                saved_per_30_days=[round(x * scale, 2) if scale is not None else None for x in saved], tools=tools[:8], helpers=[],
                reasons=[])
     out["cost_parts"] = {k: round(parts[k] / spent, 4) for k in ("answers", "reread", "long_outputs", "writes", "new")}
@@ -1051,7 +1127,7 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
             verdict = ("hybrid" if pick["fits_here"] else "hybrid (rent a machine)" if best and best["kind"] == "rent" else
                        "hybrid (buy a machine)") if pick["passes"] else "measure first"
             if not pick["passes"]:
-                out["deciding"] = [_helper_deciding(m, pick, incumbent, hybrid_saved=out["saved_share"])]
+                out["deciding"] = [_helper_deciding(m, pick, incumbent, hybrid_saved=out["saved_share"], bench=bench)]
     elif pick and pick.get("no_tool_data"):
         small_model = bench.small_here(hw, step_context, largest=True)
         r.append("Owned helper: " + pick["why"] + (f" {small_model} is the largest that fits the computer Onism ran on: measure it on "
@@ -1061,26 +1137,36 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
             out["helpers"].append(dict(kind="owned, to measure", model=small_model, net_share=out["saved_share"]))
             verdict = "measure first"
             out["deciding"] = [_helper_deciding(small_model, dict(compaction_benchmarks=None, tool_benchmarks=None), incumbent,
-                                                hybrid_saved=out["saved_share"])]
+                                                hybrid_saved=out["saved_share"], bench=bench)]
     elif pick:
         r.append("Owned helper: " + pick["why"])
     if measured and measured.get("local") and measured.get("facts_kept") is not None and verdict in ("measure first", "frontier"):
         # Your own measurement of a helper you run settles what public tests could not.
         kept, tag = measured["facts_kept"], measured.get("helper")
+        speed = measured.get("speed")
+        pace = (f" It wrote {speed['output_tokens_per_second']:,.1f} output tokens a second on this computer, end to end." if speed else "")
         if kept >= KEEP_MIN:
             verdict = "hybrid"
             r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts (Onism wants "
-                     f"{KEEP_MIN:.0%}), so it takes the long steps.")
+                     f"{KEEP_MIN:.0%}), so it takes the long steps." + pace)
             out["helpers"].insert(0, dict(kind="owned, measured", model=tag, fits_here=True, net_share=out["saved_share"]))
             out.update(model=tag, fits_here=True)
         else:
             verdict = "frontier"
             r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts, under the "
-                     f"{KEEP_MIN:.0%} Onism wants, so the long steps stay with the boss.")
+                     f"{KEEP_MIN:.0%} Onism wants, so the long steps stay with the boss." + pace)
         out["deciding"] = []
     vouched = any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 and h.get("evidence") for h in out["helpers"])
     if any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 for h in out["helpers"]) and (verdict == "frontier" or vouched):
         verdict = "hybrid"   # a paid helper public tests vouch for works now; an owned one stays the next step
+    best_case = max([h["net_share"][1] for h in out["helpers"]] or [out["saved_share"][1]])
+    if verdict != "frontier" and best_case < MIN_HANDOFF:
+        # Any saving above zero used to make a hybrid; a change of setup needs a saving worth making.
+        verdict = "frontier"
+        out["too_small"] = round(best_case, 4)
+        out["deciding"] = []
+        r.append(f"Not worth the change: at best the hand-offs save {max(best_case, 0):.0%} of this work's cost, under the "
+                 f"{MIN_HANDOFF:.0%} Onism wants before you change how your agent works. The plan above stays valid if that grows.")
     out["verdict"] = verdict
     top = worth[0]["tool"] if worth else None
     out["train_examples"] = dict(tool=top, count=per_tool[top]["handed"], needed=TRAIN_MIN) if top else None
@@ -1276,6 +1362,8 @@ def decide(calls, session_ids, rows, snapshot, table, p, days, workflow_costs, c
         for item in out:
             item["share_of_cost"] = None
     out.sort(key=lambda d: (d["share_of_cost"] or 0, d["requests"]), reverse=True)
+    for item in out:
+        item["confidence"] = advisor_confidence.assess(item)
     owns = [d["workflow"] for d in out if d["verdict"].split(" ")[0] in ("own", "split")]
     mixes = [d["workflow"] for d in out if d["verdict"].startswith("hybrid")]
     trials = [d["workflow"] for d in out if d["verdict"] == "measure first"]

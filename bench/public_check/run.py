@@ -57,6 +57,7 @@ def decide(folder, profile):
         parts = w.get("parts") or [w]
         off = next((x.get("offload") for x in parts if x.get("offload")), None) or {}
         rows.append(dict(workflow=w["workflow"], share_of_cost=w.get("share_of_cost"), requests=w["requests"], verdict=w["verdict"],
+                         confidence=(w.get("confidence") or {}).get("level"),
                          hand_off_saving=off.get("saved_share"), owned_helper=(off.get("owned_choice") or {}).get("model"),
                          training={t["direction"]: t["verdict"] for x in parts for t in x.get("training", [])},
                          still_open=[dict(about=d["about"], model=d.get("model"), flips_to=d["flips_to"])

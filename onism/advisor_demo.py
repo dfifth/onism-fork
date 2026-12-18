@@ -25,6 +25,7 @@ def example_report(upkeep=3):
         history.write_text(json.dumps(list(_example())), encoding="utf-8")
         calls, stats = advisor_sources.read([history])
     profile = dict(metered=True, days=3, local_monthly=upkeep, ram_gib=64, available_gib=48, vram_gib=24, disk_gib=500,
+                   machine={"gpus": [{"model": "RTX 4090", "vram_gib": 24}]},
                    rates={"gpt-5.4": {"input": 2.50, "output": 15}},
                    minimum_success=.9, outcomes=[dict(task="extraction", model="qwen3:8b", route="local",
                                                       successes=196, total=200)])
@@ -35,8 +36,7 @@ def run(args):
     report = example_report()
     if args.share:
         from . import advisor_exchange
-        print("DEMO  /  invented data")
-        return advisor_exchange.share(report)
+        return advisor_exchange.share(report, demo=True)
     print("ONISM DEMO  /  Invented history, prices, hardware and quality results.")
     print("Three days of metered API use, projected to 30 days. No personal files read.\n")
     print("\n".join(advisor_report.plain_summary(report)))

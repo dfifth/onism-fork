@@ -136,16 +136,20 @@ def run(a):
     if not V.confirm(a):
         return 0 if a.dry_run else 2
     client = V.Client(target, a.api, key, a.timeout, a.retries)
-    rows, spent, errors = [], 0., 0
+    rows, spent, errors, timed = [], 0., 0, []
     for i, command, text, tokens in sample:
         messages = [dict(role="system", content=PROMPT), dict(role="user", content=f"Command: {command}\n\nOutput:\n{text}")]
+        t0 = V._clock()
         try:
             reply = client.complete(a.helper, messages, 0, a.max_tokens)
         except ReplayError:
             errors += 1
             continue
+        seconds = V._clock() - t0
         report = V.strip_reasoning(str(reply))
         size = (reply.usage or {}).get("output_tokens") if isinstance(reply.usage, dict) else None
+        if size is not None and seconds > 0:
+            timed.append((size, seconds))   # only counts the server reported: an estimated size is no measurement of speed
         size = size or max(1, len(report) // CHARS_PER_TOKEN)
         found = facts(text)
         rows.append(dict(request=i + 1, kind="file read" if READS.search(command) else "command run", output_tokens=tokens,
@@ -160,7 +164,8 @@ def run(a):
                simulated=bool(a.simulated or client.simulated), samples=len(rows), errors=errors, seed=a.seed,
                report_share=dict(median=round(statistics.median(ratios), 4), p90=round(sorted(ratios)[int(0.9 * (len(ratios) - 1))], 4)),
                facts_kept=round(sum(r["kept"] for r in with_facts) / max(1, sum(r["facts"] for r in with_facts)), 4) if with_facts else None,
-               cut_off=sum(r["cut_off"] for r in rows), by_kind=_by_kind(rows), cost_usd=round(spent, 4) if entry else None, rows=rows)
+               cut_off=sum(r["cut_off"] for r in rows), by_kind=_by_kind(rows), cost_usd=round(spent, 4) if entry else None,
+               **({"speed": V.speed_of(timed)} if V.speed_of(timed) else {}), rows=rows)
     out = a.out or Path(tempfile.mkdtemp(prefix="onism-helper-", dir="."))
     if a.out:
         out.mkdir(mode=0o700, parents=True)
@@ -171,6 +176,10 @@ def run(a):
     for kind, k in doc["by_kind"].items():
         print(f"  {kind}s: {k['samples']}, reports {k['report_share']:.0%} of the output"
               + (f", kept {k['facts_kept']:.0%} of the key facts" if k["facts_kept"] is not None else ""))
+    if doc.get("speed"):
+        sp = doc["speed"]
+        print(f"Speed: {sp['output_tokens_per_second']:,.1f} output tokens a second over {sp['speed_calls']} calls, end to end, "
+              "prompt reading included.")
     if doc["cut_off"]:
         print(f"{doc['cut_off']} report(s) reached the {a.max_tokens}-token limit and were cut off; raise --max-tokens to let them finish.")
     if errors:
@@ -204,4 +213,9 @@ def load(path):
     share = doc.get("report_share") or {}
     if not all(isinstance(share.get(k), (int, float)) and 0 < share[k] < 1 for k in ("median", "p90")):
         raise ConfigError(f"{path} has no valid report sizes")
+    speed = doc.get("speed")
+    if speed is not None and not (isinstance(speed, dict) and type(speed.get("output_tokens_per_second")) in (int, float)
+                                  and speed["output_tokens_per_second"] > 0 and type(speed.get("speed_calls")) is int
+                                  and speed["speed_calls"] > 0):
+        doc.pop("speed")   # an edited speed is dropped; it never decides anything
     return doc

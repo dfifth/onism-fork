@@ -28,4 +28,4 @@ Compare the same set of examples first, in a shuffled order if possible. Record 
 
 ## Share feedback safely
 
-Share only what you choose. A useful reply could be “Mixed history, 30 days, hybrid suggested, kept the plan because the helper missed a failing test.” Add optional rounded totals and a quality result if comfortable. Keep raw logs, account identifiers, reports, paths, prompts, invoices and keys private. A private reply gives no permission to publish a quote or case study.
+The quickest way is `onism analyze ./my-logs --share`: its last line opens the project's result form with only the short result filled in. Share only what you choose. A useful reply could be “Mixed history, 30 days, hybrid suggested, kept the plan because the helper missed a failing test.” Add optional rounded totals and a quality result if comfortable. Keep raw logs, account identifiers, reports, paths, prompts, invoices and keys private. A private reply gives no permission to publish a quote or case study.

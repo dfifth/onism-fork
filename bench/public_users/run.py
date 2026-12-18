@@ -180,6 +180,7 @@ def summarize(report):
     return dict(requests=report["stats"]["requests"], sessions=report["stats"]["sessions"],
                 priced=bool(pricing.get("priced_requests")) and not pricing.get("unpriced_requests"),
                 main_workflow=main.get("workflow"), main_verdict=main.get("verdict") or "none",
+                main_confidence=(main.get("confidence") or {}).get("level"),
                 main_model=(main.get("plain") or {}).get("model"), main_memory_gib=main.get("memory_gib"),
                 share=main.get("share_of_cost"),
                 verdicts=sorted({w["verdict"].split(" (")[0] for w in works}),
@@ -219,6 +220,9 @@ def main():
     handoffs = [r["hand_off"][1] for r in done if r.get("hand_off")]
     out = dict(dataset=a.dataset, users_read=len(users), users_analyzed=len(done), errors=count_errors(rows),
                main_verdict=count("main_verdict"), main_workflow=count("main_workflow"),
+               main_confidence={v: dict(collections.Counter(str(r.get("main_confidence")) for r in done
+                                                            if r["main_verdict"].split(" (")[0] == v).most_common())
+                                for v in sorted({r["main_verdict"].split(" (")[0] for r in done})},
                owned_model=dict(collections.Counter(r.get("main_model") for r in done if r["main_verdict"].startswith(("own", "split")))), all_priced=count("priced"),
                paid_helper_vouched=count("paid_helper"), users_with_open_parts=sum(r["open"] > 0 for r in done),
                hand_off_saving_hopeful_median=round(statistics.median(handoffs), 4) if handoffs else None,
