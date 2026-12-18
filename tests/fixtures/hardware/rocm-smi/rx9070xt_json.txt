@@ -1,0 +1,18 @@
+{
+  "card0": {
+    "VRAM Total Memory (B)": "17095983104",
+    "VRAM Total Used Memory (B)": "942813184",
+    "Card Series": "AMD Radeon RX 9070 XT",
+    "Card Model": "0x7550",
+    "Card Vendor": "0x1002",
+    "Card SKU": "APM7604SL",
+    "Subsystem ID": "0x5403",
+    "Device Rev": "0xc0",
+    "Node ID": "1",
+    "GUID": "34523",
+    "GFX Version": "gfx1201"
+  },
+  "system": {
+    "Driver version": "7.3.5"
+  }
+}

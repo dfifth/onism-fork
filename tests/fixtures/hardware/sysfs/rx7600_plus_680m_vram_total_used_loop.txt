@@ -1,0 +1,8 @@
+$ for f in /sys/class/drm/card*/device/mem_info_vram_total /sys/class/drm/card*/device/mem_info_vram_used; do
+    [ -f "$f" ] && echo "$f: $(cat "$f")"
+  done
+/sys/class/drm/card1/device/mem_info_vram_total: 8573157376
+/sys/class/drm/card2/device/mem_info_vram_total: 536870912
+/sys/class/drm/card1/device/mem_info_vram_used: 27406336
+/sys/class/drm/card2/device/mem_info_vram_used: 477552640
+

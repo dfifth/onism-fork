@@ -569,6 +569,16 @@ def test_validation_changes_the_recommendation(tmp_path):
     assert "redacted-marker" not in json.dumps(good)
 
 
+def test_the_short_answer_says_what_was_measured(tmp_path):
+    from onism.advisor_report import plain_summary
+    profile = dict(GPU, days=30, local_monthly=1, metered=True, minimum_success=.8)
+    end = lambda report: " ".join(plain_summary(report)[-3:])
+    assert "not a measured result" in end(analyze(tmp_path, profile, [], "none"))
+    bad = end(analyze(tmp_path, profile, [manual_doc(10, 30)], "bad"))
+    assert "Measured on your own requests: qwen3:4b passed 10/30 of your extraction requests." in bad
+    assert "not a measured result" not in bad
+
+
 def test_profile_field_names_validation_files_relative_to_the_profile(tmp_path):
     (tmp_path / "v.json").write_text(json.dumps(manual_doc(30, 30)))
     path = tmp_path / "input.json"
@@ -742,3 +752,30 @@ def test_grammar_file_is_sent_to_an_openai_style_server_and_shown_in_the_preview
         assert bodies and all(b["grammar"] == 'root ::= "alpha" | "beta"\n' for b in bodies)
         assert validate(tmp_path, base, "--grammar-file", str(grammar), out="o2") == 2   # the default api is ollama: refused
     assert load(tmp_path)["pairs"]
+
+
+def test_a_quality_check_measures_speed_and_the_answer_shows_it(tmp_path, monkeypatch, capsys):
+    ticks = iter(range(0, 10_000_000, 2))   # every call takes two seconds of a clock that only moves when asked
+    from onism import advisor_validate
+    monkeypatch.setattr(advisor_validate, "_clock", lambda: next(ticks))
+    with fakeserver.serve(respond()) as (base, seen):
+        assert validate(tmp_path, base) == 0
+    flows = load(tmp_path)["workflows"]
+    assert flows and all(w["speed_calls"] == w["sampled"] for w in flows)
+    assert all(w["output_tokens_per_second"] == 1.5 for w in flows)   # 3 reported output tokens in 2 seconds
+    capsys.readouterr()
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps(records(50)))
+    assert cli.main(["analyze", str(path), "--monthly", "20", "--details", "--validation", str(tmp_path / "out" / "validation.json")]) == 0
+    assert "Speed on this computer" in capsys.readouterr().out
+
+
+def test_speed_lines_ignore_edited_values():
+    from onism.advisor_report import speed_lines
+    good = dict(id="w1", output_tokens_per_second=12.5, speed_calls=4, median_ms=900)
+    bad = [dict(id="w2", output_tokens_per_second="fast", speed_calls=4), dict(id="w3", output_tokens_per_second=-1, speed_calls=4),
+           dict(id="w4", output_tokens_per_second=9.0, speed_calls=True), dict(id="w5")]
+    lines = speed_lines(dict(candidate=dict(route="local"), workflows=[good, *bad]))
+    assert len(lines) == 1 and "12.5 output tokens a second over 4 calls, median call 0.9 s" in lines[0] and "MEASURED" in lines[0]
+    fake = speed_lines(dict(candidate=dict(route="local"), provenance="simulated", workflows=[good]))
+    assert "SIMULATED" in fake[0] and "MEASURED" not in fake[0]

@@ -60,8 +60,10 @@ def lines(report):
                    "bench/advisor_bench/refresh.py --raw data/advisor_bench and pass the new table with --benchmarks.")
         t = item.get("test")
         if t:
-            out.append(f"   Or settle it now on your own requests (optional; it runs a model, and shows a preview first): "
-                       f"{t['command']}, then {t['then']}. Result: {t['flips']}.")
+            build = f" The build is {t['build']}." if t.get("build") else ""
+            out.append("   Or settle it now on your own requests (optional; it runs a model, and shows a preview first):")
+            out += ["     " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
+            out.append(f"   Result: {t['flips']}.{build}")
     return out
 
 
@@ -73,6 +75,9 @@ def show(report):
     """Print the same guidance from the current analysis or an explicit export."""
     for x in lines(report):
         lead = x[:len(x) - len(x.lstrip())]
+        if advisor_report.is_command(x):
+            print(x)
+            continue
         print("\n".join(textwrap.wrap(advisor_report._plain(x), width=78, initial_indent=lead, subsequent_indent=lead + "  ",
                                       break_on_hyphens=False)) if x else "")
     return 0

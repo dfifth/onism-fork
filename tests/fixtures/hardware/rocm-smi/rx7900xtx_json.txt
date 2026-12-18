@@ -1,0 +1,18 @@
+{
+  "card0": {
+    "VRAM Total Memory (B)": "25753026560",
+    "VRAM Total Used Memory (B)": "190996480",
+    "Card Series": "AMD Radeon RX 7900 XTX",
+    "Card Model": "0x744c",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "D702BS0",
+    "Subsystem ID": "0x0506",
+    "Device Rev": "0xc8",
+    "Node ID": "1",
+    "GUID": "18342",
+    "GFX Version": "gfx1100"
+  },
+  "system": {
+    "Driver version": "7.3.5-2-cachyos"
+  }
+}

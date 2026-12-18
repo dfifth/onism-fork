@@ -10,6 +10,12 @@ body:
         Share broad categories and optional rounded totals only. Leave out prompts,
         outputs, files, reports, account names, paths, invoices, tokens and keys.
         Filing an issue gives no permission to reuse a quote or publish a case study.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Onism's short result
+      description: The link that `onism analyze --share` prints fills this in. Or paste that command's output here.
+      render: text
   - type: dropdown
     id: history
     attributes:

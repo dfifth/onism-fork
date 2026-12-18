@@ -1,0 +1,41 @@
+xpu-smi discovery -j
+{
+    "device_list": [
+        {
+            "device_function_type": "physical",
+            "device_id": 0,
+            "device_name": "Intel(R) Arc(TM) Pro B70 Graphics",
+            "device_state": "normal",
+            "device_type": "GPU",
+            "drm_device": "/dev/dri/card1",
+            "pci_bdf_address": "0000:03:00.0",
+            "pci_device_id": "0xe223",
+            "uuid": "00000000-0000-0003-0000-0000e2238086",
+            "vendor_name": "Intel(R) Corporation"
+        },
+        {
+            "device_function_type": "physical",
+            "device_id": 1,
+            "device_name": "Intel(R) Arc(TM) Pro B70 Graphics",
+            "device_state": "normal",
+            "device_type": "GPU",
+            "drm_device": "/dev/dri/card2",
+            "pci_bdf_address": "0000:85:00.0",
+            "pci_device_id": "0xe223",
+            "uuid": "00000000-0000-0085-0000-0000e2238086",
+            "vendor_name": "Intel(R) Corporation"
+        },
+        {
+            "device_function_type": "physical",
+            "device_id": 2,
+            "device_name": "Intel(R) Graphics",
+            "device_state": "normal",
+            "device_type": "GPU",
+            "drm_device": "/dev/dri/card0",
+            "pci_bdf_address": "0000:00:02.0",
+            "pci_device_id": "0x7d67",
+            "uuid": "00000000-0000-0200-0000-00067d678086",
+            "vendor_name": "Intel(R) Corporation"
+        }
+    ]
+}

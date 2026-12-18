@@ -45,7 +45,7 @@ def features(text):
         feats.add("end:?")
     # Symbols and digits carry structure that words miss: code, formulas, identifiers.
     feats.update("sym:" + ch for ch in set(first[:200]) & _SYMBOLS)
-    feats.add("dig:" + str(min(sum(ch.isdigit() for ch in first[:200]).bit_length(), 4)))
+    feats.add("dig:" + str(min(sum(map(str.isdigit, first[:200])).bit_length(), 4)))
     return feats
 
 
@@ -53,11 +53,11 @@ def features(text):
 # These supplement the base rules in advisor_tasks. They are English only, written from
 # general vocabulary and checked on the development fold only.
 _SPELLED = {
-    "coding": r"(?:write|generate|create|build|make|implement|code|develop)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:\w+\s+){0,2}(?:function|program|class|method|query|regex|module|endpoint|cli|component|website|web app|bot|api|app|algorithm|unit tests?)\b|unit tests?|\b(?:python|bash|shell|powershell|node|javascript|js|lua|bat|batch|vba|autohotkey|ahk|gdscript|google apps) script\b|\b(?:html|css|php|kotlin|swift|golang|c\+\+|node\.?js|django|flask|pandas|bash|dockerfile)\b|\breact(?:\.?js| native| app| component| hook| router)s?\b",
+    "coding": r"(?:write|generate|create|build|make|implement|code|develop)\s+(?:me\s+)?(?:an?\s+|the\s+|some\s+)?(?:\w+\s+){0,2}(?:function|program|class|method|query|regex|module|endpoint|cli|component|website|web app|bot|api|app|algorithm|unit tests?)\b|unit tests?|\b(?:python|bash|shell|powershell|node|javascript|js|lua|bat|batch|vba|autohotkey|ahk|gdscript|google apps) script\b|(?<!no )(?<!or )(?<!without )(?<!include )\b(?:html|css|php|kotlin|swift|golang|c\+\+|node\.?js|django|flask|bash|dockerfile)\b|\b(?:using|with|in|import|via) pandas\b|\bpandas (?:dataframe|df|series|library|module|code|groupby|read_csv|merge|pivot)|\breact(?:\.?js| native| app| component| hook| router)s?\b",
     "debugging": r"not working|(?:does|do|did|is|are|was)(?:n'?t| not)\s+(?:work|compile|run|start|build|load|launch)|won'?t (?:compile|run|start|build|load)|throws?\s+(?:an?\s+)?(?:error|exception)|(?:getting|got|see|seeing|receive|receiving)\s+(?:an?\s+|this\s+|the\s+)?(?:error|exception)|error (?:message|code|log)|(?:fix(?:ing)?|found|find|have|has|got|there(?:'s| is)|hit|squash)\s+(?:an?\s+|the\s+|this\s+|another\s+)?bugs?\b|segmentation fault|null ?pointer|undefined is not|cannot read propert|(?:key|attribute|index|name|import|type|syntax|value)error|modulenotfound|exit code [1-9]|nan (?:error|values?) in",
     "refactoring": r"clean up (?:this |the |my )?code|simplify (?:this |the |my )?(?:code|function|method|class)|optimi[sz]e (?:this |the |my )?(?:code|function|loop|query|method)|make (?:this|it|the|my)(?: code)? more (?:readable|maintainable|efficient|pythonic|idiomatic)|rename (?:the )?(?:variables?|functions?|methods?)|reduce duplication|remove duplicat\w+ code|extract (?:a |the )?(?:method|function|class|helper)\b|split (?:this|the) (?:function|class|file)",
     "architecture": r"microservices?|system architecture|high[- ]level design|design (?:a |an |the )?(?:\w+ ){0,2}(?:architecture|schema|data model|distributed|scalable|pipeline|backend|infrastructure)|how (?:should|would|do) (?:i|we) (?:structure|architect|organi[sz]e) (?:the |my |our |this )?(?:system|app|code|project|service|backend|database)|\bmonolith|event[- ]driven|database schema|entity[- ]relationship|\bsaga pattern",
-    "code review": r"(?:review|critique|audit|look over|check over|go over)\s+(?:my|this|the|our|these)\s+(?:\w+\s+){0,2}(?:code|pr|pull request|diff|patch|commit|implementation|changes|function)|code smells?|\blgtm\b|security review of (?:the|this) code|any (?:issues|problems|bugs) (?:with|in) (?:my|this) code",
+    "code review": r"(?:review|critique|audit|look over|check over|go over)\s+(?:my|this|the|our|these)\s+(?:\w+\s+){0,2}(?:code|pr|pull request|diff|patch|commit|implementation|changes|function)\b|code smells?|\blgtm\b|security review of (?:the|this) code|any (?:issues|problems|bugs) (?:with|in) (?:my|this) code",
     "code completion": r"auto-?complete|finish (?:the |this |my |writing )?(?:code|function|method|class|implementation|script)|complete (?:the )?(?:rest|remaining|following) (?:of )?(?:the )?(?:code|function|method|class)|continue (?:the |this |my )?code|fill in the (?:rest|blanks?|missing)(?: (?:of|in))?(?: the)? (?:code|function|method)",
     "research": r"state of the art|state-of-the-art|survey of|compare (?:the )?(?:options|approaches|alternatives|tools|frameworks|vendors)|pros and cons|what does the (?:literature|research|evidence) say|find (?:\w+ ){0,2}(?:papers|articles|studies|sources|references)|systematic review|market research|competitive analysis|(?:with|cite|include) (?:sources|references|citations)|deep dive (?:into|on)",
     "translation": r"translate|translation|(?:from|to) (?:english|spanish|french|german|portuguese|italian|dutch|russian|chinese|japanese|korean|arabic|hindi|turkish|polish|latin)\s+(?:to|into|from)\s|into (?:english|spanish|french|german|portuguese|italian|dutch|russian|chinese|japanese|korean|arabic|hindi|turkish|polish)\b|how (?:do|would) (?:you|i) say .{1,60} in (?:english|spanish|french|german|portuguese|italian)",
@@ -68,10 +68,10 @@ _SPELLED = {
     "writing": r"write (?:me )?(?:an?\s+|the\s+|some\s+|my\s+)?(?:\w+\s+){0,2}(?:poem|story|essay|letter|email|e-mail|blog post|article|song|lyrics|speech|cover letter|haiku|limerick|joke|caption|tweet|post|slogan|product description|newsletter|toast|eulogy|monologue|dialogue|scene|novel|chapter|fan ?fiction|bio|message|reply|review|ad copy|jingle|rap|sonnet)\b|\bcompose (?:an?|the|my)\b|tell me (?:an?|another) (?:joke|story|riddle)|\bdraft (?:an?|the|my)\b|brainstorm (?:\w+ ){0,2}(?:names?|ideas|titles|slogans|taglines)|(?:write|create|suggest|need|give me)\s+(?:an?\s+|some\s+)?(?:catchy\s+)?taglines?|short story|creative writing|role-?play\b|pretend (?:you are|to be)|once upon a time|continue (?:the|this) story",
     "explanation": r"explain\w*|\beli5\b|difference between|how does .{1,60} work|why (?:does|do|is|are|did)\b|teach me|help me understand|walk me through|can you clarify|describe how|what does .{1,80} mean",
     "math": r"\bsolve\b|calculate\b|\bcompute\b|derivative|integral|equation|how many .{1,60} (?:if|when|are there in|does it take)|what is \d|\d+\s*(?:[×*+^−]|plus|minus|times|divided by)\s*\d+|percentage of|probability|expected value|matrix|eigen\w*|factori[sz]e|simplify the expression|\bprove\b|theorem|\bmean of\b|square root|prime numbers?|modulo|logarithm|sin\(|cos\(|tan\(",
-    "analysis": r"analy[sz]\w+|trends? (?:in|of|from)|insights? (?:from|into|in)|correlat\w+|regression|forecast|\bkpis?\b|cohorts?|churn|a/b test|statistical(?:ly)?|outliers?|pivot|dashboard|visuali[sz]e|\bplot (?:the|a|this)\b|\bchart\b|\bcsv\b|(?:in|into|an|the|my|microsoft|ms) excel\b|excel (?:sheets?|spreadsheets?|files?|formulas?|workbooks?|tables?)\b|spreadsheet|data ?frame|summary statistics|standard deviation|mean and median|group by|moving average|time series|distribution of",
+    "analysis": r"analy[sz]\w+|trends? (?:in|of|from)|insights? (?:from|into|in)|correlat\w+|regression|forecast|\bkpis?\b|cohorts?|churn|a/b test|statistical(?:ly)?|outliers?|pivot|dashboard|visuali[sz]e (?:the |this |my |our |these |your )?(?:\w+ )?(?:data|dataset|results|numbers|distribution|trends?|metrics|statistics|figures|sales|table|csv)\b|\bplot (?:the|a|this)\b|\bchart\b|\bcsv\b|(?:in|into|an|the|my|microsoft|ms) excel\b|excel (?:sheets?|spreadsheets?|files?|formulas?|workbooks?|tables?)\b|spreadsheet|data ?frame|summary statistics|standard deviation|mean and median|group by|moving average|time series|distribution of",
     "documentation": r"(?:write|generate|create|update|add|draft)\s+(?:the |a |some |an )?(?:\w+ ){0,2}(?:docs|documentation|docstrings?|readme|comments|api docs|changelog|release notes|type hints|jsdoc|javadoc|man page|user guide|runbook|wiki page)\b|document (?:this|the|my) (?:code|function|api|module|class|endpoint|project|repo)|docstrings?|\breadme\b|jsdoc|javadoc",
-    "automation": r"automat(?:e|ing|ion)|\bcron\b|webhooks?|zapier|batch (?:process|job|rename|convert)|(?:every|each) (?:day|week|hour|morning|night|month)|schedule (?:a|the|this)|ci/cd|github actions|for (?:every|each|all) (?:file|row|folder|record|line|item|image)s?\b|script to (?:rename|move|copy|backup|sync|download|upload|clean)",
-    "agent": r"autonomous(?:ly)?|multi[- ]step|agentic|run (?:the )?(?:tests|test suite|linter)|across (?:the |this |our )?(?:repo|repository|files|codebase|project)|(?:plan|break (?:it |this )?down).{1,60}(?:then|and) (?:execute|implement|run|carry out)|until (?:the )?(?:tests?|build|ci) (?:pass|passes|is green|succeeds)|iterate until|make (?:the )?(?:changes|edits|fixes) (?:and|then) (?:commit|push|open|run)|(?:open|create)\s+(?:a\s+)?(?:pr|pull request)|keep (?:going|trying) until|end[- ]to[- ]end (?:task|workflow)|do it yourself|take (?:the )?(?:necessary )?(?:steps|actions)",
+    "automation": r"automat(?:e|ing|ion)|\bcron\b|webhooks?|zapier|batch (?:process|job|rename|convert)|(?:run|send|post|back ?up|check|sync|email|execute|trigger|download|update|clean|scrape|fetch)\w* (?:\w+ ){0,3}(?:every|each) (?:day|week|hour|minute|morning|night|month)|schedule (?:a |the |this )?(?:job|task|script|backup|workflow|report|email)s?\b|ci/cd|github actions|for (?:every|each|all) (?:file|row|folder|record|line|item|image)s?\b|script to (?:rename|move|copy|backup|sync|download|upload|clean)",
+    "agent": r"autonomous(?:ly)?|multi[- ]step|agentic|run (?:the )?(?:tests|test suite|linter)|across (?:the |this |our )?(?:repo|repository|files|codebase|project)|(?:plan|break (?:it |this )?down).{1,60}(?:then|and) (?:execute|implement|run|carry out)|until (?:the )?(?:tests?|build|ci) (?:pass|passes|is green|succeeds)|iterate until|make (?:the )?(?:changes|edits|fixes) (?:and|then) (?:commit|push|open|run)|(?:open|create)\s+(?:a\s+)?(?:pr|pull request)\b|keep (?:going|trying) until|end[- ]to[- ]end (?:task|workflow)|do it yourself|take (?:the )?(?:necessary )?(?:steps|actions)",
     "tool use": r"use (?:the |a |an |your )?(?:tool|function|browser|calculator|search tool|terminal|shell)|call (?:the |a )?(?:tool|api|function)|search the web|browse (?:to|the)|fetch (?:the )?(?:url|page|link)|read (?:the )?file|function call|tool call|tool result",
 }
 _CUES = None
@@ -85,11 +85,25 @@ def cues():
     return _CUES
 
 
+# The cues hold no capital letter, so on lower-cased text ignoring case changes only what matches two letters lower-casing
+# leaves alone: a dotless i matches i, and a long s matches s. Mapping those two first gives the same matches without
+# ignoring case, which is much faster.
+_UNCASED = str.maketrans({"\u0131": "i", "\u017f": "s"})
+_LOWER_CUES = None
+
+
+def _lower_cues():
+    global _LOWER_CUES
+    if _LOWER_CUES is None:
+        _LOWER_CUES = {label: re.compile(r"(?<![\w])(?:" + expr + r")") for label, expr in _SPELLED.items()}
+    return _LOWER_CUES
+
+
 def folded_matches(text):
     """Return {label: earliest position} of the supplementary cues in accent-folded text."""
-    folded = fold_text(text)
+    folded = fold_text(text).translate(_UNCASED)
     hits = {}
-    for label, rule in cues().items():
+    for label, rule in _lower_cues().items():
         match = rule.search(folded)
         if match:
             hits[label] = match.start()
@@ -100,7 +114,7 @@ def folded_matches(text):
 # qualifies a request for a cheaper route. "conversation" needs a very short request.
 _WEAK = {
     "conversation": r"^\W*(?:hi|hello|hey|good (?:morning|afternoon|evening)|thanks|thank you|how are you|what'?s up|okay|great|perfect)\b[^\n]{0,60}$|^\W*(?:what(?:'s| is) your (?:name|favou?rite \w+)|who (?:made|created|built) you|how old are you|are you (?:a )?(?:bot|robot|human|real|an? ai)|do you have (?:any )?(?:pets|hobbies|siblings)|where are you from|tell me about yourself|(?:good)?bye|see you (?:later|soon))\b[^\n]{0,40}$",
-    "document processing": r"\b(?:ocr|pdfs?|docx|scanned (?:\w+ )?(?:documents?|images?|pages?|forms?)|invoices?|receipts?|contracts?)\b|(?:this|the|attached|following) (?:document|file|form|attachment)",
+    "document processing": r"\b(?:ocr|pdfs?|docx|scanned (?:\w+ )?(?:documents?|images?|pages?|forms?)|invoices?|receipts?|contracts?)\b|(?:this|the|attached|following) (?:documents?|file|forms?|attachments?)\b",
 }
 _WEAK = {label: re.compile(expr, re.I | re.M) for label, expr in _WEAK.items()}
 

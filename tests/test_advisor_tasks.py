@@ -238,3 +238,160 @@ def test_the_same_words_in_their_technical_sense_still_label_the_task():
     assert _task("Build a React component for a login form") == "coding"
     assert _task("Calculate 12 * 7 and then 3 + 4") == "math"
     assert _task("Make a chart in Excel of my monthly sales") == "analysis"
+
+
+def test_sensitive_check_of_a_long_session_is_linear():
+    """Each call of an agent session carries every earlier message; the sensitive-text check runs once per distinct text."""
+    from onism.advisor_tasks import _risky
+    _risky.cache_clear()
+    history = [("user", f"step {i} output " * 50) for i in range(300)]
+    for n in range(1, len(history) + 1):
+        any(_risky(text) for _, text in history[:n])
+    assert _risky.cache_info().misses == len(history)
+
+
+def test_named_secret_prefilter_keeps_every_match():
+    from onism import sensitive
+    texts = ["db_password = 'Xk9!pq2Lm7'", "PASSWD: Zq8mT3vLp9", "my_api_key=AbC123xyz789QwErTy456",
+             "\u017fecret_value = aB3dE5gH7jK9mN1pQ3", "ACCESS_KEY: aB3dE5gH7jK9mN1pQ3sT5", "plain text"]
+    required = dict(sensitive._REQUIRES)
+    try:
+        sensitive._REQUIRES.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._REQUIRES.update(required)
+    assert [sensitive._matches(t) for t in texts] == unfiltered
+    assert unfiltered[0] == ["named secret"] and unfiltered[-1] == []
+
+
+def test_named_secret_prefilter_keeps_matches_with_look_alike_letters():
+    """Case-insensitive matching treats four non-ASCII letters as ASCII ones (dotted and dotless i, long s, Kelvin sign).
+    Each, at every position of every word the prefilter needs, must still match as it did without the prefilter."""
+    from onism import sensitive
+    alike = {"i": ("\u0130", "\u0131"), "s": ("\u017f",), "k": ("\u212a",)}
+    words = {w for ws in sensitive._REQUIRES.values() for w in ws} | {"password", "passwd", "private_key", "api_key"}
+    texts = []
+    for word in sorted(words):
+        for at, letter in enumerate(word):
+            for other in alike.get(letter, ()):
+                name = (word[:at] + other + word[at + 1:]).upper()
+                texts += [f"{name}_X=aB3dE5gH7jK9mN1pQ3sT5", f"db_{name} = 'Xk9!pq2Lm7'"]
+    required = dict(sensitive._REQUIRES)
+    try:
+        sensitive._REQUIRES.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._REQUIRES.update(required)
+    assert texts and [sensitive._matches(t) for t in texts] == unfiltered
+    assert sensitive._matches("CREDENT\u0130AL_X=aB3dE5gH7jK9mN1pQ3sT5") == ["named secret"]
+
+
+def test_secret_prefilter_needs_only_text_its_pattern_spells_out():
+    """Each literal a pattern is skipped without is spelled in that pattern, and the pattern does not ignore case."""
+    import re
+    from onism import sensitive
+    assert len(sensitive._LITERALS) == len(sensitive.PATTERNS)
+    for (_, pattern, _, _), literals in zip(sensitive.PATTERNS, sensitive._LITERALS):
+        if literals:
+            assert not pattern.flags & re.I and "(?i)" not in pattern.pattern
+            source = re.sub(r"\\(.)", r"\1", pattern.pattern)
+            assert all(literal in source for literal in literals), pattern.pattern
+
+
+def test_secret_prefilter_keeps_every_match():
+    import random
+    from onism import sensitive
+    from tests.test_secret_scan import QUIET, SHAPES
+    texts = [text for text, _ in SHAPES] + [q if isinstance(q, str) else q[0] for q in QUIET]
+    rnd = random.Random(3)
+    texts += ["".join(rnd.choice(texts)[i:i + 30] for i in range(0, 90, 30)) for _ in range(300)]
+    texts += [f"see {t} and {rnd.choice(texts)}" for t in texts[:60]]
+    needs = dict(sensitive._NEEDS)
+    try:
+        sensitive._NEEDS.clear()
+        unfiltered = [sensitive._matches(t) for t in texts]
+    finally:
+        sensitive._NEEDS.update(needs)
+    assert [sensitive._matches(t) for t in texts] == unfiltered
+    assert sum(map(bool, unfiltered)) >= len(SHAPES)
+
+
+def test_cues_match_lower_cased_text_as_they_did_ignoring_case():
+    """Ignoring case and mapping dotless i and long s match the same characters, for every character the cues spell and every
+    character lower-cased text can hold, at the same positions; and on whole texts the labels and positions are unchanged."""
+    import random
+    import re
+    from onism import advisor_lang
+    sources = list(advisor_lang._SPELLED.values())
+    bare = "".join(re.sub(r"\\.", "", source) for source in sources)
+    assert not re.search(r"[A-Z]", bare)
+    assert not re.search(r"\[\^?[^\]]*[A-Za-z]-[A-Za-z]", "".join(sources)) and not re.search(r"\[\^[^\]]*[A-Za-z]", bare)
+    lowered = "".join(chr(c).lower() for c in range(0x110000) if not 0xD800 <= c < 0xE000)
+    mapped = lowered.translate(advisor_lang._UNCASED)
+    assert len(mapped) == len(lowered)
+    atoms = {re.escape(ch) for ch in set("".join(sources))} | {r"\w", r"\d", r"\s", r"\S", ".", r"\b"}
+    for atom in atoms:
+        assert ([m.start() for m in re.finditer(atom, lowered, re.I)] == [m.start() for m in re.finditer(atom, mapped)]), atom
+    rnd = random.Random(5)
+    words = sorted({w for s in sources for w in re.findall(r"[a-z][a-z' -]{2,}", s)})
+    odd = ["\u0130", "\u0131", "\u017f", "\u212a", "I", "S", "K", "\u0307", "-", "_", "1", "?", "\n", " ", "("]
+    texts = []
+    for _ in range(3000):
+        text = " ".join(rnd.choice(words) if rnd.random() < .6 else rnd.choice(odd) for _ in range(rnd.randint(1, 25)))
+        for a, b in (("i", "\u0131"), ("I", "\u0130"), ("s", "\u017f"), ("k", "\u212a")):
+            if rnd.random() < .2:
+                text = text.replace(a, b)
+        texts.append(text.upper() if rnd.random() < .4 else text)
+
+    def ignoring_case(text):
+        folded = advisor_lang.fold_text(text)
+        return {label: m.start() for label, rule in advisor_lang.cues().items() if (m := rule.search(folded))}
+
+    assert [advisor_lang.folded_matches(t) for t in texts] == [ignoring_case(t) for t in texts]
+    assert sum(map(bool, map(ignoring_case, texts))) > 1500
+
+
+@pytest.mark.parametrize("text,wrong,right", [
+    ("As a prompt generator you will create image prompts for the AI to visualize. Concept: a lighthouse", "analysis", None),
+    ("Visualize the sales data by month", None, "analysis"),
+    ("Write a product title, no html or formatting, only plain text", "coding", None),
+    ("Write an html page with a contact form", None, "coding"),
+    ("Giant pandas primarily eat bamboo. Write a paragraph about them", "coding", None),
+    ("Group the rows by country using pandas", None, "coding"),
+    ("Her coordination fails and the waves crash on the shore. Continue the story", "debugging", None),
+    ("My build fails to compile after the upgrade", None, "debugging"),
+    ("She walks to the cafe each day and the schedule never changes. Write the next scene", "automation", None),
+    ("Write a script to back up my photos folder every night", None, "automation"),
+    ("I collected the blue goo for research. Continue the scene", "research", None),
+    ("Find peer-reviewed sources on sleep and memory", None, "research"),
+    ("I want to create a process that randomly generates terrain", "agent", None),
+    ("Review the provided character profiles and suggest improvements", "code review", None),
+    ("What's the formula for the area of a square?", "document processing", None),
+    ("Which of the following defines an array in programming?", "classification", None),
+    ("Which of these are mammals: dog, shark, bat, eel", None, "classification"),
+])
+def test_cues_found_wrong_on_ai_labeled_real_prompts(text, wrong, right):
+    # Found on 2026-12-17 on the tuning half of an AI-labeled WildChat sample (bench/labels); checked on its held-out half.
+    task = _task(text)
+    assert task != wrong if wrong else task == right
+
+
+@pytest.mark.parametrize("text", [
+    "As a prompt generator for an image AI, I will give you a concept and you will describe it in detail",
+    "Generate an etsy title for an artwork that can go on mugs and shirts, within 140 characters",
+    "Make an article on a defunct progressive school in Manhattan",
+    "Fanfic: two rivals meet at a tournament. part 1",
+    "(In the school clubroom...) Natsuki: \u201cYou're late.\u201d Yuri: (sitting down) \u201cSorry, the bus was slow.\u201d",
+])
+def test_writing_cues_that_only_suggest_a_label(text):
+    # Added on 2026-12-17 for writing requests that had no label, found on the AI-labeled WildChat sample (bench/labels).
+    from onism.logs import Call
+    from onism import advisor_tasks
+    row = advisor_tasks._signals(Call(call_id="1", model="m", system="", prompt=text, messages=(("user", text),), output="",
+                                      input_tokens=0, output_tokens=0, timestamp=0., workflow="chat", accepted=None), None)
+    assert (row["task"], row["cue"], row["routine"]) == ("writing", "indirect cue", False)
+    assert "review label" in row["reason"]
+
+
+def test_a_json_record_is_not_read_as_a_script():
+    assert _task('{"Name": "a", "Role": "b"} parse this') != "writing"

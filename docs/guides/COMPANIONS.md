@@ -61,7 +61,8 @@ onism analyze ./my-logs --share
 The short output exposes a request-count range and broad recommendations. It
 omits raw text, paths, dates, fees, hardware, provider and model names. Review
 stdout before sharing. Never publish stderr or an entire terminal transcript.
-Nothing posts automatically. To link the project from a README after publication,
+The last line is a link to the project's result form with the lines above filled
+in, and nothing else; you answer the rest of the form. Nothing posts automatically. To link the project from a README after publication,
 use the static badge below.
 
 ```md

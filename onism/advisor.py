@@ -1,5 +1,8 @@
 """One-command local advisor. No connection to replay or training backends."""
+import copy
 import json
+import re
+import shlex
 from dataclasses import replace
 import tempfile
 from collections import Counter
@@ -7,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import advisor_bench, advisor_catalog, advisor_onboarding, advisor_hardware as hardware, advisor_metadata, advisor_sources, advisor_tasks, advisor_report, advisor_agent
-from . import advisor_exchange, collect, config, portfolio, advisor_economics, advisor_policy as policy
+from . import advisor_coverage, advisor_exchange, advisor_ledger, collect, config, portfolio, advisor_economics, advisor_policy as policy
 from .errors import ConfigError, CollectError
 
 def register(sub):
@@ -298,6 +301,9 @@ def _answer(result, calls, meta):
     if not calls and meta:
         return metadata_advice(meta)
     if not calls:
+        limits = size_limit_notes(result.get("stats") or {})
+        if limits:
+            return "No usable requests: " + " ".join(limits)
         return "No usable requests. Supply a supported conversation export, an application history folder or a ledger."
     return ("Keep what you use now: these requests are not agent sessions or conversations Onism can type, so it has no basis "
             "for a change.")
@@ -328,8 +334,12 @@ def _limitations(calls, stats, catalog, meta, validation):
         n = stats["masked_requests"]
         out.append(f"{n:,} {'request' if n == 1 else 'requests'} had credential-like text masked, in the request or earlier in its "
                    "conversation, and were analyzed without it; check-quality never sends them to a model.")
+    out.extend(size_limit_notes(stats))
     if stats.get("excluded"):
-        out.append(f"{stats['excluded']:,} records were left out (unsupported records or unreadable files). See the coverage counts.")
+        n = stats["excluded"]
+        reasons = [advisor_coverage.REASONS[k] for k in advisor_coverage.REASONS if stats.get(k)]
+        out.append(f"{n:,} {'record was' if n == 1 else 'records were'} left out ("
+                   + ("; ".join(reasons) if reasons else "unsupported records or unreadable files") + "). See the coverage counts.")
     if meta:
         out.append("Metadata records carry no prompts. They are not used for task typing, and no calls or sessions were inferred from them.")
         out.extend(meta["ambiguities"])
@@ -337,6 +347,47 @@ def _limitations(calls, stats, catalog, meta, validation):
             out.append("Some metadata records have no recorded cost. Observed totals are lower bounds.")
     if validation and any(v.get("provenance") == "simulated" for v in validation):
         out.insert(0, "SIMULATED: a validation file from a fake backend was supplied. Its counts are test fixtures, not measurements.")
+    return out
+
+
+def with_paths(report, paths):
+    """A copy of `report` for the terminal, whose test commands name the paths just analyzed in place of LOGS. Saved reports keep
+    the placeholders, so they never hold a path. A ledger keeps no text, so check-helper's SESSION_LOGS stays a placeholder."""
+    if not paths:
+        return report
+    logs = " ".join(shlex.quote(str(p) if not str(p).startswith("-") else f"./{p}") for p in paths)   # never read as an option
+    ledger = any((Path(p) / advisor_ledger.KEY).is_file() for p in paths)
+    shown = copy.deepcopy(report)
+    for _, item in advisor_report.open_items(shown):
+        test = item.get("test")
+        for key in ("command", "then"):
+            if test and isinstance(test.get(key), str):
+                text = re.sub(r"(?<=^onism )((?:check-quality|analyze) )LOGS\b", lambda m: m.group(1) + logs, test[key])
+                if not ledger:
+                    text = re.sub(r"(?<=^onism check-helper )SESSION_LOGS\b", lambda m: logs, text)
+                test[key] = text
+    return shown
+
+
+def size_limit_notes(stats):
+    """Input left out by a size or count limit, named with the limit: otherwise a large history reads as an empty one."""
+    def files(n):
+        return f"{n:,} {'file' if n == 1 else 'files'}"
+    mib = advisor_sources.MAX_FILE >> 20
+    out = []
+    if stats.get("oversized_files"):
+        n = stats["oversized_files"]
+        out.append(f"{files(n)} over the {mib} MiB per-file limit {'was' if n == 1 else 'were'} not read. JSON Lines files "
+                   "of any size are read, but a JSON file is read whole. If it holds a list of records, such as a chat export, "
+                   "write it as JSON Lines, one record a line, and analyze that: `python3 -c \"import json,sys; d=json.load(open("
+                   "sys.argv[1])); [print(json.dumps(r)) for r in (d if isinstance(d, list) else [d])]\" big.json > big.jsonl`.")
+    if stats.get("oversized_members"):
+        out.append(f"{files(stats['oversized_members'])} inside an archive over the {mib} MiB limit were not read. "
+                   "Unpack the archive and analyze the folder.")
+    if stats.get("limit_reached"):
+        out.append(f"Reading stopped at the limit of {advisor_sources.MAX_FILES:,} files or "
+                   f"{advisor_sources.MAX_TOTAL >> 20} MiB in all, so the rest was not read and the answer covers only what was. "
+                   "Analyze fewer folders, or a shorter stretch of a long log, at a time.")
     return out
 
 
@@ -444,6 +495,7 @@ def run(a):
                    advisor_bench.load(a.benchmarks) if a.benchmarks else None)
     if a.share:
         return advisor_exchange.share(report)
+    saved, report = report, with_paths(report, a.paths)   # the terminal names your paths; the files written below do not
     plain = advisor_report.plain_summary(report)
     if not calls and not report.get("metadata") and not a.details:
         print(report["answer"])
@@ -467,8 +519,8 @@ def run(a):
     out = a.out
     try:
         out.mkdir(mode=0o700, parents=True)
-        _write(out / "report.md", advisor_report.markdown(report))
-        _write(out / "report.json", json.dumps(advisor_report.for_json(report), indent=2, allow_nan=False) + "\n")
+        _write(out / "report.md", advisor_report.markdown(saved))
+        _write(out / "report.json", json.dumps(advisor_report.for_json(saved), indent=2, allow_nan=False) + "\n")
     except OSError as exc:
         raise ConfigError("Choose a new writable output directory with --out") from exc
     print("Reports written to", out)

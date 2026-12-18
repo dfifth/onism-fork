@@ -35,8 +35,7 @@ def run(args):
     report = example_report()
     if args.share:
         from . import advisor_exchange
-        print("DEMO  /  invented data")
-        return advisor_exchange.share(report)
+        return advisor_exchange.share(report, demo=True)
     print("ONISM DEMO  /  Invented history, prices, hardware and quality results.")
     print("Three days of metered API use, projected to 30 days. No personal files read.\n")
     print("\n".join(advisor_report.plain_summary(report)))
