@@ -25,6 +25,7 @@ def example_report(upkeep=3):
         history.write_text(json.dumps(list(_example())), encoding="utf-8")
         calls, stats = advisor_sources.read([history])
     profile = dict(metered=True, days=3, local_monthly=upkeep, ram_gib=64, available_gib=48, vram_gib=24, disk_gib=500,
+                   machine={"gpus": [{"model": "RTX 4090", "vram_gib": 24}]},
                    rates={"gpt-5.4": {"input": 2.50, "output": 15}},
                    minimum_success=.9, outcomes=[dict(task="extraction", model="qwen3:8b", route="local",
                                                       successes=196, total=200)])

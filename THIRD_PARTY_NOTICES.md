@@ -12,3 +12,7 @@ The pipeline extracts features, fits a classifier and stores quantized weights. 
 ## Benchmark scores
 
 [Epoch AI, Capabilities & benchmarking](https://epoch.ai/benchmarks), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Onism selects scores, matches model identifiers, normalizes values and pairs comparable results. The snapshot also uses results from Vectara, Berkeley Function Calling Leaderboard, tau-bench, Stanford HELM and NVIDIA RULER. The [benchmark source notes](bench/advisor_bench/README.md) identify each source, the recorded license and limitations of the license review. No endorsement is implied.
+
+## Speed reference
+
+The speeds in `onism/data/speed-reference-2026-12-18.json` and `bench/speed_check/cases.json` are results that contributors posted to three public discussions of the [llama.cpp](https://github.com/ggml-org/llama.cpp) project (MIT): [Apple Silicon](https://github.com/ggml-org/llama.cpp/discussions/4167), [CUDA](https://github.com/ggml-org/llama.cpp/discussions/15013) and [Vulkan](https://github.com/ggml-org/llama.cpp/discussions/10879), retrieved 2026-12-18. Onism keeps the device, the llama-bench pp512 and tg128 results and the commit each was run at, and leaves out who posted them.

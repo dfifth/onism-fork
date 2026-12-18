@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_confidence, advisor_machines
+from . import advisor_confidence, advisor_machines, advisor_speed
 
 
 def short_span(report):
@@ -784,7 +784,9 @@ def plain_summary(report):
                 + (f"; the work it covers costs you about ${machine['covered_cost']:,.0f} per 30 days now"
                    if machine.get("covered_cost") is not None else "")
                 + ":" if best else "Machines that hold it, at public prices:")
-        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine)))
+        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed")))))
+    if main["verdict"].startswith(("own", "split")) and main.get("speed"):
+        reasons.extend(advisor_speed.words(main["speed"]))
     hybrid = main.get("offload") or {}
     if not mix and hybrid.get("verdict") in ("hybrid", "hybrid (rent a machine)", "hybrid (buy a machine)", "measure first") and hybrid.get("saved_share"):
         low, high = hybrid["saved_share"]

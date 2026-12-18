@@ -36,7 +36,7 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_confidence, advisor_hardware, advisor_machines, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
 from .advisor_workflows import SUBAGENT, _type
@@ -97,6 +97,45 @@ JUDGED = {
     "conversation and writing": dict(families=("instruction_following", "summarization"), label="writing and answers", agent=False),
     "quick question": dict(families=("knowledge",), label="short requests", agent=False),
 }
+
+
+def _speed(bench, model, local, hw, memory, machine, covered, sessions):
+    """How fast the owned model would run where the answer puts it: this computer when it fits, else the machine priced
+    for it. (estimate, None) or (None, why not). Speed never changes a verdict; it can make one less sure."""
+    if local and model in advisor_hardware.MODELS:
+        spec = advisor_hardware.MODELS[model]
+        total, active = spec["parameters_billion"], spec.get("active_parameters_billion") or spec["parameters_billion"]
+        weights = spec["download_gb"] * 1e9 / GIB * active / total
+        kv = 2 * spec["layers"] * spec["kv_heads"] * spec["head_dim"] * 2
+        shape = dict(params_b=active, kv_bytes=kv, attention_layers=spec["layers"], moe=False)
+    elif model in bench.hosted:
+        record = bench.hosted[model]
+        rec = bench.open_index.get((record.get("huggingface") or "").lower()) or {}
+        params, kv = _params(record, bench.open_index)
+        if not params:
+            return None, "the model's size is not known"
+        arch = rec.get("architecture") or {}
+        weights = params * 1e9 * Q4_BITS / 8 / GIB
+        shape = dict(params_b=params, kv_bytes=kv, attention_layers=arch.get("attention_layers") or arch.get("layers"),
+                     moe=bool(arch.get("experts")))
+    else:
+        return None, "the model's size is not known"
+    kv_factor = advisor_hardware.KV_BYTES[hw.get("kv_cache", "f16")] / 2 if hw else 1.0
+    best = (machine or {}).get("cheapest")
+    if best:   # the machine priced for this work: one or more identical GPUs
+        name = best.get("gpu") or re.sub(r"^an? (PC|workstation) with (an?|two) |\s\d+ GB$", "", best["name"])
+        ref = advisor_speed.lookup(name, "CUDA" if re.search(r"rtx|^[ahlb]\d", name, re.I) else None)
+        where = f"on {best['name']}"
+        if not ref:
+            return None, f"{name} is not on the public llama.cpp boards Onism carries"
+    elif hw:
+        ref, why = advisor_speed.device(hw, advisor_hardware.place(hw, memory + 1)["placement"] if memory else None)
+        where = "on this computer"
+        if not ref:
+            return None, why
+    else:
+        return None, "no machine is known"
+    return advisor_speed.estimate(ref, weights, calls=covered, sessions=sessions, kv_factor=kv_factor, where=where, **shape), None
 
 
 def _scores(table):
@@ -577,6 +616,13 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
         else:
             verdict = "frontier"
             reasons.append(f"That work costs you ${cost_now or 0:,.2f} per 30 days now; under ${MIN_OWN:.0f} buying a machine for it is not plausible.")
+    speed = speed_why = None
+    if verdict.split(" ")[0] in ("own", "split"):
+        speed, speed_why = _speed(bench, main[2], main[3] is None, hw, memory, None if fits_here else machine,
+                                  [calls[i] for i in covered_ids], sessions)
+        if speed and machine:
+            reasons = [x for x in reasons if x.strip() != advisor_machines.NOT_CHECKED]
+        reasons.extend(advisor_speed.words(speed) if speed else [f"Speed not estimated: {speed_why}."])
     hybrid = offload(sessions, bench, hw, money, owning, incumbent, p.get("helper_check"), p.get("history_days"),
                      fixed=costs.plan is not None) if name in ("agent: build and run", "planner") else None
     if hybrid and costs.plan == 0:
@@ -597,7 +643,7 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
     return dict(workflow=name, verdict=verdict, plain=plain, offload=hybrid, covered_share=round(share, 4), requests=len(idx), needed_context=int(statistics.median(needed)),
                 needed_p90=_p90(needed), carried_context=int(statistics.median(carried)), carried_p90=_p90(carried),
                 owned_candidate=max(chosen.values())[2] if chosen else None, memory_gib=round(memory, 1) if memory else None,
-                machine=machine, billing=billing,
+                machine=machine, billing=billing, speed=speed, speed_unknown=speed_why,
                 strict=strict, bars=bars, reasons=reasons, training=training, tasks={t: c[2] for t, c in chosen.items()},
                 deciding=deciding if verdict == "measure first" else [])
 

@@ -8,6 +8,8 @@ An answer flips when any check that holds it up flips, so its label is that of i
 - open: evidence is missing (no fair public score, no price); the answer is the safe default until a check settles it.
 
 "Near" is CLOSE_POINTS on quality, CLOSE_SHARE on coverage and CLOSE_COST on price, round values like the bars themselves.
+An owned model that, even at the fast end of its estimated speed, would take longer per request than the time between your
+requests now makes the answer a close call too: it would pay, but you would wait.
 Every figure is read from the decision; nothing is recomputed. The label is as much a best guess as the answer it describes.
 """
 
@@ -107,6 +109,18 @@ def _handoff(off, verdict):
                           "summaries are decides whether it pays (onism check-helper measures that)")
 
 
+def _speed(est):
+    """Whether the owned model keeps up with the pace in your logs (advisor_speed.against_pace, repeated to avoid an import).
+    It only ever lowers how sure an answer is: speed does not change what an answer costs."""
+    if not est or est.get("pace") is None:
+        return None
+    slow, fast = est["seconds"]
+    if fast is not None and fast > est["pace"]:
+        return "close call", (f"on {est['device']} a typical request would take about {fast:,.0f} seconds or more, longer than the "
+                              f"{est['pace']:,.0f} seconds between your requests now")
+    return None
+
+
 def assess(w):
     """dict(level, because) for one workflow of the decision, or None when nothing in it can be weighed."""
     if w.get("parts"):
@@ -124,11 +138,15 @@ def assess(w):
         checks.append(_cost(w, owning))
     if owning and w.get("covered_share") is not None:
         checks.append(_coverage(w["covered_share"], verdict))
+    if owning:
+        checks.append(_speed(w.get("speed")))
     # In a mix the boss keeps the job, so a missing score or price for owning all of it leaves the mix as it is.
     checks = [c for c in checks if c and not (verdict.startswith("hybrid") and c[0] == "open")]
     if not checks:
         return None
     level, because = max(checks, key=lambda c: LEVELS.index(c[0]))
+    if level == "close call":   # every near miss, since any one of them could flip the answer
+        because = "; and ".join(text for lvl, text in checks if lvl == level)
     measured = next((text for lvl, text in checks if lvl == "measured"), None)
     if measured and level == "clear":
         because = f"{measured}, and {because}"

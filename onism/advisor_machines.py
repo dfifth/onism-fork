@@ -13,6 +13,7 @@ from pathlib import Path
 DATA = Path(__file__).with_name("data")
 HEADROOM_GB = 1.0      # the same margin the hardware check leaves on a machine you have
 ALWAYS_ON_HOURS = 730  # hours in an average month
+NOT_CHECKED = "Speed is not checked: these prices assume one machine keeps up with your pace."
 
 
 @lru_cache(maxsize=1)
@@ -86,9 +87,9 @@ def usd(x):
     return f"${x:,.2f}" if x < 10 else f"${x:,.0f}"
 
 
-def words(m):
+def words(m, speed=False):
     """One line per option, in plain words. The slower unified-memory computer is named only when it costs less than the
-    GPU machine you could buy."""
+    GPU machine you could buy. `speed`: the cheapest machine's speed is estimated elsewhere, so no warning that it is not."""
     out = []
     r, b, u = m.get("rent"), m.get("buy"), m.get("unified")
     if r:
@@ -106,5 +107,6 @@ def words(m):
     if u and (not b or u["monthly"] < b["monthly"]):
         out.append(f"Cheaper but slower: {u['name']}, about ${u['usd']:,.0f}, also holds it, but reads long prompts far more slowly "
                    "than a GPU, and agent work re-reads long conversations.")
-    out.append("Speed is not checked: these prices assume one machine keeps up with your pace.")
+    if not speed:
+        out.append(NOT_CHECKED)
     return out
