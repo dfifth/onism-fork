@@ -12,6 +12,22 @@ For the latest unreleased version, install from source with `python3 -m pip inst
 
 Analysis prints to the terminal and saves no report by default. Add `--details` for the full breakdown and `--next` for the evidence that could change the decision. For an optional export, add `--out private/example` to create a new folder containing `report.md` and `report.json`. Treat derived reports as private even though prompts, answers, original paths and session identifiers are omitted.
 
+## Words this guide uses
+
+- **Frontier**: keep the paid model you use now.
+- **Own**: run an open model yourself, on your computer or on a machine Onism prices for you.
+- **Split**: own the requests an open model covers (half or more, under 90%), and keep the paid model for the rest.
+- **Hybrid**, or a mix: for agent jobs. The paid model stays the boss, and a helper handles long tool outputs.
+- **Boss**, or planner: the model that runs an agent job. It plans, calls tools and writes the answer.
+- **Helper**: a smaller, cheaper model that reads a long tool output (2,000 tokens or more) and hands the boss a short
+  summary.
+- **Bar**: how far below your current model an open model may score on public tests and still pass: 15 points for routine
+  work, 10 for other work, 5 where one failure costs a lot (step 3 below).
+- **Measure first**, or an open part: an open model might do the work, but a missing public score or a test on your own
+  requests has to settle it. The answer names which (step 12).
+- **How sure**: how far the answer is from flipping. *Measured* (a test on your own requests decided it), *clear*,
+  *close call* or *open* (step 13).
+
 ## Bring your own data
 
 ```sh

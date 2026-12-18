@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use onism or its measurements, please cite it as below."
-title: "Onism — Compare local and hosted AI by task"
+title: "Onism: should this AI work run locally?"
 authors:
   - name: "onism contributors"
 type: software

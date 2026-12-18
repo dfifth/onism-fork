@@ -1,4 +1,4 @@
-# Onism
+# Onism: should this AI work run locally?
 
 [![Tests](https://github.com/nmayp/onism/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nmayp/onism/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/onism?color=345c70)](https://pypi.org/project/onism/)
@@ -16,6 +16,36 @@ Onism reads the history your AI apps already keep and tells you, for each kind o
 - what to check before you change anything.
 
 The analysis runs offline and saves nothing unless you ask.
+
+## What an answer looks like
+
+This is `onism demo`, shortened. It runs on invented data and reads none of your files. Your own answer has the same shape:
+
+```text
+WHAT ONISM SAYS
+
+Run your own model for 88% of this work (your extraction requests). Keep your
+current model for the rest.
+
+How sure: clear. A quality check on your own extraction requests decided it,
+and running it yourself costs about $3.00 a month against $6.53 for this work
+now.
+
+Why:
+  1. The most common task by request count is extraction.
+  2. Your supplied quality check passed for extraction. Review errors before
+     switching.
+  3. On RTX 4090, a typical request of yours would take about 0.4–0.5 seconds.
+```
+
+## Who it pays off for
+
+- **You pay per token** (an API key, `--metered`). A change shows up as money saved, in dollars a month.
+- **You're deciding whether to buy or rent a GPU.** The answer names the machine, what renting and buying would cost,
+  and whether either costs less than the work does now. If neither does, the answer says so before you spend.
+- **You're on a flat plan** ($20 or $100 a month, `--monthly`). Your bill stays the same unless you change plans, so
+  the answer is mostly about capacity: how much of your plan's limits your busiest hours use, how much further a change
+  would stretch the plan, and whether a cheaper plan would still hold your use.
 
 ## Try it
 
@@ -58,21 +88,55 @@ Useful options:
 - `--out FOLDER` to save `report.md` and `report.json`. Keep them private: they show your usage and costs.
 - `--share` for a short result with no names, paths or figures, ending in a link that reports it to the project in one step.
 
+## Why agent work usually comes out "hybrid"
+
+For long agent jobs (an agent that reads files, runs tests and loops through tools), the usual answer is a mix: keep
+the paid model in charge, and hand long tool outputs to a smaller model that passes back a short summary. That is the
+right answer for most agent-heavy work, for two reasons:
+
+- **No open model that fits one workstation comes close enough on public agent tests** to take over a whole job, so the
+  paid model keeps planning and calling tools.
+- **Much of an agent job's cost is re-reading long tool outputs.** Test logs and file dumps of 2,000 tokens or more sit in
+  the conversation and are read again on every later step. A summary instead of the full output is the part that pays.
+
+It is not the only answer. Run on 167 real people's coding-agent traffic from two public traces, Onism said hybrid to
+122, keep the paid model to 29, run an open model on a rented machine to 15 (mostly people on older paid models that an
+open model now matches) and split to 1 ([results](https://github.com/nmayp/onism/blob/main/docs/reference/PUBLIC-USERS.md)). A mix also has to save
+at least 5% of the job's cost; below that, the answer is to keep what you have. Chat, extraction and other repeated
+work is judged differently and can come out "run your own", as in the demo above.
+
+Those public runs all used the same computer (a 24 GB GPU), so nearly all of them (157 of 167) got the same helper model. With your own
+machine in the profile, you get the helper that fits yours.
+
+## How accurate is it?
+
+Agent jobs are recognized from the shape of the logs (tool calls and their outputs), not from what the prompts say.
+Other requests are labeled from their wording, and on real people's prompts those labels are often wrong: precision is
+91% for writing, 55% for coding, 39% for math and 14% for analysis
+([limitations](https://github.com/nmayp/onism/blob/main/docs/reference/ADVISOR-LIMITATIONS.md)). Two things limit the
+damage:
+
+- The label model may only propose coding and debugging, and its labels never make a request
+  count as routine work, which gets a looser bar.
+- Whenever the answer says to run your own model, it ends with `onism check-quality`, which tests that model on a sample
+  of your own requests (step 2 above). Its result replaces the public comparison for that task, so the final answer rests
+  on your own requests, not on a label.
+
 ## Video walkthroughs
 
 Each walkthrough runs for 24 seconds and uses example logs in Onism 0.5.1. Select an animation to open the 1080p video.
 
 ### Local logs
 
-[![Find local log folders and analyze a folder with Onism](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/local.gif)](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/local.mp4)
+[![Find local log folders and analyze a folder with Onism](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.gif)](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.mp4)
 
 ### Cloud sessions
 
-[![Import cloud sessions into a ledger and analyze the results](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/cloud.gif)](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/cloud.mp4)
+[![Import cloud sessions into a ledger and analyze the results](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/cloud.gif)](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/cloud.mp4)
 
 ### Cloud and local together
 
-[![Analyze cloud and local sessions together in one report](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/both.gif)](https://raw.githubusercontent.com/nmayp/onism/992653a6a31923034ff345b7262b1ae7d5c67bb6/docs/assets/both.mp4)
+[![Analyze cloud and local sessions together in one report](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/both.gif)](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/both.mp4)
 
 ## More
 

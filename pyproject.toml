@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "onism"
 version = "0.5.1"
-description = "Analyze AI usage locally and compare hosted, self-hosted and hybrid strategies."
+description = "Should this AI work run locally? Reads your AI history offline and recommends, per kind of work, keeping a paid model, running your own, or a mix."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
