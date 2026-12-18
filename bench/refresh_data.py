@@ -6,7 +6,8 @@ Steps, each the script the project already documents, run in its own process so 
 wrote:
 
 1. the model catalog: bench/catalog/build_catalog.py, then bench/catalog/restore_hosted.py on the new file;
-2. the public benchmark table: bench/advisor_bench/refresh.py, which matches scores to that new catalog;
+2. the public benchmark table: bench/advisor_bench/refresh.py, which matches scores to that new catalog, and the public
+   Arena votes: bench/advisor_bench/votes.py, matched to the same catalog;
 3. the older snapshot of each refreshed stem is removed (git keeps it), so the package holds one of each;
 4. docs/reference/comparisons.json is rebuilt with bench/publish.py, and the counts the docs quote with
    bench/advisor_bench/doc_counts.py.
@@ -28,7 +29,7 @@ sys.path.insert(0, str(ROOT))
 from onism import advisor_catalog, datafiles  # noqa: E402
 
 DATA = ROOT / "onism" / "data"
-REBUILT = ("catalog", "catalog-gguf", "benchmarks")
+REBUILT = ("catalog", "catalog-gguf", "benchmarks", "preference-votes")
 CURATED_DAYS = 60   # a hand-copied price or limit table older than this is worth a look
 
 
@@ -61,6 +62,8 @@ def counts(stem, path):
     doc = json.loads(Path(path).read_text(encoding="utf-8"))
     if stem == "benchmarks":
         return f"`{path.name}`: {len(doc['scores']):,} scores, {len({r['m'] for r in doc['scores']})} models"
+    if stem == "preference-votes":
+        return f"`{path.name}`: {len((doc.get('ratings') or {}).get('overall', {}))} models rated on all prompts"
     return f"`{path.name}`: {len(doc.get('hosted', [])):,} hosted, {len(doc.get('open_weights', [])):,} open-weight models"
 
 
@@ -133,6 +136,9 @@ def main(argv=None):
     bench = DATA / f"benchmarks-{a.date}.json"
     run("bench/advisor_bench/refresh.py", "--raw", work / "benchmarks", "--date", a.date, "--out", bench, *offline)
     removed += prune("benchmarks", bench.name)
+    votes = DATA / f"preference-votes-{a.date}.json"
+    run("bench/advisor_bench/votes.py", "--raw", work / "benchmarks", "--date", a.date, "--out", votes, *offline)
+    removed += prune("preference-votes", votes.name)
     run("bench/publish.py")
     run("bench/advisor_bench/doc_counts.py")
 

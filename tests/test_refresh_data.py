@@ -33,3 +33,9 @@ def test_the_workflow_tests_staged_data_and_never_merges():
     assert wf.index("git add -A onism/data docs") < wf.index("pytest -q")
     assert "gh pr create" in wf and "merge" not in wf.replace("Nothing merges on its own", "")
     assert "--draft" in wf
+
+
+def test_the_public_votes_are_rebuilt_with_the_catalog_not_copied_by_hand():
+    assert "preference-votes" in R.REBUILT
+    cell = R.counts("preference-votes", next(iter(sorted((ROOT / "onism/data").glob("preference-votes-*.json")))))
+    assert cell.startswith("`preference-votes-") and "models rated on all prompts" in cell

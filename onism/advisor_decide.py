@@ -36,7 +36,7 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, advisor_votes, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
 from .advisor_bars import (CORRECTIONS, DEFAULT_SUCCESS, GAP, JUDGED, LONG_LOOP, MINOR, MIN_BASE, MIN_OWN, MIN_PEERS,
@@ -173,6 +173,7 @@ class _Bench:
         self.closed = [m for m, h in self.hosted.items() if not h.get("open_weight") and m in self.scores]
         self.owned = [m for m, h in self.hosted.items() if h.get("open_weight") and m in self.scores]
         self.catalog = catalog or {}
+        self.votes, self.votes_source = advisor_votes.load()
 
     def price(self, model):
         spec = self.catalog.get(model) or {}
@@ -398,7 +399,7 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                 (notes if len(members) >= MINOR * len(idx) else minor).append((task, len(members), "measure" if local else "frontier", note))
                 continue
             closest = None
-            ranked, short_window, every = [], 0, []
+            ranked, short_window, every, vetoed = [], 0, [], []
             for m in bench.owned:
                 gap, shared = bench.gap(m, fams, ref)
                 if gap is not None:
@@ -416,6 +417,10 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                 fits = sum(needs[j] <= window for j in members)
                 if not fits:
                     continue   # a model that holds none of these tasks is no candidate for them
+                vote = advisor_votes.against(bench.votes, m, incumbent, task, spec["agent"])
+                if advisor_votes.contradicts(vote, bar):
+                    vetoed.append((gap, m, vote))   # the benchmarks pass it, people's votes on real prompts do not
+                    continue
                 mem = bench.memory(m, statistics.median([needs[j] for j in members]))[0] or math.inf
                 names = ", ".join(f"{bench.table['benchmarks'][b]['name']} {bench.scores[m][b]:.2f} vs {ref[b]:.2f}" for b in shared[:3])
                 candidates.append((fits, -mem, m, gap, shared, window,
@@ -444,6 +449,31 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                          model=(top[2] if top else (closest[1] if not measured and closest else None)),
                          gap=(top[3] if top else (closest[0] if not measured and closest else None)),
                          passes=bool(top), measured=bool(measured and measured[2]), no_reference=False)
+        if not candidates and vetoed and not measured:
+            gap, m, vote = max(vetoed, key=lambda x: x[0])
+            for j in members:
+                to_measure[j] = True
+            trial[task] = m
+            said = (f"{_short_id(incumbent)} wins about {vote['share']:.0%} of people's votes against {_short_id(m)} on "
+                    f"{vote['words']} (public Arena votes on real prompts)")
+            deciding.append(dict(about=task, requests=len(members), flips_to="own", conflict=True, model=m,
+                                 missing=f"agreement between public benchmarks and people's votes: {m} is {gap * 100:+.1f} points "
+                                         f"against {ref_label} on benchmarks, but {said}",
+                                 short_missing=f"agreement between benchmarks and people's votes ({said})",
+                                 short_flip=f"a test on your own {task} requests decides whether {_short_id(m)} is enough",
+                                 public=f"if newer votes put {_short_id(m)} within {bar * 100:.0f} points of an even split with "
+                                        f"{_short_id(incumbent)}, or a test on your own requests passes, these requests move to your own model",
+                                 test=dict(model=m, task=task, bar=p.get("minimum_success", DEFAULT_SUCCESS), **_pull(bench, m),
+                                           command=f"onism check-quality LOGS --candidate {_tag(bench, m)} --catalog-id {m} --out quality",
+                                           then="onism analyze LOGS --validation quality/validation.json",
+                                           flips=f"if {_short_id(m)} succeeds on at least {p.get('minimum_success', DEFAULT_SUCCESS):.0%} "
+                                                 f"of your {task} requests (95% lower bound), they move to your own model; if not, they "
+                                                 "stay on the frontier")))
+            line = (f"{task} ({len(members):,} requests, bar {bar * 100:.0f} points): {m} passes on public benchmarks "
+                    f"({gap * 100:+.1f} points against {ref_label}), but {said}, more than the {50 + bar * 100:.0f}% this bar "
+                    "allows even at the edges of the vote intervals. Public evidence disagrees, so a test on your own requests decides.")
+            (notes if len(members) >= MINOR * len(idx) else minor).append((task, len(members), "measure", line))
+            continue
         if not candidates:
             near = ""
             if not measured and closest:

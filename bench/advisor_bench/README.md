@@ -19,7 +19,7 @@ Upstream terms of the compiled third-party results (inside Epoch's files and the
 
 Looked at and left out, with the reason:
 
-- LMArena leaderboard dataset ([Hugging Face](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), CC BY 4.0, categories such as instruction following, creative writing, long queries, documents, search and agent tasks). Its numbers are Elo-style preference ratings. The table and the advisor's estimate need a higher-is-better success rate; turning a rating gap into a rate would invent a number, so no row was stored.
+- LMArena leaderboard dataset ([Hugging Face](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset), CC BY 4.0). Its numbers are Elo-style preference ratings, not success rates, so no row enters this table: turning a rating gap into a rate would invent a number. The ratings are kept apart, in `onism/data/preference-votes-*.json` (built by `votes.py`), and used only for what two ratings state, the share of votes one model is expected to win against the other: a cross-check of an "own" verdict (see [Votes as a cross-check](#votes-as-a-cross-check)).
 - Hugging Face Open LLM Leaderboard contents (IFEval and others): the dataset declares no license.
 - Artificial Analysis: its terms were not reviewed for redistribution of aggregates, so no column that Epoch cites to it was used (SciCode).
 - OmniDocBench (document parsing, Apache-2.0 repository): its README table names models without provider or version. Exactly one of 43 names equals a catalog name, so no pair exists.
@@ -103,7 +103,7 @@ Each label maps to one family. A family needs `min benchmarks` comparable benchm
 
 "Before" is the previous table (511 rows, 114 models) read with the same code; agentic then held agent and tool use together. A pair is usable when both models have one unambiguous score on the same protocol for at least the minimum number of benchmarks; it is ambiguous when both have scores on a mapped benchmark but a reasoning setting or harness difference blocks the gap and no other benchmark rescues the pair. Pairs are counted over all models with at least one score (114 before, 117 now; 6,441 and 6,786 pairs). The number of catalog models that sit in at least one usable pair rose from 87 to 100.
 
-Not mapped, so these tasks never get a public score: documentation, code review, architecture, code completion, automation, analysis and conversation. The long-context family has benchmarks and coverage but no task label, because the task model has no label for long inputs; it is reported only. Research-level math sets are excluded because most models score near zero on them, and judged creative-writing ratings and preference ratings are excluded because they are not success rates. The code, tool-calling, instruction-following, translation, classification, extraction, document and summarization families accept one benchmark because the catalog shares no second one; the report says so on every such estimate.
+Not mapped, so these tasks never get a public score: documentation, code review, architecture, code completion, automation, analysis and conversation. The long-context family has benchmarks and coverage but no task label, because the task model has no label for long inputs; it is reported only. Research-level math sets are excluded because most models score near zero on them, and judged creative-writing ratings and preference ratings are kept out of the table because they are not success rates (the Arena votes serve only as a cross-check, below). The code, tool-calling, instruction-following, translation, classification, extraction, document and summarization families accept one benchmark because the catalog shares no second one; the report says so on every such estimate.
 
 Proxy caveats worth knowing: instruction following here is compliance with verifiable constraints, not writing quality; WMT 2014 BLEU-4 is an overlap score on old English-German news; BANKING77 is one 77-way intent task; the extraction family rests on LiveBench table tasks; the document family mixes a multimodal PDF benchmark with financial-filing questions. Coverage is thin by design: most of the 117 models have no score on most families, and the advisor never fills the gap.
 
@@ -131,3 +131,20 @@ python bench/advisor_bench/refresh.py --raw data/advisor_bench --offline --date 
 ```
 
 `check.py` confirms the saved files' digests, re-reads each stored value from its source row, verifies the exact name rule and the date witness for every row, reproduces the table byte for byte and compares the failed-gate block with the result file. `tests/test_advisor_bench_sources.py` runs the same builder and checker on small fixtures of every source format, including rows that must not match. Use `onism analyze --benchmarks FILE` to analyze with a newer table.
+
+## Votes as a cross-check
+
+`votes.py` saves the latest Arena text leaderboard with style control (ratings adjusted for answer length and formatting)
+for seven categories of prompts, matches names exactly (an effort word in a trailing parenthesis is the setting, one date
+is kept, blanks and dots become hyphens, and the result must equal the part after the provider of exactly one catalog
+id) and drops rows with fewer than 300 votes. When several rows name one catalog id, the row without a setting is kept,
+or else the one with the most votes.
+
+The advisor reads two ratings as the share of votes your current model is expected to win against an open candidate, on
+the category that matches the task (writing: creative writing; editing: instruction following; code: coding; math:
+math; questions, explanations and research: hard prompts; anything else: all prompts). It never applies them to agent
+jobs, which Arena's text prompts do not represent. A candidate that passes on benchmarks is set aside only when your
+current model wins more than half the votes plus the bar of that work even with both 95% intervals read in the
+candidate's favour; if every candidate is set aside, the answer becomes "measure first" with the test on your own
+requests. `bench/public_preference/run.py` checks the bars against the votes; its results are in
+[PUBLIC-USERS](../../docs/reference/PUBLIC-USERS.md#do-the-bars-agree-with-peoples-votes).

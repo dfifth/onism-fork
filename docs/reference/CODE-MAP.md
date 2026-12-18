@@ -53,6 +53,7 @@ decision already holds. It recomputes nothing: a new deciding figure needs a fie
 | A task label or cue | `advisor_tasks.py`, `advisor_lang.py` | `test_advisor_tasks.py`, `test_advisor_classifier.py` |
 | A bar or a threshold | `advisor_bars.py` (one place for all of them) | `test_advisor_decide.py`, `test_advisor_personas.py` |
 | A verdict rule | `advisor_decide._judge`; hand-offs in `advisor_offload.py`; training in `advisor_training.py` | `test_advisor_decide.py`, `test_advisor_helper.py` |
+| People's votes as a cross-check of an "own" | `advisor_votes.py` (reads `preference-votes-*.json`, built by `bench/advisor_bench/votes.py`) | `test_advisor_votes.py` |
 | How sure an answer is | `advisor_confidence.py` (reads its bars from `advisor_bars.py`) | `test_advisor_confidence.py` |
 | Memory: what fits | `advisor_hardware.place`, `fit` | `test_advisor_hardware.py`, `test_advisor_hardware_real.py` |
 | Speed | `advisor_speed.py`, `onism/data/speed-reference-*.json` | `test_advisor_speed.py`, `bench/speed_check/run.py` |
@@ -70,7 +71,7 @@ Everything in `onism/data/` is public, dated in its file name, and loaded as the
 (`datafiles.latest`; no module names a date, and `test_datafiles.py` keeps it so). Each has a script or a source note
 that rebuilds it: scores in `bench/advisor_bench/`, the catalog in `bench/catalog/`, machine and plan prices and
 long-context terms with their sources inside the file, speeds in `THIRD_PARTY_NOTICES.md`. `bench/refresh_data.py`
-rebuilds the catalog and the scores in one run; `.github/workflows/refresh-data.yml` runs it every week and opens a pull
+rebuilds the catalog, the scores and the public votes in one run; `.github/workflows/refresh-data.yml` runs it every week and opens a pull
 request with the test result, listing the hand-copied tables that have grown old.
 `test_hygiene.py` checks that every bundled file is tracked and that no file holds personal data.
 
@@ -79,5 +80,6 @@ request with the test result, listing the hand-copied tables that have grown old
 The tests use invented data only. Real data is checked by scripts that download public datasets into a folder you name
 and print counts only: `bench/public_check/run.py` (seven datasets of agent sessions), `bench/public_users/run.py`
 (one answer per person in two public traces), `bench/public_users/stability.py` (whether close calls flip more easily
-than clear answers), `bench/public_outcomes/run.py` (quality bars against merged pull requests) and
+than clear answers), `bench/public_outcomes/run.py` (quality bars against merged pull requests),
+`bench/public_preference/run.py` (quality bars against people's votes, offline from the bundled files) and
 `bench/speed_check/run.py` (the speed rule against measured runs, no download).

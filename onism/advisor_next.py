@@ -66,8 +66,12 @@ def lines(report):
     for i, (name, item) in enumerate(items, 1):
         what = "the helper for its long tool outputs" if item["about"] == "helper" else f"your {item['about']} requests"
         out += ["", f"{i}. {name}: {what}"]
-        out.append(f"   Missing on public tests: {item['missing']}.")
-        out.append(f"   It flips when one is published: {item['public']}.")
+        if item.get("conflict"):
+            out.append(f"   Public evidence disagrees: {item['missing']}.")
+            out.append(f"   It flips {item['public']}.")
+        else:
+            out.append(f"   Missing on public tests: {item['missing']}.")
+            out.append(f"   It flips when one is published: {item['public']}.")
         out.append("   To pick up newer public scores: install a newer Onism, or from a clone run python "
                    "bench/advisor_bench/refresh.py --raw data/advisor_bench and pass the new table with --benchmarks.")
         t = item.get("test")

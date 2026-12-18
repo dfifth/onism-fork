@@ -60,6 +60,8 @@ JUDGED = {
     "planner": dict(families=("agentic", "code"), label="planning and checking subagent work", agent=True),
     "subagents": dict(families=("agentic", "code"), label="bounded steps handed out by the planner", agent=True),
     "agent: research and reading": dict(families=("long_context", "knowledge"), label="reading and searching", agent=True),
-    "conversation and writing": dict(families=("instruction_following", "summarization"), label="writing and answers", agent=False),
+    # Not the summarization family: its one benchmark (faithfulness of short summaries) runs opposite to people's votes on
+    # real prompts across 252 open-closed pairs (bench/public_preference/run.py), so it judges summaries only.
+    "conversation and writing": dict(families=("instruction_following",), label="writing and answers", agent=False),
     "quick question": dict(families=("knowledge",), label="short requests", agent=False),
 }
