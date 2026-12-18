@@ -24,7 +24,9 @@ a 24 GB GPU, no plan stated, so Onism names the cheapest plan that would hold th
 | What it is | two coding agents' traffic, 2025-09 to 2026-07 | agent sessions through a free gateway to open models, four weeks of 2026-07/08 |
 | People analyzed | 51 of 52 (one had under 20 requests) | 116 of 127 |
 | Main work | agent build and run 42, orchestration 8, research 1 | agent build and run 105, orchestration 6, research 3, other 2 |
-| Main answer | hybrid 37, own on a rented machine 13, frontier 1 | hybrid 105, frontier 8, own on a rented machine 2, split 1 |
+| Main answer | hybrid 35, own on a rented machine 13, frontier 3 | hybrid 87, frontier 26, own on a rented machine 2, split 1 |
+| How sure, hybrid answers | clear 21, close call 14 | clear 76, close call 11 |
+| How sure, other answers | own: clear 10, close call 3; frontier: clear 2, open 1 | frontier: open 17, close call 6, clear 2, none 1; own: close call 2; split: clear 1 |
 | Owned helper that fits this computer | qwen3.8-27b for 50 | qwen3.8-27b for 107 |
 | Paid helper vouched for | 45 | 46 |
 | Hand-off saving, hopeful end, median | 22% | 14% |
@@ -42,6 +44,9 @@ The main workflow is now selected by request count when prices are incomplete. C
 
 No user in this analysis was asked to install a model, verify quality or change a subscription. In particular, FreeInference models were priced at public rates for a hypothetical comparison. A person using that gateway for free should enter `--monthly 0` when checking their own spending.
 
+- **A mix has to save 5%.** Until this round any hand-off saving above zero made an answer hybrid. A mix now needs its best helper to save at least 5% of the job's cost at the hopeful end; otherwise the answer stays frontier and says how little the hand-offs would save. That moved 2 TraceLab and 18 FreeInference people from hybrid to frontier, every one with a best case under 5% (the largest 4.7%). No other answer changed.
+- **How sure.** Each answer now carries one label from the distance between the person's own figures and the bar that decided it ([guide](../guides/ADVISOR.md), step 13). The same verdict is not equally firm for everyone: of the 122 hybrid answers, 25 are close calls and 97 clear. The 17 open FreeInference answers are frontier answers with no fair public score or no price to judge them by.
+- **One machine for everyone.** Every person is run with the same computer (a 24 GB GPU), so the owned helper is the same for nearly all of them: qwen3.8-27b is the vouched helper that fits that machine. It is not a judgement that one helper suits everyone's work; with their own machine in the profile, people get the helper that fits theirs.
 - **Who is told to own, and on what.** The 13 "own" answers on TraceLab are people on older paid models that an open
   model matches on public agent tests (mostly glm-5.3-flash). For the 10 whose main work is priced this way, the
   cheapest machine that holds the model is rented (eight RTX A5000 for 9 of them, eight A100 for one), for the hours

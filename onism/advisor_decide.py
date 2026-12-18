@@ -36,7 +36,7 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_hardware, advisor_machines, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
 from .advisor_workflows import SUBAGENT, _type
@@ -65,6 +65,7 @@ MIN_PEERS = 3       # a benchmark counts for the reference only with at least th
 SUBAGENT_FAMILIES = ("tool_calling", "summarization")
 KEEP_MIN = 0.80   # a measured helper must keep this share of the key facts (errors, file names, counts) to be trusted
 SUMMARY_HIGH, SUMMARY_LOW = 0.25, 0.10   # a subagent's summary as a share of the raw output: a range, not one figure
+MIN_HANDOFF = 0.05  # share of a job's cost: a hand-off plan that saves less even at its hopeful end is not worth the change
 def _delegation():
     """Overheads of a hand-off, from published experiments (onism/data/delegation-evidence-*.json)."""
     import json
@@ -509,6 +510,8 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                     f"the covered work is worth only about ${task_money:,.2f} per 30 days at these rates")
         reasons.append(f"{task}: {best[2]} would need about {mem:,.0f} GB ({_tier(mem)}). "
                        f"Keep it hosted because {why_cost}.")
+        if plain.get("task") == task:   # the figures behind it, for how sure the answer is
+            plain["kept_hosted"] = dict(cost=task_money, owning=owning, fixed=costs.plan is not None and task_money == 0)
     share = sum(covered) / len(idx) if idx else 0.
     trial_share = sum(to_measure) / len(idx) if idx else 0.
     verdict = "own" if share >= OWN_ALL else "split" if share >= SPLIT_MIN else "frontier"
@@ -1110,6 +1113,14 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
     vouched = any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 and h.get("evidence") for h in out["helpers"])
     if any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 for h in out["helpers"]) and (verdict == "frontier" or vouched):
         verdict = "hybrid"   # a paid helper public tests vouch for works now; an owned one stays the next step
+    best_case = max([h["net_share"][1] for h in out["helpers"]] or [out["saved_share"][1]])
+    if verdict != "frontier" and best_case < MIN_HANDOFF:
+        # Any saving above zero used to make a hybrid; a change of setup needs a saving worth making.
+        verdict = "frontier"
+        out["too_small"] = round(best_case, 4)
+        out["deciding"] = []
+        r.append(f"Not worth the change: at best the hand-offs save {max(best_case, 0):.0%} of this work's cost, under the "
+                 f"{MIN_HANDOFF:.0%} Onism wants before you change how your agent works. The plan above stays valid if that grows.")
     out["verdict"] = verdict
     top = worth[0]["tool"] if worth else None
     out["train_examples"] = dict(tool=top, count=per_tool[top]["handed"], needed=TRAIN_MIN) if top else None
@@ -1305,6 +1316,8 @@ def decide(calls, session_ids, rows, snapshot, table, p, days, workflow_costs, c
         for item in out:
             item["share_of_cost"] = None
     out.sort(key=lambda d: (d["share_of_cost"] or 0, d["requests"]), reverse=True)
+    for item in out:
+        item["confidence"] = advisor_confidence.assess(item)
     owns = [d["workflow"] for d in out if d["verdict"].split(" ")[0] in ("own", "split")]
     mixes = [d["workflow"] for d in out if d["verdict"].startswith("hybrid")]
     trials = [d["workflow"] for d in out if d["verdict"] == "measure first"]
