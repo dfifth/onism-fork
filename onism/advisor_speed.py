@@ -23,6 +23,8 @@ import statistics
 from functools import lru_cache
 from pathlib import Path
 
+from . import datafiles
+
 DATA = Path(__file__).with_name("data")
 GIB = 1024 ** 3
 OVERHEAD = 0.34       # share of the reference writing time that does not scale with size (median fit on Apple chips)
@@ -34,8 +36,8 @@ _DROP = {"nvidia", "geforce", "amd", "radeon", "intel", "apple", "graphics", "gp
 
 @lru_cache(maxsize=1)
 def load():
-    files = sorted(DATA.glob("speed-reference-*.json"))
-    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
+    path = datafiles.latest("speed-reference", DATA)
+    return json.loads(path.read_text(encoding="utf-8")) if path else None
 
 
 def _key(name):
@@ -202,3 +204,18 @@ def words(est):
     if est["backend"] == "Metal" and not est.get("cores_known"):
         lines.append("Your GPU core count was not known, so the listed chip with the fewest cores was used.")
     return lines
+
+
+def short_words(est):
+    """One plain line for the first answer: how long a typical request would take. `words` gives the full estimate."""
+    if not est:
+        return []
+    line = f"On {est['device']}, a typical request of yours would take about {_secs(est['seconds'])} seconds"
+    against = against_pace(est)
+    if against == "keeps up":
+        return [line + f", inside the {est['pace']:,.0f} seconds between your requests now."]
+    if against is None:
+        return [line + "."]
+    return [line + f"; your requests now come about {est['pace']:,.0f} seconds apart, so you "
+            + ("would" if against == "slower" else "may") + " wait longer than you do now."]
+

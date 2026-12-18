@@ -2,8 +2,8 @@
 
     python bench/catalog/restore_hosted.py --cache DIR [--retrieved YYYY-MM-DD] [--offline]
 
-Edits onism/data/catalog-2026-12-14.json in place (the file name is the date of the first snapshot; `revision` and
-`revised` say what changed). That one file is exempt from the two vendor-word checks in tests/test_hygiene.py.
+Edits the newest onism/data/catalog-<date>.json in place (`revision` and `revised` say what changed). That one file is
+exempt from the two vendor-word checks in tests/test_hygiene.py.
 
 1. Records for models the public OpenRouter list holds but the snapshot does not, whose only rejected text was the vendor
    words, are added as evidence SECONDARY (a third-party aggregator, retrieved on --retrieved).
@@ -25,7 +25,7 @@ import build_catalog as bc  # noqa: E402
 import official  # noqa: E402
 from onism import advisor_catalog as cat  # noqa: E402
 
-TARGET = bc.ROOT / "onism" / "data" / "catalog-2026-12-14.json"
+TARGET = cat.BUNDLED   # the newest bundled catalog snapshot
 
 
 def strict_clean(record, vendor_ok):

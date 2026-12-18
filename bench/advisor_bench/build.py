@@ -33,10 +33,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from onism import advisor_bench  # noqa: E402
+from onism import advisor_bench, datafiles  # noqa: E402
 
-CATALOG = ROOT / "onism" / "data" / "catalog-2026-12-14.json"
-OUT = ROOT / "onism" / "data" / "benchmarks-2026-12-17.json"
+CATALOG = datafiles.latest("catalog")      # the newest bundled snapshot of each, whatever its date
+OUT = datafiles.latest("benchmarks")
 GATE = ROOT / "bench" / "advisor_bench" / "transfer-v1.json"
 MAX_DATE_GAP_DAYS = 90
 EFFORT = re.compile(r"_(minimal|low|medium|high|xhigh|max|none|unknown)$")

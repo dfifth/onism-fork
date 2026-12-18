@@ -40,12 +40,24 @@ def _find(path):
     return report
 
 
+def verify_lines(report):
+    """The check that measures each "run your own model" answer before anything changes."""
+    out = []
+    for name, t in advisor_report.verify_items(report):
+        out += ["", f"Before you switch {name}: check {t['task']} on your own requests (it runs a model, and shows a preview first):"]
+        out += ["     " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
+        out.append(f"   Result: {t['flips']}.")
+    return out
+
+
 def lines(report):
     items = advisor_report.open_items(report)
     out = ["ONISM NEXT", "", "The answer: " + str(report.get("answer") or "")]
     if not items:
         if report.get("stats", {}).get("requests") == 0:
             out += ["", "Add a history with individual requests to check which tasks could move."]
+        elif advisor_report.verify_items(report):
+            out += verify_lines(report)
         else:
             out += ["", "Nothing is left open in the routing checks. Verify quality and cost on your own work before switching."]
         return out
@@ -54,8 +66,12 @@ def lines(report):
     for i, (name, item) in enumerate(items, 1):
         what = "the helper for its long tool outputs" if item["about"] == "helper" else f"your {item['about']} requests"
         out += ["", f"{i}. {name}: {what}"]
-        out.append(f"   Missing on public tests: {item['missing']}.")
-        out.append(f"   It flips when one is published: {item['public']}.")
+        if item.get("conflict"):
+            out.append(f"   Public evidence disagrees: {item['missing']}.")
+            out.append(f"   It flips {item['public']}.")
+        else:
+            out.append(f"   Missing on public tests: {item['missing']}.")
+            out.append(f"   It flips when one is published: {item['public']}.")
         out.append("   To pick up newer public scores: install a newer Onism, or from a clone run python "
                    "bench/advisor_bench/refresh.py --raw data/advisor_bench and pass the new table with --benchmarks.")
         t = item.get("test")
@@ -64,7 +80,7 @@ def lines(report):
             out.append("   Or settle it now on your own requests (optional; it runs a model, and shows a preview first):")
             out += ["     " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
             out.append(f"   Result: {t['flips']}.{build}")
-    return out
+    return out + verify_lines(report)
 
 
 def run(args):

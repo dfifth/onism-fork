@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib import request
 
 from .advisor_catalog import KV_BYTES
+from . import datafiles
 from .errors import ConfigError
 from .webclient import with_user_agent
 
@@ -100,8 +101,8 @@ def canonical(name):
 
 def long_context_terms():
     """{catalog id: prompt-length terms} from the providers' own pricing pages (onism/data/long-context-terms-*.json)."""
-    files = sorted((Path(__file__).with_name("data")).glob("long-context-terms-*.json"))
-    return json.loads(files[-1].read_text())["models"] if files else {}
+    path = datafiles.latest("long-context-terms")
+    return json.loads(path.read_text())["models"] if path else {}
 
 
 def extended(snapshot):

@@ -12,11 +12,12 @@ import hashlib
 import json
 from pathlib import Path
 
+from . import datafiles
 from .errors import ConfigError
 
 SCHEMA = 1
-BUNDLED = Path(__file__).with_name("data") / "benchmarks-2026-12-17.json"
-CATALOG = Path(__file__).with_name("data") / "catalog-2026-12-14.json"
+BUNDLED = datafiles.latest("benchmarks")
+CATALOG = datafiles.latest("catalog")
 MAX_BYTES = 4 << 20
 MAX_ROWS = 20000
 

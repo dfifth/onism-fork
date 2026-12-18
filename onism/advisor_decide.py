@@ -36,67 +36,23 @@ import re
 import statistics
 from collections import Counter, defaultdict
 
-from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, portfolio
+from . import advisor_confidence, advisor_hardware, advisor_machines, advisor_speed, advisor_votes, portfolio
 from .advisor_agent import _tool
 from .advisor_agentcost import kind
+from .advisor_bars import (CORRECTIONS, DEFAULT_SUCCESS, GAP, JUDGED, LONG_LOOP, MINOR, MIN_BASE, MIN_OWN, MIN_PEERS,
+                           OWN_ALL, PEERS, PEER_DAYS, ROUTINE, SPLIT_MIN, STRICT, TASK_GAP, WORKSTATION)
+# Bars the hand-off and training modules use, still readable here as advisor_decide.<NAME>.
+from .advisor_bars import (BOSS_EXTRA, CORRECTIONS_MIN, KEEP_MIN, MAX_STEP, MIN_HANDOFF, MIN_HOLDOUT,  # noqa: F401
+                           MIN_OUTPUT, MIN_TRAIN, SUBAGENT_BASE, SUBAGENT_FAMILIES, SUMMARY_HIGH, SUMMARY_LOW, TOOL_MIN,
+                           TRAIN_MIN, TRAIN_REACH)
+from .advisor_offload import _missing_reference, offload, _p90, _pull, _short_id, _tag, _tier
+from .advisor_offload import _saving_span  # noqa: F401 - read by tests as advisor_decide._saving_span
+from .advisor_training import _training
 from .advisor_workflows import SUBAGENT, _type
 from .stats import cp_lower
 
-ROUTINE = 0.15      # routine work needs an owned model within 15 points of your current model
-GAP = 0.10          # other work: within 10 points
-STRICT = 0.05       # work where one failure is expensive: within 5 points
-LONG_LOOP = 10      # tool calls in a row: from here a failed step costs a long retry
-CORRECTIONS = 0.10  # share of prompts that correct an earlier answer, from which writing is quality-sensitive
-TASK_GAP = 1800     # seconds: a pause this long starts a new task in the same session
-OWN_ALL = 0.90      # share of a workflow's requests an owned model must cover to own the workflow
-SPLIT_MIN = 0.50    # share it must cover to split the workflow
-MINOR = 0.05        # task groups under this share of a workflow are summed up in one line
-MIN_OWN = 150.      # USD per month: below this, buying and running a machine for the work is not plausible
-TRAIN_MIN = 200     # repeats of one routine template before training a small model on it is worth planning
-TOOL_MIN = 2000     # tool calls before a narrow tool-use specialist is worth considering
-MIN_TRAIN = 500     # examples of one job before fine-tuning a model on it is worth planning (rule of thumb, unverified)
-MIN_HOLDOUT = 100   # of them kept aside to test the trained model against what you use now
-TRAIN_REACH = 0.15  # points: training on your own examples is only worth trying on a base this close to the bar
-WORKSTATION = 96    # GB: the largest model one person can reasonably fine-tune and run (one workstation)
-CORRECTIONS_MIN = 50  # corrected answers before tuning a writer on your corrections is worth planning
-PEERS = 2.0         # closed models priced within this factor of your current model are its peers
-PEER_DAYS = 365     # and released within a year of it
-MIN_PEERS = 3       # a benchmark counts for the reference only with at least three peer scores
-SUBAGENT_FAMILIES = ("tool_calling", "summarization")
-KEEP_MIN = 0.80   # a measured helper must keep this share of the key facts (errors, file names, counts) to be trusted
-SUMMARY_HIGH, SUMMARY_LOW = 0.25, 0.10   # a subagent's summary as a share of the raw output: a range, not one figure
-MIN_HANDOFF = 0.05  # share of a job's cost: a hand-off plan that saves less even at its hopeful end is not worth the change
-def _delegation():
-    """Overheads of a hand-off, from published experiments (onism/data/delegation-evidence-*.json)."""
-    import json
-    from pathlib import Path
-    try:
-        doc = json.loads((Path(__file__).resolve().parent / "data" / "delegation-evidence-2026-12-16.json").read_text())
-        par = doc["parameters"]
-        return int(par["helper_start_tokens"]["value"]), float(par["boss_extra_output_per_helper_token"]["high"])
-    except (OSError, ValueError, KeyError):
-        return 30_000, 0.018
-
-
-# A helper cannot read the boss's cache: each hand-off starts by writing its own instructions and tools (median about 30,000
-# tokens, measured). The boss also writes more: briefs, reading reports back, re-checking. Measured, from none to 1.8% of what
-# the helper reads, as extra boss output. Both are subtracted from what a hand-off saves.
-SUBAGENT_BASE, BOSS_EXTRA = _delegation()
-MIN_OUTPUT = 2_000      # tokens: shorter tool outputs stay with the planner; a hand-off would cost about as much as it saves
-MAX_STEP = 200_000      # a rise above this between two requests is not one step's output
-MIN_BASE = 3        # billion parameters: the smallest model offered as a base to measure or train
 Q4_BITS = 4.85
 GIB = 1024 ** 3
-DEFAULT_SUCCESS = 0.9
-
-JUDGED = {
-    "agent: build and run": dict(families=("agentic", "code"), label="tool loops and edits", agent=True),
-    "planner": dict(families=("agentic", "code"), label="planning and checking subagent work", agent=True),
-    "subagents": dict(families=("agentic", "code"), label="bounded steps handed out by the planner", agent=True),
-    "agent: research and reading": dict(families=("long_context", "knowledge"), label="reading and searching", agent=True),
-    "conversation and writing": dict(families=("instruction_following", "summarization"), label="writing and answers", agent=False),
-    "quick question": dict(families=("knowledge",), label="short requests", agent=False),
-}
 
 
 def _speed(bench, model, local, hw, memory, machine, covered, sessions):
@@ -152,20 +108,6 @@ def _params(record, open_index):
         return rec["parameters_billion"], rec.get("kv_bytes_per_token_fp16")
     total = re.findall(r"(?<![\w.])(\d+(?:\.\d+)?)[bB](?![a-zA-Z])", record["id"])
     return (float(total[0]), None) if total else (None, None)
-
-
-def _tier(gib):
-    for limit, name in ((16, "a 16 GB GPU or a 32 GB laptop"), (24, "a 24 GB GPU"), (48, "48 GB of GPU memory"),
-                        (96, "96 GB of GPU memory or a 128 GB unified-memory computer"), (192, "192 GB of GPU memory"),
-                        (640, "a server with eight 80 GB GPUs")):
-        if gib <= limit:
-            return name
-    return "more than eight 80 GB GPUs"
-
-
-def _p90(values):
-    values = sorted(values)
-    return values[min(len(values) - 1, int(0.9 * len(values)))] if values else 0
 
 
 def needed_context(sessions):
@@ -231,6 +173,7 @@ class _Bench:
         self.closed = [m for m, h in self.hosted.items() if not h.get("open_weight") and m in self.scores]
         self.owned = [m for m, h in self.hosted.items() if h.get("open_weight") and m in self.scores]
         self.catalog = catalog or {}
+        self.votes, self.votes_source = advisor_votes.load()
 
     def price(self, model):
         spec = self.catalog.get(model) or {}
@@ -456,7 +399,7 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                 (notes if len(members) >= MINOR * len(idx) else minor).append((task, len(members), "measure" if local else "frontier", note))
                 continue
             closest = None
-            ranked, short_window, every = [], 0, []
+            ranked, short_window, every, vetoed = [], 0, [], []
             for m in bench.owned:
                 gap, shared = bench.gap(m, fams, ref)
                 if gap is not None:
@@ -474,6 +417,10 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                 fits = sum(needs[j] <= window for j in members)
                 if not fits:
                     continue   # a model that holds none of these tasks is no candidate for them
+                vote = advisor_votes.against(bench.votes, m, incumbent, task, spec["agent"])
+                if advisor_votes.contradicts(vote, bar):
+                    vetoed.append((gap, m, vote))   # the benchmarks pass it, people's votes on real prompts do not
+                    continue
                 mem = bench.memory(m, statistics.median([needs[j] for j in members]))[0] or math.inf
                 names = ", ".join(f"{bench.table['benchmarks'][b]['name']} {bench.scores[m][b]:.2f} vs {ref[b]:.2f}" for b in shared[:3])
                 candidates.append((fits, -mem, m, gap, shared, window,
@@ -502,6 +449,31 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                          model=(top[2] if top else (closest[1] if not measured and closest else None)),
                          gap=(top[3] if top else (closest[0] if not measured and closest else None)),
                          passes=bool(top), measured=bool(measured and measured[2]), no_reference=False)
+        if not candidates and vetoed and not measured:
+            gap, m, vote = max(vetoed, key=lambda x: x[0])
+            for j in members:
+                to_measure[j] = True
+            trial[task] = m
+            said = (f"{_short_id(incumbent)} wins about {vote['share']:.0%} of people's votes against {_short_id(m)} on "
+                    f"{vote['words']} (public Arena votes on real prompts)")
+            deciding.append(dict(about=task, requests=len(members), flips_to="own", conflict=True, model=m,
+                                 missing=f"agreement between public benchmarks and people's votes: {m} is {gap * 100:+.1f} points "
+                                         f"against {ref_label} on benchmarks, but {said}",
+                                 short_missing=f"agreement between benchmarks and people's votes ({said})",
+                                 short_flip=f"a test on your own {task} requests decides whether {_short_id(m)} is enough",
+                                 public=f"if newer votes put {_short_id(m)} within {bar * 100:.0f} points of an even split with "
+                                        f"{_short_id(incumbent)}, or a test on your own requests passes, these requests move to your own model",
+                                 test=dict(model=m, task=task, bar=p.get("minimum_success", DEFAULT_SUCCESS), **_pull(bench, m),
+                                           command=f"onism check-quality LOGS --candidate {_tag(bench, m)} --catalog-id {m} --out quality",
+                                           then="onism analyze LOGS --validation quality/validation.json",
+                                           flips=f"if {_short_id(m)} succeeds on at least {p.get('minimum_success', DEFAULT_SUCCESS):.0%} "
+                                                 f"of your {task} requests (95% lower bound), they move to your own model; if not, they "
+                                                 "stay on the frontier")))
+            line = (f"{task} ({len(members):,} requests, bar {bar * 100:.0f} points): {m} passes on public benchmarks "
+                    f"({gap * 100:+.1f} points against {ref_label}), but {said}, more than the {50 + bar * 100:.0f}% this bar "
+                    "allows even at the edges of the vote intervals. Public evidence disagrees, so a test on your own requests decides.")
+            (notes if len(members) >= MINOR * len(idx) else minor).append((task, len(members), "measure", line))
+            continue
         if not candidates:
             near = ""
             if not measured and closest:
@@ -648,652 +620,26 @@ def _judge(name, sessions, idx, calls, rows, bench, money, owning, extra, p, hw,
                 deciding=deciding if verdict == "measure first" else [])
 
 
-def _helper_options(bench, flat, planner):
-    """Hosted models you already use that are cheaper than the planner: a helper you can try today, without hardware."""
-    used = Counter(c.model for c in flat)
-    price = lambda m: (bench.catalog.get(m) or {}).get("output")
-    top = price(planner)
-    return sorted((m for m in used if price(m) is not None and top is not None and price(m) < top and used[m] >= 0.02 * len(flat)),
-                  key=price)
+def _verify(bench, w, p):
+    """The check on your own requests that confirms an own or split verdict made from public tests, or None.
 
-
-def _family_score(bench, scores, fam):
-    marks = [scores[b] for b in bench.table["families"][fam]["benchmarks"] if b in scores]
-    return statistics.fmean(marks) if marks else None
-
-
-def _missing_reference(bench, incumbent, fams, bench_ids, strict_ref):
-    """What public data lacks to judge a task against what you use now: in words, the benchmarks by name, and the closest open
-    model against the stricter bar when there is one."""
-    names = ", ".join(dict.fromkeys(bench.table["benchmarks"][b]["name"] for b in bench_ids[:4] if b in bench.table["benchmarks"]))
-    names = names or "the " + "/".join(fams) + " benchmarks"
-    missing = (f"no public score for {incumbent} on {names}, and fewer than {MIN_PEERS} closed models priced like it and released "
-               "within a year of it have one")
-    closest = None
-    if strict_ref:
-        for m in bench.owned:
-            gap = bench.gap(m, fams, strict_ref)[0]
-            if gap is not None and (closest is None or gap > closest["gap"]):
-                closest = dict(model=m, gap=round(gap, 4))
-    return dict(missing=missing, names=names, closest=closest)
-
-
-def _helper_reference(bench, incumbent, fam):
-    """The bar a helper is held to on one family, per benchmark: your boss model's own score where it was tested, else the
-    median of every model the benchmark tested (at least MIN_PEERS of them), so a helper must do at least as well as a
-    typical model. (scores, label)"""
-    marks = bench.table["families"][fam]["benchmarks"]
-    mine = bench.scores.get(incumbent, {})
-    ref, own = {}, 0
-    for b in marks:
-        if b in mine:
-            ref[b], own = mine[b], own + 1
-            continue
-        values = [sc[b] for sc in bench.scores.values() if b in sc]
-        if len(values) >= MIN_PEERS:
-            ref[b] = statistics.median(values)
-    if own and own == len(ref):
-        return ref, f"your boss model ({_short_id(incumbent)})"
-    if own:
-        return ref, f"your boss model ({_short_id(incumbent)}) where it was tested, else the median model"
-    return ref, "the median model on these tests"
-
-
-def _helper_evidence(bench, m, refs):
-    """A model's public scores against the helper bars: (scores, failures, missing families)."""
-    sc = bench.scores.get(m, {})
-    got, fail, missing = {}, [], []
-    bars = {}
-    for fam, (ref, _) in refs.items():
-        shared = [b for b in bench.table["families"][fam]["benchmarks"] if b in sc]
-        if not shared:
-            missing.append(fam)
-            continue
-        mine = statistics.fmean(sc[b] for b in shared)
-        known = [b for b in shared if b in ref]
-        bar = statistics.fmean(ref[b] for b in known) if known else None   # the same benchmarks only, never another mix
-        got[fam], bars[fam] = mine, bar
-        if bar is not None and mine < bar - GAP:
-            fail.append(fam)
-    return got, fail, missing, bars
-
-
-FAMILY_WORDS = {"compaction": "condensing an agent's history", "summarization": "faithful summaries", "tool_calling": "tool use"}
-
-
-def _hosted_helper(bench, incumbent, flat, context):
-    """A paid model to run the hand-offs, from public scores: the job is condensing a tool output for the boss, so a
-    compaction score is required, and summaries and tool use must not fall below the bar where they are known. A model
-    you already use is preferred, else the cheapest that passes. Returns the choice and what was found for the models you use."""
-    fams = [f for f in ("compaction", "summarization", "tool_calling") if f in bench.table.get("families", {})]
-    if "compaction" not in fams:
+    Public scores transfer poorly to one person's work (docs/reference/ADVISOR-LIMITATIONS.md), so an answer that says
+    "run your own model" always comes with the command that measures it before anything changes. A verdict a check on
+    your own requests already decided needs none."""
+    if w.get("verdict", "").split(" ")[0] not in ("own", "split") or (w.get("plain") or {}).get("measured"):
         return None
-    refs = {f: _helper_reference(bench, incumbent, f) for f in fams}
-    top = bench.price(incumbent)
-    used = Counter(c.model for c in flat)
-    pool = [m for m in bench.closed if m != incumbent and bench.price(m) is not None and top and bench.price(m) < top
-            and (bench.hosted[m].get("context") or 0) >= context]
-    for m in used:   # the models you use count even when the table has no score for them
-        if m != incumbent and m not in pool and bench.price(m) is not None and top and bench.price(m) < top and m in bench.hosted:
-            pool.append(m)
-    rows = []
-    for m in pool:
-        got, fail, missing, bars = _helper_evidence(bench, m, refs)
-        rows.append(dict(model=m, price=bench.price(m), used=used.get(m, 0) >= 0.02 * len(flat), scores=got, fail=fail,
-                         bars={f: round(v, 3) for f, v in bars.items() if v is not None},
-                         missing=missing, passes="compaction" in got and not fail))
-    passing = sorted((x for x in rows if x["passes"]), key=lambda x: (not x["used"], x["price"]))
-    mine = [x for x in rows if x["used"]]
-    return dict(choice=passing[0] if passing else None, yours=mine, refs={f: dict(score=round(_family_score(bench, r, f), 3)
-                if r else None, label=lab) for f, (r, lab) in refs.items()})
-
-
-def _owned_helper(bench, incumbent, context, hw):
-    """Which open model to run as the helper, and why, from public scores only. A helper reads a long tool output and
-    reports back, and runs the next command: it needs a window of `context` tokens, faithful summaries and tool use.
-
-    Rule, the same as for a paid helper: what public tests vouch for is the helper's real job, condensing an agent's history
-    (a compaction score within GAP of the bar), or, when closed models priced like yours have public tool-use scores, tool
-    use within GAP of them with faithful summaries. A known score below its bar always disqualifies; a missing one does not.
-    Without either kind of vouching, tool use within GAP of the best open model that passes the rest, and the helper is
-    "measure first". Among those that qualify, a vouched helper that fits this computer comes first, then the one that needs
-    the least memory, so the smallest machine. Every other open model with scores is listed with why it lost."""
-    fams = bench.table.get("families", {})
-    if not all(f in fams for f in SUBAGENT_FAMILIES):
+    tasks = w.get("tasks") or {}
+    if not tasks:
         return None
-    ref, ref_label = bench.reference(incumbent, [b for f in SUBAGENT_FAMILIES for b in fams[f]["benchmarks"]])
-    s_ref = _family_score(bench, ref, "summarization") if ref else None
-    t_ref = _family_score(bench, ref, "tool_calling") if ref else None
-    c_ref = (_helper_reference(bench, incumbent, "compaction") if "compaction" in fams else ({}, ""))
-
-    def compaction(sc):
-        """A model's compaction score and its bar, on the benchmarks both have (never another mix)."""
-        shared = [b for b in fams["compaction"]["benchmarks"] if b in sc and b in c_ref[0]] if "compaction" in fams else []
-        if not shared:
-            return None, None
-        return statistics.fmean(sc[b] for b in shared), statistics.fmean(c_ref[0][b] for b in shared)
-
-    pool, lost = [], []
-    for m in bench.owned:
-        sc = bench.scores[m]
-        tool, summ = _family_score(bench, sc, "tool_calling"), _family_score(bench, sc, "summarization")
-        comp, c_bar = compaction(sc)
-        if comp is not None and comp < c_bar - GAP:
-            lost.append((m, tool, f"it condenses an agent's history less well ({comp:.2f} against {c_bar:.2f})"))
-            continue
-        condenses = comp is not None
-        if tool is None and summ is None and not condenses:
-            continue
-        window = bench.hosted[m].get("context") or 0
-        mem, kv = bench.memory(m, context)
-        if window < context:
-            lost.append((m, tool, f"its window of {window:,} tokens is smaller than your hand-offs ({context:,})"))
-        elif tool is None and not condenses:
-            lost.append((m, tool, "it has no public tool-use score"))
-        elif summ is None and not condenses:
-            lost.append((m, tool, "it has no public summary score"))
-        elif summ is not None and s_ref is not None and summ < s_ref - GAP:
-            lost.append((m, tool, f"its summaries are less faithful ({summ:.2f} against {s_ref:.2f})"))
-        elif not mem:
-            lost.append((m, tool, "its size is not known"))
-        else:
-            fits = bool(hw and advisor_hardware.place(hw, mem + 1)["status"] == "LIKELY_USABLE")
-            pool.append(dict(model=m, tool=tool, summary=summ, memory=mem, kv=kv, compaction=comp, compaction_bar=c_bar,
-                             condenses=condenses, fits=fits))
-    if not pool and not any(_family_score(bench, bench.scores[m], "tool_calling") is not None for m in bench.owned):
-        return dict(model=None, no_tool_data=True, lines=[], passes=False,
-                    why="no open model has public tool_calling scores, so a helper cannot be chosen on paper.")
-    if not pool:
-        return dict(model=None, why=f"no open model with public scores holds your {context:,}-token "
-                    "hand-offs with faithful summaries.", lines=[], passes=False)
-    fair = t_ref is not None
-    scored = [x for x in pool if x["tool"] is not None]
-    top = max(scored, key=lambda x: x["tool"]) if scored else None
-    bar = t_ref if fair else (top["tool"] if top else None)
-    bar_label = ref_label if fair else (f"the best open model here ({_short_id(top['model'])})" if top else "")
-    for x in pool:
-        x["tool_ok"] = x["tool"] is not None and bar is not None and x["tool"] >= bar - GAP
-        x["vouched"] = (fair and x["tool_ok"]) or x["condenses"]
-    ok = [x for x in pool if x["tool_ok"] or (x["tool"] is None and x["condenses"])]
-    best = min(ok, key=lambda x: (not (x["vouched"] and x["fits"]), x["memory"], -(x["tool"] or 0))) if ok else None
-    if not best:
-        return dict(model=None, why=f"no open model comes within {GAP * 100:.0f} points of {bar_label} on public tool-use tests.",
-                    lines=[], passes=False)
-    fits, condenses = best["fits"], best["condenses"]
-    c_bar = best["compaction_bar"]
-    if best["tool"] is not None:
-        first = (f"Public tests: tool use {best['tool']:.2f} (the bar is {bar:.2f} minus {GAP * 100:.0f} points, from {bar_label})"
-                 + (f"; summaries {best['summary']:.2f}" + (f" against {s_ref:.2f} for {ref_label}" if s_ref is not None else "")
-                    if best["summary"] is not None else "; no public summary score") + ".")
-    else:
-        first = (f"Public tests: condensing an agent's history {best['compaction']:.2f} (the bar is {c_bar:.2f} minus "
-                 f"{GAP * 100:.0f} points, from {c_ref[1]}); no public tool-use score"
-                 + (f"; summaries {best['summary']:.2f}" if best["summary"] is not None else "") + ".")
-    lines = [first]
-    lines.append(f"About {best['memory']:,.0f} GB with your hand-offs, which is {_tier(best['memory'])}"
-                 + ("; it fits the computer Onism ran on." if fits else "."))
-    others = []
-    for x in sorted(pool, key=lambda x: (-(x["tool"] or 0), x["memory"])):
-        if x is best:
-            continue
-        if x in ok:
-            why = f"it also qualifies but needs about {x['memory']:,.0f} GB ({_tier(x['memory'])})"
-            if best["vouched"] and not x["vouched"]:
-                why = "no public compaction score vouches for it" + ("" if x["memory"] >= best["memory"] else
-                                                                     f", although it needs less memory ({x['memory']:,.0f} GB)")
-            others.append((x["model"], x["tool"], why))
-        else:
-            others.append((x["model"], x["tool"], f"its tool use is {(bar - x['tool']) * 100:.0f} points under the bar ({x['tool']:.2f})"))
-    others += sorted(lost, key=lambda x: -(x[1] or 0))
-    lines += [f"Not {_short_id(m)}: {why}." for m, _, why in others[:5]]
-    if not fair and condenses:
-        lines.append(f"No closed model has public tool-use scores, but its compaction score ({best['compaction']:.2f} against "
-                     f"{c_bar:.2f} for {c_ref[1]}) vouches for the helper's real job.")
-    elif not fair:
-        lines.append("No closed model has public tool-use scores, so the bar comes from open models only, and it has no public "
-                     "compaction score: public tests cannot vouch for it yet.")
-    smaller = [x for x in pool if x["memory"] < best["memory"] and x["tool"] is not None]
-    near = sorted((x for x in smaller if x not in ok), key=lambda x: -x["tool"])
-    trainable = (dict(model=near[0]["model"], tool=round(near[0]["tool"], 3), short_by=round(bar - GAP - near[0]["tool"], 4),
-                      summary=round(near[0]["summary"], 3) if near[0]["summary"] is not None else None,
-                      memory_gib=round(near[0]["memory"], 1), tier=_tier(near[0]["memory"]), kv_known=near[0]["kv"])
-                 if near else None)
-    r3 = lambda v: round(v, 3) if v is not None else None
-    return dict(model=best["model"], tool=r3(best["tool"]), summary=r3(best["summary"]), bar=r3(bar),
-                bar_label=bar_label, summary_ref=r3(s_ref), fair_reference=fair,
-                memory_gib=round(best["memory"], 1), tier=_tier(best["memory"]), fits_here=fits, passes=fair and best["tool_ok"] or condenses,
-                trainable=trainable, condenses=condenses, compaction_benchmarks=", ".join(
-                    bench.table["benchmarks"][b]["name"] for b in fams["compaction"]["benchmarks"]) if "compaction" in fams else None,
-                tool_benchmarks=", ".join(bench.table["benchmarks"][b]["name"] for b in fams["tool_calling"]["benchmarks"]),
-                compaction=r3(best["compaction"]), compaction_bar=r3(c_bar), compaction_label=c_ref[1],
-                smaller=[dict(model=x["model"], tool=round(x["tool"], 3), memory_gib=round(x["memory"], 1)) for x in
-                         sorted(smaller, key=lambda x: -x["tool"])[:1]],
-                rejected=[dict(model=m, tool=r3(t), why=w) for m, t, w in others[:5]],
-                why=("It is the smallest open model that public compaction tests vouch for"
-                     + (", and it fits this computer." if fits else ".") if best["tool"] is None else
-                     "It is the smallest open model that keeps up with "
-                     + ("models priced like yours" if fair else "the best open model") + " on tool use and writes faithful summaries."),
-                lines=lines)
-
-
-def _saving_span(a, b):
-    """A share of cost a change would save, as words: "saves 4% to 9%", or, when the cautious end is a loss, "saves up to 9%,
-    or costs up to 2% more"."""
-    if a < 0 <= b:
-        return f"saves up to {b:.0%}, or costs up to {-a:.0%} more"
-    if b < 0:
-        return f"costs {-b:.0%} to {-a:.0%} more" if round(a, 2) != round(b, 2) else f"costs {-a:.0%} more"
-    return f"saves {a:.0%}" if round(a, 2) == round(b, 2) else f"saves {a:.0%} to {b:.0%}"
-
-
-def _helper_deciding(model, pick, incumbent, hybrid_saved=None, bench=None):
-    """What would settle an owned helper that public tests cannot vouch for yet: the missing score and the flip."""
-    comp = pick.get("compaction_benchmarks") or "a context-compaction benchmark"
-    tools = pick.get("tool_benchmarks") or "a tool-use benchmark"
-    saved = f" (it would save {hybrid_saved[0]:.0%} to {hybrid_saved[1]:.0%} of this work's cost)" if hybrid_saved else ""
-    short_saved = f" (saves {hybrid_saved[0]:.0%} to {hybrid_saved[1]:.0%})" if hybrid_saved else ""
-    return dict(about="helper", flips_to="hybrid", model=model,
-                short_missing=f"a public score for how well {_short_id(model)} condenses an agent's history ({comp})",
-                short_flip=f"if it reaches the bar, give it the long steps{short_saved}",
-                missing=(f"no public compaction score for {_short_id(model)} ({comp}), and no public tool-use score ({tools}) for "
-                         f"closed models priced like {_short_id(incumbent)}"),
-                public=(f"if {_short_id(model)} scores within {GAP * 100:.0f} points of the compaction bar on {comp}, this becomes "
-                        f"hybrid with {_short_id(model)} as helper{saved}"),
-                test=dict(model=model, **_pull(bench, model),
-                          command=f"onism check-helper SESSION_LOGS --helper {_tag(bench, model)} --out helper",
-                          then="onism analyze LOGS --helper-check helper/helper.json",
-                          flips=(f"if its reports keep at least {KEEP_MIN:.0%} of the key facts, this becomes hybrid with "
-                                 f"{_short_id(model)}; if not, frontier")))
-
-
-def _short_id(model):
-    return str(model).split("/")[-1]
-
-
-def _tag(bench, model):
-    """The runtime tag to test `model` with, or a placeholder naming it when the catalog has no build to pull."""
-    return (bench.run_tag(model)[0] if bench is not None else None) or f"LOCAL_TAG_OF_{_short_id(model)}"
-
-
-def _pull(bench, model):
-    tag, source = bench.run_tag(model) if bench is not None else (None, None)
-    return dict(pull=f"ollama pull {tag}", **({"build": source} if source else {})) if tag else {}
-
-
-def _write_price(spec):
-    """USD per million tokens written to the cache: the listed write price, else the input price (providers without a
-    separate write price bill a cache write as input)."""
-    return spec.get("write") if spec.get("write") is not None else spec.get("input") or 0.
-
-
-def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=None, fixed=False):
-    """A specific plan for agent work: which steps an owned or cheaper helper should run for the frontier planner, why,
-    what each would save, and with which helper. Returns the analysis, or None when there is nothing to hand off.
-
-    What a step adds is the rise of context from the request that made the tool call to the next one: the tool's output
-    entering the conversation. Every later request of the same task re-reads it from the cache (never more than it read, and
-    less after a compaction), so a helper's summary of SUMMARY_HIGH to SUMMARY_LOW of it saves the rest on each of them,
-    plus its one cache write. A hand-off costs the planner a call and the summary it reads back, so only outputs of
-    MIN_OUTPUT tokens or more are handed off; shorter ones stay with the planner. Savings are kept per tool."""
-    high, low = ((measured["report_share"]["p90"], measured["report_share"]["median"]) if measured
-                 else (SUMMARY_HIGH, SUMMARY_LOW))   # a helper's report as a share of the output: measured, else assumed
-    from . import portfolio
-    flat = [c for s in sessions for c in s]
-    per_tool = defaultdict(lambda: dict(steps=0, handed=0, sizes=[], saved=[0., 0.], helper_tokens=[0, 0], write_full=0.,
-                                        overhead=[0., 0.]))
-    total_cost, sizes = 0., []
-    parts = Counter()   # where the money of this work goes, at list prices: the boss's answers, re-reads, cache writes, new input
-    for rows in sessions:
-        live = []   # [tool, cut at SUMMARY_HIGH, cut at SUMMARY_LOW] for outputs still in the conversation
-        previous = None
-        for j, c in enumerate(rows):
-            spec = bench.catalog.get(c.model) or {}
-            total_cost += portfolio.price(c, spec, True) or 0.
-            if spec.get("output") is not None:
-                cached, write = c.cached_tokens or 0, c.cache_write_tokens or 0
-                parts["answers"] += c.output_tokens * spec["output"] / 1e6
-                parts["reread"] += cached * (spec.get("cached") or 0) / 1e6
-                parts["writes"] += write * _write_price(spec) / 1e6
-                parts["new"] += max(0, c.input_tokens - cached - write) * (spec.get("input") or 0) / 1e6
-            if previous is not None:
-                if c.timestamp is not None and previous.timestamp is not None and c.timestamp - previous.timestamp > TASK_GAP:
-                    live = []
-                elif c.input_tokens < previous.input_tokens:
-                    keep = c.input_tokens / previous.input_tokens
-                    live = [[t, a * keep, b * keep, f * keep] for t, a, b, f in live]
-            if spec.get("cached") is not None and live:
-                pool = sum(e[3] for e in live)
-                parts["long_outputs"] += min(pool, c.cached_tokens or 0) * spec["cached"] / 1e6
-                for k in (1, 2):
-                    pool = sum(e[k] for e in live)
-                    read = min(pool, c.cached_tokens or 0)
-                    if pool:
-                        for e in live:
-                            per_tool[e[0]]["saved"][k - 1] += read * e[k] / pool * spec["cached"] / 1e6
-                        parts[f"saved_read{k}"] += read * spec["cached"] / 1e6
-            name = _tool(c.output)
-            if name and j + 1 < len(rows):
-                added = rows[j + 1].input_tokens - c.input_tokens
-                if 0 < added < MAX_STEP:
-                    t = per_tool[name]
-                    t["steps"] += 1
-                    t["sizes"].append(added)
-                    if added >= MIN_OUTPUT:
-                        t["handed"] += 1
-                        sizes.append(added + SUBAGENT_BASE)
-                        cuts = [added * (1 - high), added * (1 - low)]
-                        live.append([name, *cuts, added])
-                        # It enters the cache when the next request writes it: never more than that request wrote.
-                        nxt = bench.catalog.get(rows[j + 1].model) or {}
-                        written = min(added, rows[j + 1].cache_write_tokens or 0)
-                        if _write_price(nxt):
-                            t["write_full"] += written * _write_price(nxt) / 1e6
-                            for k, keep in enumerate((high, low)):
-                                t["saved"][k] += written * (1 - keep) * _write_price(nxt) / 1e6
-                                parts[f"saved_write{k + 1}"] += written * (1 - keep) * _write_price(nxt) / 1e6
-                        for k in (0, 1):
-                            t["helper_tokens"][k] += added + SUBAGENT_BASE
-                        # The boss's extra writing for this hand-off: the high end with the cautious saving, none with the hopeful one.
-                        if spec.get("output") is not None:
-                            t["overhead"][0] += BOSS_EXTRA * (added + SUBAGENT_BASE) * spec["output"] / 1e6
-            previous = c
-    # A tool is handed off only if it saves something even at the cautious end, after the helper's start-up and the boss's
-    # extra writing; the rest stays with the boss, as quick lookups did in the experiments (35% to 81% more when handed off).
-    kept_back = {}
-    for name, t in list(per_tool.items()):
-        if t["handed"]:
-            t["saved"] = [t["saved"][k] - t["overhead"][k] for k in (0, 1)]
-            if t["saved"][0] <= 0:
-                kept_back[name] = t["handed"]
-                t["handed"], t["saved"], t["helper_tokens"] = 0, [0., 0.], [0, 0]
-    sizes = [x + SUBAGENT_BASE for t in per_tool.values() if t["handed"] for x in t["sizes"] if x >= MIN_OUTPUT]
-    handed = sum(t["handed"] for t in per_tool.values())
-    spent = sum(parts[k] for k in ("answers", "reread", "writes", "new"))
-    if not handed or not spent:   # list prices per part, so long requests without a listed long-context price still count
-        return None
-    total_cost = spent   # every share below is of the same list-price split, so the parts and the savings add up
-    saved = [sum(t["saved"][k] for t in per_tool.values()) for k in (0, 1)]
-    share = [min(1., x / total_cost) for x in saved]
-    scale = (money / total_cost) if money is not None else None   # list price -> what this work costs you per 30 days
-    tools = []
-    for name, t in sorted(per_tool.items(), key=lambda kv: -kv[1]["saved"][1]):
-        if not t["steps"]:
-            continue
-        big = [x for x in t["sizes"] if x >= MIN_OUTPUT]
-        tools.append(dict(tool=name, steps=t["steps"], handed=t["handed"], median_output=int(statistics.median(t["sizes"])),
-                          median_handed=int(statistics.median(big)) if big else None,
-                          saved_share=[round(t["saved"][k] / total_cost, 4) for k in (0, 1)]))
-    step_context = _p90(sizes)
-    out = dict(steps=handed, step_context_p90=step_context, saved_share=[round(x, 4) for x in share],
-               measured=dict(helper=measured["helper"], samples=measured["samples"], report_share=measured["report_share"],
-                             facts_kept=measured.get("facts_kept"), by_kind=measured.get("by_kind") or {},
-                             **({"speed": measured["speed"]} if measured.get("speed") else {})) if measured else None,
-               saved_per_30_days=[round(x * scale, 2) if scale is not None else None for x in saved], tools=tools[:8], helpers=[],
-               reasons=[])
-    out["cost_parts"] = {k: round(parts[k] / spent, 4) for k in ("answers", "reread", "long_outputs", "writes", "new")}
-    out["cost_parts"]["long_output_writes"] = round(sum(t["write_full"] for t in per_tool.values()) / spent, 4)
-    out["cost_parts"]["saved_reads"] = [round(parts["saved_read1"] / total_cost, 4), round(parts["saved_read2"] / total_cost, 4)]
-    out["cost_parts"]["saved_writes"] = [round(parts["saved_write1"] / total_cost, 4), round(parts["saved_write2"] / total_cost, 4)]
-    r = out["reasons"]
-    cp = out["cost_parts"]
-    r.append(f"Where this work's cost goes: the boss's own answers and decisions {cp['answers']:.0%}, re-reading the conversation "
-             f"{cp['reread']:.0%} (of which long tool outputs {cp['long_outputs']:.0%}), saving it to the cache {cp['writes']:.0%}, "
-             f"new input {cp['new']:.0%}. A helper can only take the long tool outputs; the rest is the boss's own work.")
-    worth = [x for x in tools if x["handed"] and x["saved_share"][1] >= 0.01]
-    small = [x for x in tools if x["median_output"] < MIN_OUTPUT and x not in worth]
-    rare = [x for x in tools if x not in worth and x not in small and x["tool"] not in kept_back]
-    span = _saving_span
-    r.append(f"Hand-offs, from your logs: {handed:,} tool outputs of {MIN_OUTPUT:,} tokens or more entered the conversation and were "
-             f"re-read by later requests of their task. A helper's summary of {high:.0%} to {low:.0%} of them"
-             + (f" (measured: {measured['samples']} of your outputs through {measured['helper']})" if measured else " (assumed)")
-             + ": that "
-             f"{span(*share)} of this work's cost, after the helper's start-up ({SUBAGENT_BASE:,} tokens each) and the boss's "
-             f"extra writing (up to {BOSS_EXTRA:.1%} of what the helper reads), as measured in published experiments.")
-    for x in worth[:5]:
-        r.append(f"  {x['tool']}: hand off the {x['handed']:,} of {x['steps']:,} calls whose output is {MIN_OUTPUT:,} tokens or more "
-                 f"(median of those {x['median_handed']:,}); {span(*x['saved_share'])}.")
-    if small:
-        r.append("Keep with the planner, too small to hand off: " + ", ".join(f"{x['tool']} (median output {x['median_output']:,} tokens)"
-                                                                            for x in small[:4]) + ".")
-    if kept_back:
-        r.append("Kept with the boss, as quick lookups were in the experiments: " + ", ".join(
-            f"{name} ({n:,} long outputs)" for name, n in sorted(kept_back.items(), key=lambda kv: -kv[1])[:5])
-                 + ". Their outputs are not re-read often enough to pay for a hand-off.")
-    if rare:
-        r.append("Large outputs, but too rare to matter (under 1% each): " + ", ".join(f"{x['tool']} ({x['handed']:,} calls)" for x in rare[:5]) + ".")
-    reports = per_tool.get("SubagentHandback") or per_tool.get("Task") or per_tool.get("Agent")
-    if reports and reports["sizes"] and statistics.median(reports["sizes"]) >= 10 * MIN_OUTPUT:
-        r.append(f"Your existing subagents hand back a median {int(statistics.median(reports['sizes'])):,} tokens each. Asking them for "
-                 "short reports saves part of this without any new model.")
-    # Helpers: a paid model that public tests vouch for (one you use first), an owned model, or one trained on your own steps.
-    public = _hosted_helper(bench, incumbent, flat, step_context)
-    out["hosted_evidence"] = public
-    chosen = [public["choice"]["model"]] if public and public["choice"] else []
-    candidates = chosen if public else _helper_options(bench, flat, incumbent)
-    for m in candidates:
-        spec = bench.catalog.get(m) or {}
-        if spec.get("input") is None or spec.get("output") is None:
-            continue
-        cost = [sum(t["helper_tokens"][k] for t in per_tool.values()) * spec["input"] / 1e6
-                + sum(sum(x for x in t["sizes"] if x >= MIN_OUTPUT) for t in per_tool.values() if t["handed"])
-                * keep * spec["output"] / 1e6 for k, keep in enumerate((high, low))]
-        net = [(saved[k] - cost[k]) / total_cost for k in (0, 1)]
-        used_here = sum(c.model == m for c in flat) >= 0.02 * len(flat)
-        out["helpers"].append(dict(kind="hosted, already used" if used_here else "hosted, new", model=m, net_share=[round(x, 4) for x in net],
-                                   evidence=public["choice"] if public else None,
-                                   cost_share=round(cost[1] / total_cost, 4), cost_shares=[round(cost[1] / total_cost, 4), round(cost[0] / total_cost, 4)],
-                                   share_of_requests=round(sum(c.model == m for c in flat) / len(flat), 4)))
-        r.append(f"Paid helper: {m}. Running these steps on it costs about {cost[1] / total_cost:.0%} of this work's cost, "
-                 f"so the net saving is {net[0]:.0%} to {net[1]:.0%}; no hardware, available today.")
-    r.append(f"A hand-off needs about {step_context:,} tokens of context (90th percentile), not the whole conversation, so a much "
-             "smaller model can take it.")
-    pick = _owned_helper(bench, incumbent, step_context, hw)
-    out["owned_choice"] = pick
-    verdict = "frontier"
-    if pick and pick.get("model"):
-        m = pick["model"]
-        r.append(f"Owned helper: {m}. {pick['why']}")
-        r.extend("  " + x for x in pick["lines"])
-        value = out["saved_per_30_days"][1]
-        pick["value_per_30_days"] = value
-        machine = None
-        if not fixed and not pick["fits_here"] and owning is None and value is not None and value >= MIN_OWN:
-            machine = advisor_machines.price(pick["memory_gib"], advisor_machines.work_hours(
-                [c.timestamp for s in sessions for c in s], days))
-            pick["machine"] = machine
-        best = (machine or {}).get("cheapest")
-        pick["worth_buying"] = bool(not fixed and owning is not None and value is not None and owning < value) or bool(
-            best and best["monthly"] < value)
-        if fixed:
-            r.append("Hand-offs can free up plan capacity. A retained subscription pays for no new hardware.")
-        elif not pick["fits_here"] and not pick["worth_buying"] and value is not None:
-            if best:
-                r.append(f"A machine for it does not pay: the hand-offs are worth about ${value:,.2f} per 30 days of what this work "
-                         f"costs you, and the cheapest machine that holds it costs about {advisor_machines.usd(best['monthly'])} a month at public "
-                         "prices. Use it only on a machine you already have.")
-            else:
-                r.append(f"Buying a machine for it does not pay: the hand-offs are worth about ${value:,.2f} per 30 days of what this "
-                         f"work costs you, under the ${MIN_OWN:.0f} a month a machine needs to earn back. Use it only on a machine "
-                         "you already have.")
-        elif best:
-            r.append(f"A machine for it pays: the hand-offs are worth about ${value:,.2f} per 30 days, and the cheapest machine that "
-                     f"holds it costs about {advisor_machines.usd(best['monthly'])} a month at public prices:")
-        if machine:
-            r.extend("  " + x for x in advisor_machines.words(machine))
-        out["helpers"].append(dict(kind="owned" if pick["passes"] else "owned, to measure", model=m, memory_gib=pick["memory_gib"],
-                                   fits_here=pick["fits_here"], net_share=out["saved_share"]))
-        out.update(model=m, fits_here=pick["fits_here"], memory_gib=pick["memory_gib"], tier=pick["tier"])
-        if pick["fits_here"] or pick["worth_buying"]:
-            verdict = ("hybrid" if pick["fits_here"] else "hybrid (rent a machine)" if best and best["kind"] == "rent" else
-                       "hybrid (buy a machine)") if pick["passes"] else "measure first"
-            if not pick["passes"]:
-                out["deciding"] = [_helper_deciding(m, pick, incumbent, hybrid_saved=out["saved_share"], bench=bench)]
-    elif pick and pick.get("no_tool_data"):
-        small_model = bench.small_here(hw, step_context, largest=True)
-        r.append("Owned helper: " + pick["why"] + (f" {small_model} is the largest that fits the computer Onism ran on: measure it on "
-                                                    "your own sessions with onism check-quality." if small_model else ""))
-        if small_model:
-            out.update(model=small_model, fits_here=True)
-            out["helpers"].append(dict(kind="owned, to measure", model=small_model, net_share=out["saved_share"]))
-            verdict = "measure first"
-            out["deciding"] = [_helper_deciding(small_model, dict(compaction_benchmarks=None, tool_benchmarks=None), incumbent,
-                                                hybrid_saved=out["saved_share"], bench=bench)]
-    elif pick:
-        r.append("Owned helper: " + pick["why"])
-    if measured and measured.get("local") and measured.get("facts_kept") is not None and verdict in ("measure first", "frontier"):
-        # Your own measurement of a helper you run settles what public tests could not.
-        kept, tag = measured["facts_kept"], measured.get("helper")
-        speed = measured.get("speed")
-        pace = (f" It wrote {speed['output_tokens_per_second']:,.1f} output tokens a second on this computer, end to end." if speed else "")
-        if kept >= KEEP_MIN:
-            verdict = "hybrid"
-            r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts (Onism wants "
-                     f"{KEEP_MIN:.0%}), so it takes the long steps." + pace)
-            out["helpers"].insert(0, dict(kind="owned, measured", model=tag, fits_here=True, net_share=out["saved_share"]))
-            out.update(model=tag, fits_here=True)
-        else:
-            verdict = "frontier"
-            r.append(f"Measured on your own outputs: {tag}, run yourself, kept {kept:.0%} of the key facts, under the "
-                     f"{KEEP_MIN:.0%} Onism wants, so the long steps stay with the boss." + pace)
-        out["deciding"] = []
-    vouched = any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 and h.get("evidence") for h in out["helpers"])
-    if any(h["kind"].startswith("hosted") and h["net_share"][0] > 0 for h in out["helpers"]) and (verdict == "frontier" or vouched):
-        verdict = "hybrid"   # a paid helper public tests vouch for works now; an owned one stays the next step
-    best_case = max([h["net_share"][1] for h in out["helpers"]] or [out["saved_share"][1]])
-    if verdict != "frontier" and best_case < MIN_HANDOFF:
-        # Any saving above zero used to make a hybrid; a change of setup needs a saving worth making.
-        verdict = "frontier"
-        out["too_small"] = round(best_case, 4)
-        out["deciding"] = []
-        r.append(f"Not worth the change: at best the hand-offs save {max(best_case, 0):.0%} of this work's cost, under the "
-                 f"{MIN_HANDOFF:.0%} Onism wants before you change how your agent works. The plan above stays valid if that grows.")
-    out["verdict"] = verdict
-    top = worth[0]["tool"] if worth else None
-    out["train_examples"] = dict(tool=top, count=per_tool[top]["handed"], needed=TRAIN_MIN) if top else None
-    if top and per_tool[top]["handed"] >= TRAIN_MIN:
-        r.append(f"Trained helper: your logs hold {per_tool[top]['handed']:,} {top} outputs a helper would have summarized; a small model "
-                 f"trained on them is the specialist direction, measured with onism check-quality before use.")
-    r.append("Quality risk: a summary can leave out a detail the planner needed, which costs a retry. Try it on a few of your own "
-             "sessions first.")
-    return out
-
-
-def _training(name, idx, calls, rows, bench, hw, plain, hybrid, money, verdict, upkeep=None, task_value=None):
-    """Would training an open model help this work, in which direction, and from which base. One entry per direction
-    the logs can speak to, each with a verdict (worth trying, not yet, not needed, not worth it) and the reasons. HEURISTIC:
-    public scores say where a base starts, never where training ends; only a test on your own held-out work decides."""
-    out = []
-    agent = JUDGED[name]["agent"]
-    if agent and hybrid and hybrid.get("train_examples"):
-        ex = hybrid["train_examples"]
-        pick = hybrid.get("owned_choice") or {}
-        tr = pick.get("trainable")
-        value = (hybrid.get("saved_per_30_days") or [None, None])[1]
-        item = dict(direction="helper", title=f"A helper that summarizes your long {ex['tool']} outputs", examples=ex["count"],
-                    value_per_30_days=value, why=[])
-        if ex["count"] < MIN_TRAIN:
-            item.update(verdict="not yet", base=None)
-            item["why"].append(f"Your logs hold {ex['count']:,} long {ex['tool']} outputs; Onism wants {MIN_TRAIN} before planning it "
-                               f"({MIN_HOLDOUT} of them kept aside to test).")
-        elif not tr:
-            item.update(verdict="not needed", base=pick.get("model"))
-            item["why"].append((f"{_short_id(pick['model'])} already qualifies as a helper on public tests and no smaller model comes "
-                                "close, so train only if a test on your own sessions falls short.") if pick.get("model") else
-                               "No smaller open model with public scores comes close to the helper bar.")
-        elif tr["short_by"] > TRAIN_REACH:
-            item.update(verdict="not worth it", base=tr["model"])
-            item["why"].append(f"The smallest base with faithful summaries, {_short_id(tr['model'])}, is {tr['short_by'] * 100:.0f} points "
-                               f"under the tool-use bar, more than the {TRAIN_REACH * 100:.0f} points training on your own examples can be "
-                               "expected to make up.")
-        else:
-            item.update(verdict="worth trying", base=tr["model"], memory_gib=tr["memory_gib"], tier=tr["tier"])
-            item["why"] += [
-                f"{_short_id(tr['model'])} fits {tr['tier']} and writes faithful summaries ({tr['summary']:.2f}), but is "
-                f"{tr['short_by'] * 100:.0f} points short on tool use, which training on your own tool steps teaches (the helper "
-                f"that passes as is, {_short_id(pick['model'])}, needs {pick['tier']}).",
-                f"Your logs hold {ex['count']:,} long {ex['tool']} outputs to learn from ({MIN_TRAIN} needed, {MIN_HOLDOUT} kept "
-                "aside to test)."]
-        if value is not None and item["verdict"] in ("worth trying", "not worth it"):
-            item["why"].append(f"What it can earn: the same hand-off saving, about ${value:,.2f} per 30 days of what this work costs "
-                               "you. On a flat plan that is plan usage, not money: it pays when you hit the plan's limits or already "
-                               "have the machine.")
-        out.append(item)
-    if agent and not verdict.startswith("own"):
-        tools = Counter(t for t in (_tool(calls[i].output) for i in idx) if t)
-        total = sum(tools.values())
-        top = tools.most_common(3)
-        desk = plain.get("workstation")
-        bar = plain.get("bar") or STRICT
-        item = dict(direction="planner", title="An open model trained to be the boss of your agent jobs", examples=total,
-                    base=desk["model"] if desk else None, why=[])
-        if not desk:
-            item["verdict"] = "not worth it"
-            ws = plain.get("workstation_short")
-            item["why"].append(f"The best open model that fits one workstation" + (
-                f", {_short_id(ws['model'])}, holds {ws['window']:,} tokens, under the {plain.get('needed', 0):,} half of your steps "
-                f"need, and is {-ws['gap'] * 100:.0f} points below yours." if ws else
-                f" (up to {WORKSTATION} GB) cannot hold the {plain.get('needed', 0):,} tokens half of your steps need."))
-        else:
-            short = -desk["gap"] - bar
-            item["verdict"] = "worth trying" if short <= TRAIN_REACH and total >= TOOL_MIN else "not worth it"
-            item["why"].append(f"The best one that fits one workstation, {_short_id(desk['model'])} ({desk['tier']}, a "
-                               f"{desk['window']:,}-token window that holds {desk['holds']:.0%} of your steps), is "
-                               f"{-desk['gap'] * 100:.0f} points below yours on whole-job agent tests, {short * 100:.0f} more than the "
-                               f"{bar * 100:.0f} points your long jobs allow.")
-            if item["verdict"] != "worth trying" and total:
-                item["why"].append(f"Your {total:,} tool steps ({sum(n for _, n in top) / total:.0%} to {', '.join(t for t, _ in top)}) "
-                                   "would teach it your tools, but a gap that size is in planning long jobs, which a fine-tune on "
-                                   "one person's steps is not expected to close.")
-        contenders = [c for c in plain.get("contenders") or () if not desk or c["model"] != desk["model"]]
-        if contenders and item["verdict"] != "worth trying":
-            c = contenders[0]
-            item["why"].append(f"Closer ones, like {_short_id(c['model'])} ({-c['gap'] * 100:.0f} points lower), need {c['tier']}.")
-        out.append(item)
-    if not agent:
-        repeated = Counter(rows[i]["task"] for i in idx if rows[i]["repeated"] and rows[i]["routine"])
-        task, count = repeated.most_common(1)[0] if repeated else (None, 0)
-        if task:
-            item = dict(direction=task, title=f"A small model for your repeated '{task}' requests", examples=count, why=[],
-                        base=None)
-            repeated_ids = [i for i in idx if rows[i]["task"] == task and rows[i]["repeated"] and rows[i]["routine"]]
-            task_cost = task_value(repeated_ids) if task_value else money
-            item["value_per_30_days"] = task_cost
-            if count >= TRAIN_MIN and task_cost == 0:
-                item["verdict"] = "not worth it"
-                item["why"].append("Moving these repeated requests would save no charges on your current plan.")
-            elif count >= TRAIN_MIN and task_cost is not None and upkeep is not None and task_cost <= upkeep:
-                item["verdict"] = "not worth it"
-                item["why"].append(f"{count:,} requests repeat the same routine template, but this work costs you about ${task_cost:,.2f} "
-                                   f"per 30 days, no more than the ${upkeep:,.2f} a month a model of your own costs to run.")
-            elif count >= TRAIN_MIN:
-                base = bench.small_here(hw, 8192)
-                item.update(verdict="worth trying", base=base)
-                item["why"].append(f"{count:,} requests repeat the same routine template, so a small model can learn the pattern"
-                                   + (f", starting from {_short_id(base)}, which fits the computer Onism ran on." if base else "."))
-                if task_cost is not None:
-                    item["why"].append(f"What it can earn: up to ${task_cost:,.2f} per 30 days, what this work costs you now"
-                                       + (f", less ${upkeep:,.2f} a month to run it." if upkeep is not None else "."))
-            else:
-                item["verdict"] = "not yet"
-                item["why"].append(f"{count:,} repeats of a routine template; Onism wants {TRAIN_MIN} before planning it.")
-            out.append(item)
-        if name == "conversation and writing":
-            corrected = sum(bool(rows[i].get("correction")) for i in idx)
-            item = dict(direction="writing style", title="A writer tuned on your corrections", examples=corrected, why=[],
-                        base=None, value_per_30_days=money)
-            if corrected < CORRECTIONS_MIN:
-                item["verdict"] = "not yet"
-                item["why"].append(f"{corrected:,} of your {len(idx):,} writing prompts correct an earlier answer; Onism wants "
-                                   f"{CORRECTIONS_MIN} before tuning on them.")
-            elif money is not None and money < MIN_OWN:
-                item["verdict"] = "not worth it"
-                item["why"].append(f"{corrected:,} corrected answers, but this work costs about ${money:,.2f} per 30 days of what you "
-                                   f"pay, under the ${MIN_OWN:.0f} a month a model of your own needs to earn back.")
-            else:
-                item["verdict"] = "worth trying"
-                item["why"].append(f"{corrected:,} answers you corrected show what you want instead.")
-            out.append(item)
-    return out
+    task = (w.get("plain") or {}).get("task")
+    task = task if task in tasks else sorted(tasks)[0]
+    model, bar = tasks[task], p.get("minimum_success", DEFAULT_SUCCESS)
+    where = "rent" if "(rent" in w["verdict"] else "buy" if "(buy" in w["verdict"] else "here"
+    return dict(model=model, task=task, bar=bar, where=where, **_pull(bench, model),
+                command=f"onism check-quality LOGS --candidate {_tag(bench, model)} --catalog-id {model} --out quality",
+                then="onism analyze LOGS --validation quality/validation.json",
+                flips=f"if {_short_id(model)} succeeds on at least {bar:.0%} of your {task} requests (95% lower bound), "
+                      "the switch is measured; if not, keep your current model for them")
 
 
 def decide(calls, session_ids, rows, snapshot, table, p, days, workflow_costs, catalog=None, hw=None):
@@ -1364,6 +710,10 @@ def decide(calls, session_ids, rows, snapshot, table, p, days, workflow_costs, c
     out.sort(key=lambda d: (d["share_of_cost"] or 0, d["requests"]), reverse=True)
     for item in out:
         item["confidence"] = advisor_confidence.assess(item)
+        for part in item.get("parts") or [item]:
+            check = _verify(bench, part, p)
+            if check:
+                part["verify"] = check
     owns = [d["workflow"] for d in out if d["verdict"].split(" ")[0] in ("own", "split")]
     mixes = [d["workflow"] for d in out if d["verdict"].startswith("hybrid")]
     trials = [d["workflow"] for d in out if d["verdict"] == "measure first"]

@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_confidence, advisor_machines, advisor_speed
+from . import advisor_confidence, advisor_machines, advisor_sensitivity, advisor_speed
 
 
 def short_span(report):
@@ -429,13 +429,16 @@ VERDICT_WORDS = {"worth trying": "WORTH TRYING", "not yet": "NOT YET", "not wort
 ORDER = {"worth trying": 0, "not needed": 1, "not yet": 2, "not worth it": 3}
 
 
-def training_lines(decision):
-    """Would training an open model help, per direction: verdict, why and how. Main work first, then the rest."""
+def training_lines(decision, only_worth_trying=True):
+    """Would training an open model help, per direction: verdict, why and how. Main work first, then the rest.
+    The first answer names only the directions worth trying; --details gives every verdict."""
     items, seen = [], set()
     for w in decision["workflows"]:
         for part in w.get("parts") or [w]:
             for t in part.get("training") or ():
                 key = (t["direction"], t["title"])
+                if only_worth_trying and t["verdict"] != "worth trying":
+                    continue
                 if key in seen or (w is not decision["workflows"][0] and t["verdict"] != "worth trying" and not t.get("examples")):
                     continue
                 seen.add(key)
@@ -563,6 +566,57 @@ def open_items(report):
                 if key not in seen:
                     seen.add(key)
                     out.append((w["workflow"] if not w.get("parts") else f"{w['workflow']} ({part['workflow']})", item))
+    return out
+
+
+def measured_tasks(report):
+    """Tasks whose verdict a quality check on your own requests decided (profile outcomes), in answer order."""
+    d = report.get("own_or_frontier") or {}
+    found = [(part.get("plain") or {}).get("task") for w in d.get("workflows") or () for part in w.get("parts") or [w]
+             if (part.get("plain") or {}).get("measured")]
+    return list(dict.fromkeys(t for t in found if t))
+
+
+def sensitivity_lines(report):
+    """--details and the saved report: for each workflow, the bars that flip it when moved one step, or that none do."""
+    result = report.get("sensitivity")
+    if not result:
+        return []
+    out = []
+    for w in (report.get("own_or_frontier") or {}).get("workflows") or ():
+        for line in advisor_sensitivity.lines(result, w["workflow"]):
+            out.append(f"{w['workflow']}: {line}")
+    if result.get("unchecked"):
+        out.append("Not checked in time: " + ", ".join(result["unchecked"]) + ".")
+    return out
+
+
+def verify_items(report):
+    """Every "run your own model" answer made from public tests, with the check that would confirm it: [(workflow, test)]."""
+    d = report.get("own_or_frontier") or {}
+    out = []
+    for w in d.get("workflows") or ():
+        for part in w.get("parts") or [w]:
+            if part.get("verify"):
+                out.append((w["workflow"] if not w.get("parts") else f"{w['workflow']} ({part['workflow']})", part["verify"]))
+    return out
+
+
+def verify_lines(report):
+    """Before you switch: the commands that measure the switch on your own requests. Shown whenever the answer says to
+    move work to your own model and nothing measured it yet."""
+    items = verify_items(report)
+    if not items:
+        return []
+    where = {"here": "These run the model on this computer, show a preview first and send nothing elsewhere:",
+             "rent": "The model does not fit this computer: run these on a rented machine that holds it (an hour is "
+                     "enough). They show a preview first:",
+             "buy": "The model does not fit this computer: before buying one, run these on a rented machine that holds "
+                    "it (an hour is enough). They show a preview first:"}
+    out = ["", "Before you switch, check it on your own requests. " + where[items[0][1].get("where", "here")]]
+    for _, t in items[:2]:
+        out += ["      " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
+        out.append(f"    Result: {t['flips']}.")
     return out
 
 
@@ -754,6 +808,8 @@ def plain_summary(report):
     sure = advisor_confidence.line(main.get("confidence"))
     if sure:
         out += ["", sure]
+    out += [y for x in advisor_sensitivity.lines(report.get("sensitivity"), main["workflow"]) for y in ("", x)]
+    out += verify_lines(report)
     if mix:
         out += ["", "Your plan, from your logs:"] + [f"  {i}. {x}" for i, x in enumerate(_mix_plan(report, main, pl, mix), 1)]
     out += ["", "Why:" if not mix else "What Onism looked at:"]
@@ -795,9 +851,9 @@ def plain_summary(report):
                 + (f"; the work it covers costs you about ${machine['covered_cost']:,.0f} per 30 days now"
                    if machine.get("covered_cost") is not None else "")
                 + ":" if best else "Machines that hold it, at public prices:")
-        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed")))))
+        reasons.append(head + ("" if best else "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed"))))))
     if main["verdict"].startswith(("own", "split")) and main.get("speed"):
-        reasons.extend(advisor_speed.words(main["speed"]))
+        reasons.extend(advisor_speed.short_words(main["speed"]))   # the full estimate is under --details
     hybrid = off
     if not mix and hybrid.get("verdict") in ("hybrid", "hybrid (rent a machine)", "hybrid (buy a machine)", "measure first") and hybrid.get("saved_share"):
         low, high = hybrid["saved_share"]
@@ -876,6 +932,9 @@ def plain_summary(report):
                             for c, u in used)
         out += ["", f"Measured on your own requests: {checked}. The rest is a best guess from public tests and your logs. "
                     "All reasons: --details."]
+    elif measured_tasks(report):
+        out += ["", f"Measured on your own {' and '.join(measured_tasks(report))} requests. The rest is a best guess from public "
+                    "tests and your logs. All reasons: --details."]
     else:
         out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
     lines = []
@@ -906,6 +965,7 @@ def decision_lines(report):
                 out.append(indent + f"Training {t['title'][:1].lower() + t['title'][1:]}: {VERDICT_WORDS.get(t['verdict'], t['verdict'].upper())}. "
                            + " ".join(t["why"][:2]))
     out.append("  Frontier = " + d["frontier_reference"] + ". " + d["basis"])
+    out += ["  " + x for x in sensitivity_lines(report)]
     lines = []
     for x in out:
         lead = x[:len(x) - len(x.lstrip())]
@@ -1091,6 +1151,10 @@ def _sections(r):
         if train:
             yield "Training an open model", ["Per direction: would training an open model help this work, and why."], (
                 "Workflow", "Direction", "Verdict", "Why"), train
+        if sensitivity_lines(r):
+            yield "Rules of thumb this answer rests on", [
+                "Each hand-set bar (onism/advisor_bars.py) moved one step down and up, one at a time.",
+                *sensitivity_lines(r)], (), []
     meta = r.get("metadata")
     if meta:
         yield "Spending and usage records", [*_meta_notes(meta), *plan_lines(r)], ("Evidence kind", "Requests", "Tokens", "Observed USD"), _meta_rows(meta)

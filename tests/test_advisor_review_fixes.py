@@ -202,7 +202,8 @@ def test_a_written_json_report_for_a_short_history_has_the_note(tmp_path, capsys
 
 def test_no_catalog_record_is_labelled_flat_long_context_below_a_200k_window():
     from pathlib import Path
-    catalog = json.loads((Path(advisor.__file__).parent / "data" / "catalog-2026-12-14.json").read_text(encoding="utf-8"))
+    from onism import advisor_catalog
+    catalog = json.loads(Path(advisor_catalog.BUNDLED).read_text(encoding="utf-8"))
     flat = [r for r in catalog["hosted"] if str(r.get("long_context") or "").startswith("flat")]
     assert flat and all((r.get("context") or 0) > 200_000 for r in flat)
 

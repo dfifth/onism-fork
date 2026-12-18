@@ -97,6 +97,54 @@ Large models were not merged more often in any group with enough sessions; the g
 are tight enough: who chooses a small model and for what is not random, and a merge is a coarse outcome. The routine label
 fired on only 77 sessions: in coding-agent work it is rare, so the agent-work decisions (helpers and hand-offs) matter more.
 
+## Do the bars agree with people's votes?
+
+`python -I bench/public_preference/run.py` (offline, from the bundled files)
+
+Onism's own-or-frontier verdict rests on one rule: an open model is good enough when it comes within a bar (5, 10 or 15
+points) of what you use now on public benchmarks. The Arena leaderboard (LMArena, CC BY 4.0) is the largest public record
+of people judging two answers to their own prompt, so it can test that rule from the outside. Its ratings (style
+control, published 2026-12-15) state the share of votes one model is expected to win against another. For every pair of
+a closed model you might use now and an open model you might own, both rated and both scored, the script compares the
+benchmark gap with that vote share on the matching category of prompts.
+
+"Contradicted" means the open model passes on benchmarks, yet the closed model would still win more than half the votes
+plus the bar (60% at the 10-point bar) with both 95% intervals read in the open model's favour. "Turned down" means the
+open model fails on benchmarks although people prefer it at least as often.
+
+| Work (benchmark family) | Votes on | Pairs | Gap orders the votes (Spearman) | 10-point bar: pass, contradicted, turned down |
+|---|---|---:|---:|---|
+| Quick questions, explanations, research (knowledge) | hard prompts | 358 | +0.78 | 114, 0, 28 |
+| Math | math | 21 | +0.86 | 15, 0, 0 |
+| Writing and editing (instruction following) | instruction following | 11 | +0.44 | 9, 0, 0 |
+| Code, agent work: for information | coding | 28 | +0.93 | 23, 0, 0 |
+| Agent jobs, agent work: for information | coding | 115 | +0.62 | 58, 0, 11 |
+| Summaries (faithfulness of short summaries) | all prompts | 168 | −0.40 | 168, 61, 0 |
+| Everyday chat, earlier rule (with summary faithfulness) | all prompts | 177 | −0.33 | 176, 61, 0 |
+| Everyday chat, current rule | all prompts | 11 | +0.47 | 9, 0, 0 |
+
+What it shows:
+
+- **Where public benchmarks judge the work, the bars hold up.** Gaps order the vote shares well, and of 219 passes at the
+  10-point bar outside summaries, people's votes contradict none (at the 5-point bar, 2 of 158). The bars lean
+  cautious: for questions, 28 open models fail at 10 points although people like them as much. That costs savings, not
+  quality.
+- **Everyday chat was judged by the wrong test.** Requests with no specific label (about a third of chat prompts) fell back
+  to instruction following plus summary faithfulness. Few models have instruction-following scores, so faithfulness of
+  short summaries decided alone, and it runs opposite to people's votes: small models make fewer factual slips in short
+  summaries and lose most head-to-head votes. With it, Onism told a person using a frontier model for everyday chat to
+  switch to a 4-billion-parameter model. Everyday chat is now judged by instruction following only, which most often
+  leaves no fair reference, so the answer keeps your current model until a test on your own requests says otherwise.
+- **The votes now cross-check every non-agent "own".** An open model the votes contradict is set aside, and if none is
+  left the answer is "measure first", with the `onism check-quality` command for your own requests. Summaries keep their
+  faithfulness benchmark, so for them the cross-check can turn an "own" into "measure first" (61 of 168 pairs here).
+
+What it does not show: pairs share models, so they are not independent; the votes come from other people's prompts and
+are adjusted for answer length and formatting; Arena's text prompts do not represent agent jobs, so the agent rows are
+for information and votes never decide agent work; only models both rated and scored appear (writing and math have few).
+Agreement with votes is evidence that the bars are sensible, not proof that a model is good enough for your requests:
+that still takes `onism check-quality`.
+
 ## Task labels on real prompts
 
 WildBench v2 (Ai2, CC BY 4.0) holds 1,024 real WildChat tasks, each filed under one of 12 categories by a model. It is

@@ -1,0 +1,5428 @@
+{
+ "catalog": "catalog-2026-12-14.json",
+ "kind": "public_preference_ratings",
+ "matching": {
+  "min_votes": 300,
+  "per_category": {
+   "coding": {
+    "few_votes": 0,
+    "matched_rows": 115,
+    "rows": 424,
+    "unmatched_names": 309,
+    "variants_not_kept": 10
+   },
+   "creative_writing": {
+    "few_votes": 0,
+    "matched_rows": 115,
+    "rows": 427,
+    "unmatched_names": 312,
+    "variants_not_kept": 10
+   },
+   "hard_prompts": {
+    "few_votes": 0,
+    "matched_rows": 116,
+    "rows": 430,
+    "unmatched_names": 314,
+    "variants_not_kept": 11
+   },
+   "instruction_following": {
+    "few_votes": 0,
+    "matched_rows": 115,
+    "rows": 429,
+    "unmatched_names": 314,
+    "variants_not_kept": 10
+   },
+   "math": {
+    "few_votes": 4,
+    "matched_rows": 105,
+    "rows": 412,
+    "unmatched_names": 303,
+    "variants_not_kept": 9
+   },
+   "multi_turn": {
+    "few_votes": 1,
+    "matched_rows": 114,
+    "rows": 427,
+    "unmatched_names": 312,
+    "variants_not_kept": 10
+   },
+   "overall": {
+    "few_votes": 0,
+    "matched_rows": 116,
+    "rows": 430,
+    "unmatched_names": 314,
+    "variants_not_kept": 11
+   }
+  },
+  "rule": "Exact: lower-cased Arena name, effort words in a trailing parenthesis dropped, one date kept, blanks and dots as hyphens, equal to the part after the provider of exactly one catalog id spelled the same way."
+ },
+ "meaning": "Bradley-Terry ratings on the Elo scale: model A is expected to win 1 / (1 + 10 ** ((B - A) / 400)) of the votes between A and B on prompts of that category. A vote share, not a success rate.",
+ "ratings": {
+  "coding": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1513.47,
+    "name": "h-dfde8199",
+    "rating": 1519.58,
+    "setting": "high",
+    "upper": 1525.69,
+    "votes": 13913
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1526.36,
+    "name": "h-a34512f9",
+    "rating": 1532.27,
+    "setting": "high",
+    "upper": 1538.18,
+    "votes": 18530
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1544.78,
+    "name": "h-9b908690",
+    "rating": 1551.21,
+    "setting": "high",
+    "upper": 1557.63,
+    "votes": 11541
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1452.53,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1463.9,
+    "upper": 1475.27,
+    "votes": 2687
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1418.83,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1439.43,
+    "upper": 1460.02,
+    "votes": 769
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1463.51,
+    "name": "DeepSeek-V3.2",
+    "rating": 1469.79,
+    "upper": 1476.06,
+    "votes": 10835
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1455.3,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1466.92,
+    "upper": 1478.53,
+    "votes": 2535
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1477.68,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1483.89,
+    "upper": 1490.1,
+    "votes": 15039
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1495.09,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1501.02,
+    "upper": 1506.95,
+    "votes": 16808
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1451.63,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1457.36,
+    "upper": 1463.09,
+    "votes": 17588
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1515.8,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1520.29,
+    "upper": 1524.78,
+    "votes": 35789
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1502.76,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1508.87,
+    "setting": "high",
+    "upper": 1514.97,
+    "votes": 13425
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1495.39,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1502.36,
+    "upper": 1509.33,
+    "votes": 9588
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1510.97,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1517.83,
+    "setting": "high",
+    "upper": 1524.68,
+    "votes": 10034
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1514.01,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1521.32,
+    "setting": "high",
+    "upper": 1528.62,
+    "votes": 8810
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1524.74,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1530.25,
+    "setting": "high",
+    "upper": 1535.76,
+    "votes": 24183
+   },
+   "google/gemini-4-argon": {
+    "lower": 1549.64,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1557.32,
+    "setting": "high",
+    "upper": 1565.01,
+    "votes": 9462
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1543.68,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1556.65,
+    "setting": "high",
+    "upper": 1569.62,
+    "votes": 2356
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1503.18,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1515.66,
+    "setting": "xhigh",
+    "upper": 1528.14,
+    "votes": 2538
+   },
+   "google/gemini-4-neon": {
+    "lower": 1541.2,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1553.38,
+    "setting": "xhigh",
+    "upper": 1565.56,
+    "votes": 2795
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1297.07,
+    "name": "Gemma 2 27B IT",
+    "rating": 1303.48,
+    "upper": 1309.9,
+    "votes": 12088
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1292.57,
+    "name": "Gemma 3 12B IT",
+    "rating": 1315.81,
+    "upper": 1339.06,
+    "votes": 543
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1350.89,
+    "name": "Gemma 3 27B IT",
+    "rating": 1357.85,
+    "upper": 1364.81,
+    "votes": 8001
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1249.81,
+    "name": "Gemma 3 4B IT",
+    "rating": 1273.39,
+    "upper": 1296.97,
+    "votes": 605
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1347.73,
+    "name": "Granite 4.2 8B",
+    "rating": 1369.62,
+    "upper": 1391.52,
+    "votes": 800
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1325.85,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1333.0,
+    "upper": 1340.15,
+    "votes": 9389
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1252.01,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1259.51,
+    "upper": 1267.0,
+    "votes": 8582
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1160.41,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1176.71,
+    "upper": 1193.0,
+    "votes": 1351
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1339.15,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1345.72,
+    "upper": 1352.3,
+    "votes": 8730
+   },
+   "meta/muse-ember": {
+    "lower": 1528.91,
+    "name": "Muse Ember (Max)",
+    "rating": 1541.53,
+    "setting": "max",
+    "upper": 1554.14,
+    "votes": 2691
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1527.83,
+    "name": "Muse Spark 1.1",
+    "rating": 1534.19,
+    "upper": 1540.54,
+    "votes": 12373
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1533.45,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1542.48,
+    "setting": "xhigh",
+    "upper": 1551.51,
+    "votes": 5659
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1527.76,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1535.07,
+    "setting": "max",
+    "upper": 1542.37,
+    "votes": 9121
+   },
+   "meta/muse-wonder": {
+    "lower": 1541.98,
+    "name": "Muse Wonder (Max)",
+    "rating": 1551.11,
+    "setting": "max",
+    "upper": 1560.25,
+    "votes": 5451
+   },
+   "microsoft/phi-4": {
+    "lower": 1295.6,
+    "name": "Phi-4",
+    "rating": 1305.53,
+    "upper": 1315.45,
+    "votes": 3305
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1439.88,
+    "name": "MiniMax-M2.5",
+    "rating": 1446.31,
+    "upper": 1452.75,
+    "votes": 11193
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1475.12,
+    "name": "MiniMax-M2.7",
+    "rating": 1480.08,
+    "upper": 1485.03,
+    "votes": 25056
+   },
+   "minimax/minimax-m3": {
+    "lower": 1484.93,
+    "name": "MiniMax-M3",
+    "rating": 1490.15,
+    "upper": 1495.37,
+    "votes": 22729
+   },
+   "minimax/minimax-m4": {
+    "lower": 1486.39,
+    "name": "MiniMax-M4",
+    "rating": 1514.59,
+    "upper": 1542.8,
+    "votes": 452
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1467.84,
+    "name": "Mistral Medium 3.5",
+    "rating": 1478.75,
+    "upper": 1489.65,
+    "votes": 3226
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1299.38,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1311.88,
+    "upper": 1324.37,
+    "votes": 2083
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1496.54,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1501.7,
+    "setting": "thinking",
+    "upper": 1506.86,
+    "votes": 20432
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1509.55,
+    "name": "Kimi K2.6",
+    "rating": 1516.43,
+    "upper": 1523.32,
+    "votes": 10920
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1530.78,
+    "name": "Kimi K3 (Max)",
+    "rating": 1537.11,
+    "setting": "max",
+    "upper": 1543.44,
+    "votes": 12104
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1522.88,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1535.0,
+    "setting": "max",
+    "upper": 1547.13,
+    "votes": 2749
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1362.33,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1368.78,
+    "upper": 1375.23,
+    "votes": 19526
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1351.45,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1359.35,
+    "upper": 1367.25,
+    "votes": 7318
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1340.87,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1347.44,
+    "upper": 1354.0,
+    "votes": 10928
+   },
+   "openai/gpt-5": {
+    "lower": 1463.8,
+    "name": "GPT-5 (High)",
+    "rating": 1471.81,
+    "setting": "high",
+    "upper": 1479.82,
+    "votes": 6376
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1424.21,
+    "name": "GPT-5 mini (High)",
+    "rating": 1432.66,
+    "setting": "high",
+    "upper": 1441.12,
+    "votes": 5493
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1371.44,
+    "name": "GPT-5 nano (High)",
+    "rating": 1386.04,
+    "setting": "high",
+    "upper": 1400.64,
+    "votes": 1662
+   },
+   "openai/gpt-5.1": {
+    "lower": 1468.75,
+    "name": "GPT-5.1",
+    "rating": 1475.39,
+    "upper": 1482.04,
+    "votes": 9305
+   },
+   "openai/gpt-5.2": {
+    "lower": 1476.78,
+    "name": "GPT-5.2",
+    "rating": 1481.91,
+    "upper": 1487.05,
+    "votes": 21784
+   },
+   "openai/gpt-5.4": {
+    "lower": 1505.39,
+    "name": "GPT-5.4",
+    "rating": 1511.17,
+    "upper": 1516.95,
+    "votes": 18601
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1488.88,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1494.76,
+    "setting": "high",
+    "upper": 1500.63,
+    "votes": 16969
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1453.48,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1459.4,
+    "setting": "high",
+    "upper": 1465.33,
+    "votes": 17334
+   },
+   "openai/gpt-5.5": {
+    "lower": 1504.89,
+    "name": "GPT-5.5",
+    "rating": 1510.51,
+    "upper": 1516.13,
+    "votes": 19541
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1496.68,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1503.35,
+    "setting": "xhigh",
+    "upper": 1510.02,
+    "votes": 10879
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1526.48,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1533.08,
+    "setting": "xhigh",
+    "upper": 1539.68,
+    "votes": 11465
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1510.99,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1517.36,
+    "setting": "xhigh",
+    "upper": 1523.73,
+    "votes": 12624
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1541.08,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1549.83,
+    "setting": "max",
+    "upper": 1558.57,
+    "votes": 5663
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1493.85,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1499.2,
+    "setting": "max",
+    "upper": 1504.56,
+    "votes": 32269
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1514.42,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1523.0,
+    "setting": "max",
+    "upper": 1531.58,
+    "votes": 6436
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1533.89,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1544.11,
+    "setting": "max",
+    "upper": 1554.33,
+    "votes": 4320
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1524.35,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1536.39,
+    "setting": "max",
+    "upper": 1548.43,
+    "votes": 2926
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1508.75,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1518.92,
+    "setting": "max",
+    "upper": 1529.09,
+    "votes": 4116
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1507.96,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1517.47,
+    "setting": "max",
+    "upper": 1526.99,
+    "votes": 4745
+   },
+   "openai/gpt-6.3-astra": {
+    "lower": 1547.4,
+    "name": "GPT-6.3 Astra (Max)",
+    "rating": 1581.29,
+    "setting": "max",
+    "upper": 1615.18,
+    "votes": 313
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1381.68,
+    "name": "gpt-oss-120b",
+    "rating": 1389.38,
+    "upper": 1397.09,
+    "votes": 6381
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1354.84,
+    "name": "gpt-oss-20b",
+    "rating": 1367.88,
+    "upper": 1380.93,
+    "votes": 2110
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1375.81,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1384.64,
+    "upper": 1393.47,
+    "votes": 4499
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1429.09,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1437.95,
+    "upper": 1446.82,
+    "votes": 4597
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1381.53,
+    "name": "Qwen3-32B",
+    "rating": 1405.76,
+    "upper": 1429.98,
+    "votes": 513
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1435.51,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1444.16,
+    "upper": 1452.81,
+    "votes": 4792
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1450.5,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1463.46,
+    "upper": 1476.43,
+    "votes": 2301
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1450.96,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1458.08,
+    "upper": 1465.19,
+    "votes": 8067
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1444.68,
+    "name": "Qwen3.5-27B",
+    "rating": 1451.82,
+    "upper": 1458.97,
+    "votes": 7837
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1427.45,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1434.53,
+    "upper": 1441.61,
+    "votes": 8260
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1485.8,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1490.5,
+    "upper": 1495.2,
+    "votes": 27288
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1490.29,
+    "name": "Qwen3.6-Plus",
+    "rating": 1496.55,
+    "upper": 1502.81,
+    "votes": 14458
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1493.71,
+    "name": "Qwen3.7-Plus",
+    "rating": 1500.11,
+    "upper": 1506.52,
+    "votes": 11890
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1492.08,
+    "name": "Qwen3.8-27B",
+    "rating": 1498.88,
+    "upper": 1505.68,
+    "votes": 10712
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1484.99,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1503.99,
+    "upper": 1522.99,
+    "votes": 954
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1488.39,
+    "name": "Inkling",
+    "rating": 1494.25,
+    "upper": 1500.11,
+    "votes": 15673
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1437.34,
+    "name": "Inkling 2 Mini",
+    "rating": 1452.23,
+    "upper": 1467.11,
+    "votes": 1898
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1463.42,
+    "name": "Inkling 2 Small",
+    "rating": 1487.03,
+    "upper": 1510.63,
+    "votes": 613
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1465.21,
+    "name": "Inkling-Small",
+    "rating": 1472.11,
+    "upper": 1479.02,
+    "votes": 10056
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1481.23,
+    "name": "Grok 4.3",
+    "rating": 1486.86,
+    "upper": 1492.5,
+    "votes": 19472
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1507.53,
+    "name": "Grok 4.5",
+    "rating": 1514.19,
+    "upper": 1520.85,
+    "votes": 10758
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1500.58,
+    "name": "Grok 4.6 (High)",
+    "rating": 1507.88,
+    "setting": "high",
+    "upper": 1515.18,
+    "votes": 8455
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1483.43,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1491.78,
+    "setting": "xhigh",
+    "upper": 1500.14,
+    "votes": 6882
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1505.77,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1513.29,
+    "upper": 1520.81,
+    "votes": 9382
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1520.45,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1538.56,
+    "upper": 1556.66,
+    "votes": 1075
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1446.19,
+    "name": "GLM-4.5",
+    "rating": 1454.99,
+    "upper": 1463.78,
+    "votes": 4726
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1419.53,
+    "name": "GLM-4.5-Air",
+    "rating": 1427.23,
+    "upper": 1434.93,
+    "votes": 6087
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1383.54,
+    "name": "GLM-4.5V",
+    "rating": 1402.26,
+    "upper": 1420.97,
+    "votes": 962
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1450.91,
+    "name": "GLM-4.6",
+    "rating": 1458.09,
+    "upper": 1465.26,
+    "votes": 7566
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1390.46,
+    "name": "GLM-4.6V",
+    "rating": 1415.46,
+    "upper": 1440.46,
+    "votes": 542
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1472.09,
+    "name": "GLM-4.7",
+    "rating": 1483.98,
+    "upper": 1495.86,
+    "votes": 2468
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1411.39,
+    "name": "GLM-4.7-Flash",
+    "rating": 1422.37,
+    "upper": 1433.35,
+    "votes": 2775
+   },
+   "z-ai/glm-5": {
+    "lower": 1491.47,
+    "name": "GLM-5",
+    "rating": 1498.71,
+    "upper": 1505.96,
+    "votes": 7510
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1506.97,
+    "name": "GLM-5.1",
+    "rating": 1512.37,
+    "upper": 1517.77,
+    "votes": 17914
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1509.19,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1515.22,
+    "setting": "max",
+    "upper": 1521.25,
+    "votes": 14202
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1515.49,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1522.63,
+    "setting": "max",
+    "upper": 1529.77,
+    "votes": 9251
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1521.29,
+    "name": "GLM-5.3-Flash",
+    "rating": 1527.34,
+    "upper": 1533.38,
+    "votes": 16433
+   }
+  },
+  "creative_writing": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1426.44,
+    "name": "h-dfde8199",
+    "rating": 1433.31,
+    "setting": "high",
+    "upper": 1440.18,
+    "votes": 10913
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1465.46,
+    "name": "h-a34512f9",
+    "rating": 1471.86,
+    "setting": "high",
+    "upper": 1478.26,
+    "votes": 16410
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1494.53,
+    "name": "h-9b908690",
+    "rating": 1501.7,
+    "setting": "high",
+    "upper": 1508.86,
+    "votes": 9719
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1375.64,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1388.2,
+    "upper": 1400.76,
+    "votes": 2406
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1376.34,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1403.54,
+    "upper": 1430.73,
+    "votes": 445
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1392.69,
+    "name": "DeepSeek-V3.2",
+    "rating": 1400.37,
+    "upper": 1408.05,
+    "votes": 6756
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1393.57,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1408.2,
+    "upper": 1422.83,
+    "votes": 1652
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1399.63,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1407.18,
+    "upper": 1414.72,
+    "votes": 8353
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1439.31,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1446.58,
+    "upper": 1453.86,
+    "votes": 9505
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1407.31,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1414.17,
+    "upper": 1421.04,
+    "votes": 10384
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1476.04,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1481.26,
+    "upper": 1486.47,
+    "votes": 24443
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1456.94,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1464.18,
+    "setting": "high",
+    "upper": 1471.41,
+    "votes": 9178
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1428.32,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1436.37,
+    "upper": 1444.41,
+    "votes": 7184
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1462.46,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1470.51,
+    "setting": "high",
+    "upper": 1478.57,
+    "votes": 7297
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1479.28,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1487.49,
+    "setting": "high",
+    "upper": 1495.71,
+    "votes": 7312
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1484.66,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1490.58,
+    "setting": "high",
+    "upper": 1496.51,
+    "votes": 24079
+   },
+   "google/gemini-4-argon": {
+    "lower": 1517.97,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1525.98,
+    "setting": "high",
+    "upper": 1533.99,
+    "votes": 10600
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1532.91,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1546.03,
+    "setting": "high",
+    "upper": 1559.15,
+    "votes": 2720
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1485.89,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1498.43,
+    "setting": "xhigh",
+    "upper": 1510.97,
+    "votes": 2832
+   },
+   "google/gemini-4-neon": {
+    "lower": 1501.99,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1514.48,
+    "setting": "xhigh",
+    "upper": 1526.97,
+    "votes": 2937
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1285.64,
+    "name": "Gemma 2 27B IT",
+    "rating": 1292.54,
+    "upper": 1299.44,
+    "votes": 11429
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1308.69,
+    "name": "Gemma 3 12B IT",
+    "rating": 1331.94,
+    "upper": 1355.19,
+    "votes": 600
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1339.97,
+    "name": "Gemma 3 27B IT",
+    "rating": 1347.72,
+    "upper": 1355.47,
+    "votes": 6294
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1251.68,
+    "name": "Gemma 3 4B IT",
+    "rating": 1273.97,
+    "upper": 1296.25,
+    "votes": 666
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1170.9,
+    "name": "Granite 4.2 8B",
+    "rating": 1198.35,
+    "upper": 1225.81,
+    "votes": 612
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1248.69,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1256.55,
+    "upper": 1264.41,
+    "votes": 8250
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1168.16,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1176.65,
+    "upper": 1185.14,
+    "votes": 7346
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1124.55,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1144.28,
+    "upper": 1164.01,
+    "votes": 1070
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1278.08,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1285.16,
+    "upper": 1292.23,
+    "votes": 8043
+   },
+   "meta/muse-ember": {
+    "lower": 1415.0,
+    "name": "Muse Ember (Max)",
+    "rating": 1427.52,
+    "setting": "max",
+    "upper": 1440.04,
+    "votes": 2929
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1436.43,
+    "name": "Muse Spark 1.1",
+    "rating": 1443.58,
+    "upper": 1450.73,
+    "votes": 9568
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1436.99,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1446.56,
+    "setting": "xhigh",
+    "upper": 1456.14,
+    "votes": 5250
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1464.69,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1472.53,
+    "setting": "max",
+    "upper": 1480.38,
+    "votes": 8638
+   },
+   "meta/muse-wonder": {
+    "lower": 1475.1,
+    "name": "Muse Wonder (Max)",
+    "rating": 1484.58,
+    "setting": "max",
+    "upper": 1494.06,
+    "votes": 5566
+   },
+   "microsoft/phi-4": {
+    "lower": 1199.99,
+    "name": "Phi-4",
+    "rating": 1209.74,
+    "upper": 1219.49,
+    "votes": 4062
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1348.15,
+    "name": "MiniMax-M2.5",
+    "rating": 1356.06,
+    "upper": 1363.97,
+    "votes": 6580
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1358.16,
+    "name": "MiniMax-M2.7",
+    "rating": 1364.12,
+    "upper": 1370.08,
+    "votes": 15305
+   },
+   "minimax/minimax-m3": {
+    "lower": 1379.18,
+    "name": "MiniMax-M3",
+    "rating": 1385.13,
+    "upper": 1391.08,
+    "votes": 16099
+   },
+   "minimax/minimax-m4": {
+    "lower": 1407.61,
+    "name": "MiniMax-M4",
+    "rating": 1431.02,
+    "upper": 1454.44,
+    "votes": 676
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1384.19,
+    "name": "Mistral Medium 3.5",
+    "rating": 1397.97,
+    "upper": 1411.76,
+    "votes": 2047
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1213.98,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1226.4,
+    "upper": 1238.82,
+    "votes": 2415
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1415.37,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1421.58,
+    "setting": "thinking",
+    "upper": 1427.79,
+    "votes": 11991
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1423.55,
+    "name": "Kimi K2.6",
+    "rating": 1431.81,
+    "upper": 1440.07,
+    "votes": 6152
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1456.44,
+    "name": "Kimi K3 (Max)",
+    "rating": 1463.39,
+    "setting": "max",
+    "upper": 1470.33,
+    "votes": 10698
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1444.32,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1456.72,
+    "setting": "max",
+    "upper": 1469.11,
+    "votes": 2914
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1330.23,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1337.41,
+    "upper": 1344.58,
+    "votes": 16599
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1318.39,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1326.91,
+    "upper": 1335.42,
+    "votes": 6756
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1286.59,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1293.6,
+    "upper": 1300.62,
+    "votes": 10486
+   },
+   "openai/gpt-5": {
+    "lower": 1362.33,
+    "name": "GPT-5 (High)",
+    "rating": 1372.05,
+    "setting": "high",
+    "upper": 1381.77,
+    "votes": 4217
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1312.33,
+    "name": "GPT-5 mini (High)",
+    "rating": 1322.76,
+    "setting": "high",
+    "upper": 1333.2,
+    "votes": 3509
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1226.31,
+    "name": "GPT-5 nano (High)",
+    "rating": 1246.32,
+    "setting": "high",
+    "upper": 1266.32,
+    "votes": 909
+   },
+   "openai/gpt-5.1": {
+    "lower": 1399.42,
+    "name": "GPT-5.1",
+    "rating": 1407.34,
+    "upper": 1415.26,
+    "votes": 6601
+   },
+   "openai/gpt-5.2": {
+    "lower": 1384.31,
+    "name": "GPT-5.2",
+    "rating": 1390.43,
+    "upper": 1396.54,
+    "votes": 13648
+   },
+   "openai/gpt-5.4": {
+    "lower": 1425.93,
+    "name": "GPT-5.4",
+    "rating": 1432.74,
+    "upper": 1439.54,
+    "votes": 11094
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1394.74,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1401.81,
+    "setting": "high",
+    "upper": 1408.88,
+    "votes": 10564
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1328.87,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1336.14,
+    "setting": "high",
+    "upper": 1343.41,
+    "votes": 10146
+   },
+   "openai/gpt-5.5": {
+    "lower": 1440.87,
+    "name": "GPT-5.5",
+    "rating": 1447.43,
+    "upper": 1453.98,
+    "votes": 13042
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1403.73,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1411.34,
+    "setting": "xhigh",
+    "upper": 1418.95,
+    "votes": 8368
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1463.76,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1471.17,
+    "setting": "xhigh",
+    "upper": 1478.58,
+    "votes": 9209
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1424.08,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1431.15,
+    "setting": "xhigh",
+    "upper": 1438.23,
+    "votes": 10385
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1443.89,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1453.16,
+    "setting": "max",
+    "upper": 1462.44,
+    "votes": 5625
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1401.82,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1407.49,
+    "setting": "max",
+    "upper": 1413.16,
+    "votes": 33361
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1419.9,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1428.94,
+    "setting": "max",
+    "upper": 1437.98,
+    "votes": 6273
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1437.91,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1448.26,
+    "setting": "max",
+    "upper": 1458.62,
+    "votes": 4596
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1440.64,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1452.56,
+    "setting": "max",
+    "upper": 1464.47,
+    "votes": 3288
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1442.43,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1453.16,
+    "setting": "max",
+    "upper": 1463.89,
+    "votes": 3893
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1426.14,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1436.17,
+    "setting": "max",
+    "upper": 1446.2,
+    "votes": 4635
+   },
+   "openai/gpt-6.3-astra": {
+    "lower": 1494.52,
+    "name": "GPT-6.3 Astra (Max)",
+    "rating": 1524.3,
+    "setting": "max",
+    "upper": 1554.07,
+    "votes": 453
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1268.78,
+    "name": "gpt-oss-120b",
+    "rating": 1278.73,
+    "upper": 1288.67,
+    "votes": 3882
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1222.51,
+    "name": "gpt-oss-20b",
+    "rating": 1240.86,
+    "upper": 1259.21,
+    "votes": 1230
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1272.78,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1283.26,
+    "upper": 1293.73,
+    "votes": 3337
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1307.34,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1318.39,
+    "upper": 1329.43,
+    "votes": 2950
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1280.76,
+    "name": "Qwen3-32B",
+    "rating": 1303.36,
+    "upper": 1325.97,
+    "votes": 616
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1302.24,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1313.16,
+    "upper": 1324.07,
+    "votes": 3013
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1337.86,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1354.77,
+    "upper": 1371.68,
+    "votes": 1347
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1356.49,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1365.84,
+    "upper": 1375.18,
+    "votes": 4431
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1348.48,
+    "name": "Qwen3.5-27B",
+    "rating": 1357.96,
+    "upper": 1367.45,
+    "votes": 4222
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1333.21,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1342.28,
+    "upper": 1351.34,
+    "votes": 4581
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1400.46,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1405.97,
+    "upper": 1411.49,
+    "votes": 17312
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1398.46,
+    "name": "Qwen3.6-Plus",
+    "rating": 1406.37,
+    "upper": 1414.29,
+    "votes": 7039
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1423.54,
+    "name": "Qwen3.7-Plus",
+    "rating": 1431.2,
+    "upper": 1438.86,
+    "votes": 7581
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1353.96,
+    "name": "Qwen3.8-27B",
+    "rating": 1361.69,
+    "upper": 1369.41,
+    "votes": 8432
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1364.2,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1385.01,
+    "upper": 1405.81,
+    "votes": 895
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1381.99,
+    "name": "Inkling",
+    "rating": 1388.4,
+    "upper": 1394.82,
+    "votes": 13701
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1238.35,
+    "name": "Inkling 2 Mini",
+    "rating": 1254.26,
+    "upper": 1270.17,
+    "votes": 2101
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1319.69,
+    "name": "Inkling 2 Small",
+    "rating": 1344.43,
+    "upper": 1369.16,
+    "votes": 636
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1311.55,
+    "name": "Inkling-Small",
+    "rating": 1319.51,
+    "upper": 1327.46,
+    "votes": 8089
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1415.69,
+    "name": "Grok 4.3",
+    "rating": 1422.19,
+    "upper": 1428.7,
+    "votes": 12824
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1442.66,
+    "name": "Grok 4.5",
+    "rating": 1450.34,
+    "upper": 1458.03,
+    "votes": 7996
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1435.44,
+    "name": "Grok 4.6 (High)",
+    "rating": 1443.38,
+    "setting": "high",
+    "upper": 1451.33,
+    "votes": 7659
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1411.2,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1419.58,
+    "setting": "xhigh",
+    "upper": 1427.95,
+    "votes": 7646
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1384.76,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1392.73,
+    "upper": 1400.71,
+    "votes": 9542
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1428.15,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1449.27,
+    "upper": 1470.38,
+    "votes": 806
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1361.02,
+    "name": "GLM-4.5",
+    "rating": 1371.98,
+    "upper": 1382.94,
+    "votes": 3083
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1317.18,
+    "name": "GLM-4.5-Air",
+    "rating": 1326.79,
+    "upper": 1336.4,
+    "votes": 3984
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1285.88,
+    "name": "GLM-4.5V",
+    "rating": 1309.02,
+    "upper": 1332.17,
+    "votes": 608
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1391.87,
+    "name": "GLM-4.6",
+    "rating": 1400.43,
+    "upper": 1408.98,
+    "votes": 5083
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1320.18,
+    "name": "GLM-4.6V",
+    "rating": 1348.47,
+    "upper": 1376.75,
+    "votes": 422
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1391.33,
+    "name": "GLM-4.7",
+    "rating": 1404.67,
+    "upper": 1418.0,
+    "votes": 1930
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1291.66,
+    "name": "GLM-4.7-Flash",
+    "rating": 1305.47,
+    "upper": 1319.28,
+    "votes": 1845
+   },
+   "z-ai/glm-5": {
+    "lower": 1438.2,
+    "name": "GLM-5",
+    "rating": 1447.19,
+    "upper": 1456.18,
+    "votes": 4795
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1440.35,
+    "name": "GLM-5.1",
+    "rating": 1446.59,
+    "upper": 1452.83,
+    "votes": 13047
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1443.96,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1450.79,
+    "setting": "max",
+    "upper": 1457.61,
+    "votes": 10742
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1445.51,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1452.9,
+    "setting": "max",
+    "upper": 1460.3,
+    "votes": 9634
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1431.17,
+    "name": "GLM-5.3-Flash",
+    "rating": 1437.61,
+    "upper": 1444.05,
+    "votes": 15315
+   }
+  },
+  "hard_prompts": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1485.48,
+    "name": "h-dfde8199",
+    "rating": 1490.17,
+    "setting": "high",
+    "upper": 1494.85,
+    "votes": 34421
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1510.8,
+    "name": "h-a34512f9",
+    "rating": 1515.21,
+    "setting": "high",
+    "upper": 1519.62,
+    "votes": 47311
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1524.83,
+    "name": "h-9b908690",
+    "rating": 1529.66,
+    "setting": "high",
+    "upper": 1534.5,
+    "votes": 29234
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1425.07,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1432.78,
+    "upper": 1440.48,
+    "votes": 6874
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1410.44,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1423.7,
+    "upper": 1436.96,
+    "votes": 1892
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1442.93,
+    "name": "DeepSeek-V3.2",
+    "rating": 1447.39,
+    "upper": 1451.85,
+    "votes": 26807
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1439.17,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1447.12,
+    "upper": 1455.07,
+    "votes": 6527
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1453.74,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1458.51,
+    "upper": 1463.28,
+    "votes": 34066
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1476.1,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1480.68,
+    "upper": 1485.26,
+    "votes": 37716
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1440.78,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1445.22,
+    "upper": 1449.66,
+    "votes": 40970
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1504.01,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1507.53,
+    "upper": 1511.06,
+    "votes": 85137
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1491.61,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1496.21,
+    "setting": "high",
+    "upper": 1500.8,
+    "votes": 31417
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1469.71,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1475.0,
+    "upper": 1480.29,
+    "votes": 23059
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1495.52,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1500.74,
+    "setting": "high",
+    "upper": 1505.95,
+    "votes": 23372
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1505.48,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1510.93,
+    "setting": "high",
+    "upper": 1516.38,
+    "votes": 21321
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1513.52,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1517.94,
+    "setting": "high",
+    "upper": 1522.36,
+    "votes": 66767
+   },
+   "google/gemini-4-argon": {
+    "lower": 1542.18,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1547.62,
+    "setting": "high",
+    "upper": 1553.06,
+    "votes": 28231
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1544.08,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1552.26,
+    "setting": "high",
+    "upper": 1560.44,
+    "votes": 7181
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1507.4,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1515.09,
+    "setting": "xhigh",
+    "upper": 1522.78,
+    "votes": 7861
+   },
+   "google/gemini-4-neon": {
+    "lower": 1530.65,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1538.29,
+    "setting": "xhigh",
+    "upper": 1545.93,
+    "votes": 8323
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1276.77,
+    "name": "Gemma 2 27B IT",
+    "rating": 1282.0,
+    "upper": 1287.23,
+    "votes": 20494
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1314.1,
+    "name": "Gemma 3 12B IT",
+    "rating": 1331.89,
+    "upper": 1349.69,
+    "votes": 977
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1361.49,
+    "name": "Gemma 3 27B IT",
+    "rating": 1366.7,
+    "upper": 1371.91,
+    "votes": 17659
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1266.83,
+    "name": "Gemma 3 4B IT",
+    "rating": 1284.06,
+    "upper": 1301.29,
+    "votes": 1092
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1291.29,
+    "name": "Granite 4.2 8B",
+    "rating": 1305.56,
+    "upper": 1319.82,
+    "votes": 2015
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1292.67,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1298.54,
+    "upper": 1304.42,
+    "votes": 14981
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1216.08,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1222.27,
+    "upper": 1228.46,
+    "votes": 13535
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1155.81,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1168.37,
+    "upper": 1180.94,
+    "votes": 2216
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1315.81,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1320.82,
+    "upper": 1325.83,
+    "votes": 16953
+   },
+   "meta/muse-ember": {
+    "lower": 1490.79,
+    "name": "Muse Ember (Max)",
+    "rating": 1498.73,
+    "setting": "max",
+    "upper": 1506.67,
+    "votes": 8076
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1506.31,
+    "name": "Muse Spark 1.1",
+    "rating": 1511.12,
+    "upper": 1515.92,
+    "votes": 29694
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1508.55,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1514.65,
+    "setting": "xhigh",
+    "upper": 1520.75,
+    "votes": 15420
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1510.67,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1515.92,
+    "setting": "max",
+    "upper": 1521.17,
+    "votes": 24643
+   },
+   "meta/muse-wonder": {
+    "lower": 1526.1,
+    "name": "Muse Wonder (Max)",
+    "rating": 1532.34,
+    "setting": "max",
+    "upper": 1538.58,
+    "votes": 15315
+   },
+   "microsoft/phi-4": {
+    "lower": 1269.97,
+    "name": "Phi-4",
+    "rating": 1277.76,
+    "upper": 1285.55,
+    "votes": 5747
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1412.91,
+    "name": "MiniMax-M2.5",
+    "rating": 1417.72,
+    "upper": 1422.53,
+    "votes": 26494
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1437.01,
+    "name": "MiniMax-M2.7",
+    "rating": 1440.89,
+    "upper": 1444.77,
+    "votes": 57597
+   },
+   "minimax/minimax-m3": {
+    "lower": 1449.86,
+    "name": "MiniMax-M3",
+    "rating": 1453.92,
+    "upper": 1457.98,
+    "votes": 55428
+   },
+   "minimax/minimax-m4": {
+    "lower": 1455.31,
+    "name": "MiniMax-M4",
+    "rating": 1470.18,
+    "upper": 1485.06,
+    "votes": 1733
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1437.03,
+    "name": "Mistral Medium 3.5",
+    "rating": 1444.74,
+    "upper": 1452.44,
+    "votes": 7520
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1275.12,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1284.77,
+    "upper": 1294.43,
+    "votes": 3569
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1467.16,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1471.13,
+    "setting": "thinking",
+    "upper": 1475.09,
+    "votes": 47038
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1480.72,
+    "name": "Kimi K2.6",
+    "rating": 1485.91,
+    "upper": 1491.09,
+    "votes": 25572
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1511.94,
+    "name": "Kimi K3 (Max)",
+    "rating": 1516.52,
+    "setting": "max",
+    "upper": 1521.11,
+    "votes": 32524
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1495.7,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1503.52,
+    "setting": "max",
+    "upper": 1511.34,
+    "votes": 8076
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1332.0,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1337.4,
+    "upper": 1342.79,
+    "votes": 32416
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1320.32,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1326.77,
+    "upper": 1333.22,
+    "votes": 12655
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1305.34,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1310.68,
+    "upper": 1316.02,
+    "votes": 18259
+   },
+   "openai/gpt-5": {
+    "lower": 1442.39,
+    "name": "GPT-5 (High)",
+    "rating": 1448.25,
+    "setting": "high",
+    "upper": 1454.11,
+    "votes": 14993
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1398.39,
+    "name": "GPT-5 mini (High)",
+    "rating": 1404.49,
+    "setting": "high",
+    "upper": 1410.58,
+    "votes": 12799
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1346.6,
+    "name": "GPT-5 nano (High)",
+    "rating": 1356.37,
+    "setting": "high",
+    "upper": 1366.15,
+    "votes": 3770
+   },
+   "openai/gpt-5.1": {
+    "lower": 1451.11,
+    "name": "GPT-5.1",
+    "rating": 1455.74,
+    "upper": 1460.37,
+    "votes": 24156
+   },
+   "openai/gpt-5.2": {
+    "lower": 1456.53,
+    "name": "GPT-5.2",
+    "rating": 1460.43,
+    "upper": 1464.33,
+    "votes": 52365
+   },
+   "openai/gpt-5.4": {
+    "lower": 1482.5,
+    "name": "GPT-5.4",
+    "rating": 1486.96,
+    "upper": 1491.42,
+    "votes": 43925
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1465.05,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1469.53,
+    "setting": "high",
+    "upper": 1474.01,
+    "votes": 40935
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1416.39,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1420.94,
+    "setting": "high",
+    "upper": 1425.49,
+    "votes": 40541
+   },
+   "openai/gpt-5.5": {
+    "lower": 1494.43,
+    "name": "GPT-5.5",
+    "rating": 1498.78,
+    "upper": 1503.14,
+    "votes": 46112
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1469.88,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1474.93,
+    "setting": "xhigh",
+    "upper": 1479.98,
+    "votes": 26362
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1506.25,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1511.22,
+    "setting": "xhigh",
+    "upper": 1516.18,
+    "votes": 28138
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1485.77,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1490.59,
+    "setting": "xhigh",
+    "upper": 1495.41,
+    "votes": 31390
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1498.24,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1504.14,
+    "setting": "max",
+    "upper": 1510.04,
+    "votes": 15855
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1458.88,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1463.17,
+    "setting": "max",
+    "upper": 1467.47,
+    "votes": 91669
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1478.09,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1483.89,
+    "setting": "max",
+    "upper": 1489.7,
+    "votes": 17957
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1499.24,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1505.88,
+    "setting": "max",
+    "upper": 1512.52,
+    "votes": 12826
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1488.07,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1495.83,
+    "setting": "max",
+    "upper": 1503.6,
+    "votes": 9100
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1476.44,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1482.92,
+    "setting": "max",
+    "upper": 1489.4,
+    "votes": 12505
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1480.36,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1486.69,
+    "setting": "max",
+    "upper": 1493.02,
+    "votes": 14031
+   },
+   "openai/gpt-6.3-astra": {
+    "lower": 1542.48,
+    "name": "GPT-6.3 Astra (Max)",
+    "rating": 1560.96,
+    "setting": "max",
+    "upper": 1579.43,
+    "votes": 1215
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1356.02,
+    "name": "gpt-oss-120b",
+    "rating": 1361.67,
+    "upper": 1367.31,
+    "votes": 14614
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1313.97,
+    "name": "gpt-oss-20b",
+    "rating": 1322.91,
+    "upper": 1331.84,
+    "votes": 4704
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1337.12,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1343.48,
+    "upper": 1349.84,
+    "votes": 10623
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1400.37,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1406.68,
+    "upper": 1412.99,
+    "votes": 10936
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1350.84,
+    "name": "Qwen3-32B",
+    "rating": 1366.95,
+    "upper": 1383.07,
+    "votes": 1207
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1413.65,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1419.71,
+    "upper": 1425.77,
+    "votes": 11920
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1429.58,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1438.2,
+    "upper": 1446.81,
+    "votes": 5685
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1427.77,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1433.01,
+    "upper": 1438.25,
+    "votes": 18527
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1422.7,
+    "name": "Qwen3.5-27B",
+    "rating": 1427.95,
+    "upper": 1433.19,
+    "votes": 17849
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1406.93,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1412.09,
+    "upper": 1417.26,
+    "votes": 19023
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1459.51,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1463.13,
+    "upper": 1466.74,
+    "votes": 63790
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1462.65,
+    "name": "Qwen3.6-Plus",
+    "rating": 1467.5,
+    "upper": 1472.35,
+    "votes": 31969
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1467.78,
+    "name": "Qwen3.7-Plus",
+    "rating": 1472.78,
+    "upper": 1477.78,
+    "votes": 27536
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1455.97,
+    "name": "Qwen3.8-27B",
+    "rating": 1461.02,
+    "upper": 1466.07,
+    "votes": 26372
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1446.79,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1458.99,
+    "upper": 1471.19,
+    "votes": 2475
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1457.6,
+    "name": "Inkling",
+    "rating": 1461.99,
+    "upper": 1466.39,
+    "votes": 40226
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1390.74,
+    "name": "Inkling 2 Mini",
+    "rating": 1399.93,
+    "upper": 1409.12,
+    "votes": 5984
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1423.62,
+    "name": "Inkling 2 Small",
+    "rating": 1438.49,
+    "upper": 1453.36,
+    "votes": 1662
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1422.19,
+    "name": "Inkling-Small",
+    "rating": 1427.42,
+    "upper": 1432.64,
+    "votes": 24255
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1451.58,
+    "name": "Grok 4.3",
+    "rating": 1455.92,
+    "upper": 1460.26,
+    "votes": 46491
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1482.89,
+    "name": "Grok 4.5",
+    "rating": 1487.93,
+    "upper": 1492.97,
+    "votes": 25843
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1475.98,
+    "name": "Grok 4.6 (High)",
+    "rating": 1481.32,
+    "setting": "high",
+    "upper": 1486.66,
+    "votes": 22078
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1459.79,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1465.42,
+    "setting": "xhigh",
+    "upper": 1471.04,
+    "votes": 20617
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1469.29,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1474.64,
+    "upper": 1479.99,
+    "votes": 27267
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1492.67,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1504.43,
+    "upper": 1516.18,
+    "votes": 2598
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1426.42,
+    "name": "GLM-4.5",
+    "rating": 1432.79,
+    "upper": 1439.17,
+    "votes": 11078
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1385.21,
+    "name": "GLM-4.5-Air",
+    "rating": 1390.7,
+    "upper": 1396.19,
+    "votes": 14836
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1360.86,
+    "name": "GLM-4.5V",
+    "rating": 1372.93,
+    "upper": 1385.0,
+    "votes": 2338
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1436.71,
+    "name": "GLM-4.6",
+    "rating": 1441.7,
+    "upper": 1446.69,
+    "votes": 19298
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1368.56,
+    "name": "GLM-4.6V",
+    "rating": 1383.6,
+    "upper": 1398.63,
+    "votes": 1526
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1454.51,
+    "name": "GLM-4.7",
+    "rating": 1462.24,
+    "upper": 1469.97,
+    "votes": 6736
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1376.76,
+    "name": "GLM-4.7-Flash",
+    "rating": 1384.11,
+    "upper": 1391.46,
+    "votes": 6684
+   },
+   "z-ai/glm-5": {
+    "lower": 1472.78,
+    "name": "GLM-5",
+    "rating": 1477.96,
+    "upper": 1483.13,
+    "votes": 17958
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1484.54,
+    "name": "GLM-5.1",
+    "rating": 1488.62,
+    "upper": 1492.69,
+    "votes": 43371
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1491.54,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1496.18,
+    "setting": "max",
+    "upper": 1500.83,
+    "votes": 34695
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1501.11,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1506.13,
+    "setting": "max",
+    "upper": 1511.16,
+    "votes": 26354
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1495.44,
+    "name": "GLM-5.3-Flash",
+    "rating": 1500.15,
+    "upper": 1504.86,
+    "votes": 44354
+   }
+  },
+  "instruction_following": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1461.37,
+    "name": "h-dfde8199",
+    "rating": 1466.94,
+    "setting": "high",
+    "upper": 1472.5,
+    "votes": 18445
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1491.25,
+    "name": "h-a34512f9",
+    "rating": 1496.68,
+    "setting": "high",
+    "upper": 1502.1,
+    "votes": 25693
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1503.06,
+    "name": "h-9b908690",
+    "rating": 1508.86,
+    "setting": "high",
+    "upper": 1514.67,
+    "votes": 15880
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1380.96,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1390.52,
+    "upper": 1400.07,
+    "votes": 4009
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1376.04,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1393.93,
+    "upper": 1411.81,
+    "votes": 1012
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1415.27,
+    "name": "DeepSeek-V3.2",
+    "rating": 1420.99,
+    "upper": 1426.71,
+    "votes": 13408
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1404.35,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1414.6,
+    "upper": 1424.86,
+    "votes": 3365
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1422.05,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1427.87,
+    "upper": 1433.69,
+    "votes": 17581
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1447.9,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1453.48,
+    "upper": 1459.07,
+    "votes": 19582
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1403.74,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1409.05,
+    "upper": 1414.37,
+    "votes": 21142
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1475.35,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1479.53,
+    "upper": 1483.71,
+    "votes": 44836
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1459.79,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1465.41,
+    "setting": "high",
+    "upper": 1471.03,
+    "votes": 16821
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1437.73,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1444.12,
+    "upper": 1450.51,
+    "votes": 12489
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1466.48,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1472.84,
+    "setting": "high",
+    "upper": 1479.2,
+    "votes": 12676
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1480.09,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1486.77,
+    "setting": "high",
+    "upper": 1493.46,
+    "votes": 11738
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1488.31,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1493.32,
+    "setting": "high",
+    "upper": 1498.33,
+    "votes": 38169
+   },
+   "google/gemini-4-argon": {
+    "lower": 1522.09,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1528.67,
+    "setting": "high",
+    "upper": 1535.24,
+    "votes": 16255
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1524.58,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1535.06,
+    "setting": "high",
+    "upper": 1545.54,
+    "votes": 3984
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1487.97,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1497.73,
+    "setting": "xhigh",
+    "upper": 1507.49,
+    "votes": 4564
+   },
+   "google/gemini-4-neon": {
+    "lower": 1504.27,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1513.89,
+    "setting": "xhigh",
+    "upper": 1523.52,
+    "votes": 4730
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1266.67,
+    "name": "Gemma 2 27B IT",
+    "rating": 1271.46,
+    "upper": 1276.25,
+    "votes": 29545
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1304.6,
+    "name": "Gemma 3 12B IT",
+    "rating": 1320.91,
+    "upper": 1337.21,
+    "votes": 1145
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1337.6,
+    "name": "Gemma 3 27B IT",
+    "rating": 1343.32,
+    "upper": 1349.05,
+    "votes": 12481
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1251.02,
+    "name": "Gemma 3 4B IT",
+    "rating": 1267.35,
+    "upper": 1283.69,
+    "votes": 1233
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1262.6,
+    "name": "Granite 4.2 8B",
+    "rating": 1281.78,
+    "upper": 1300.97,
+    "votes": 1099
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1267.28,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1272.62,
+    "upper": 1277.96,
+    "votes": 21910
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1185.12,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1190.73,
+    "upper": 1196.35,
+    "votes": 19781
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1135.14,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1146.19,
+    "upper": 1157.25,
+    "votes": 3171
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1287.58,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1292.65,
+    "upper": 1297.72,
+    "votes": 18775
+   },
+   "meta/muse-ember": {
+    "lower": 1449.43,
+    "name": "Muse Ember (Max)",
+    "rating": 1459.38,
+    "setting": "max",
+    "upper": 1469.32,
+    "votes": 4675
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1467.19,
+    "name": "Muse Spark 1.1",
+    "rating": 1472.97,
+    "upper": 1478.75,
+    "votes": 16162
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1468.61,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1476.18,
+    "setting": "xhigh",
+    "upper": 1483.75,
+    "votes": 8599
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1479.4,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1485.72,
+    "setting": "max",
+    "upper": 1492.03,
+    "votes": 13803
+   },
+   "meta/muse-wonder": {
+    "lower": 1489.87,
+    "name": "Muse Wonder (Max)",
+    "rating": 1497.63,
+    "setting": "max",
+    "upper": 1505.38,
+    "votes": 8657
+   },
+   "microsoft/phi-4": {
+    "lower": 1238.63,
+    "name": "Phi-4",
+    "rating": 1245.29,
+    "upper": 1251.95,
+    "votes": 9162
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1375.27,
+    "name": "MiniMax-M2.5",
+    "rating": 1381.17,
+    "upper": 1387.07,
+    "votes": 13559
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1403.69,
+    "name": "MiniMax-M2.7",
+    "rating": 1408.35,
+    "upper": 1413.01,
+    "votes": 29646
+   },
+   "minimax/minimax-m3": {
+    "lower": 1417.75,
+    "name": "MiniMax-M3",
+    "rating": 1422.49,
+    "upper": 1427.23,
+    "votes": 29456
+   },
+   "minimax/minimax-m4": {
+    "lower": 1427.83,
+    "name": "MiniMax-M4",
+    "rating": 1446.58,
+    "upper": 1465.33,
+    "votes": 1006
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1411.62,
+    "name": "Mistral Medium 3.5",
+    "rating": 1421.68,
+    "upper": 1431.74,
+    "votes": 3757
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1246.89,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1255.15,
+    "upper": 1263.4,
+    "votes": 5485
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1434.0,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1438.85,
+    "setting": "thinking",
+    "upper": 1443.7,
+    "votes": 23757
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1449.62,
+    "name": "Kimi K2.6",
+    "rating": 1455.95,
+    "upper": 1462.27,
+    "votes": 12920
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1485.53,
+    "name": "Kimi K3 (Max)",
+    "rating": 1491.14,
+    "setting": "max",
+    "upper": 1496.75,
+    "votes": 17141
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1474.6,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1484.62,
+    "setting": "max",
+    "upper": 1494.65,
+    "votes": 4437
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1320.38,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1325.42,
+    "upper": 1330.47,
+    "votes": 43766
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1312.71,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1318.55,
+    "upper": 1324.38,
+    "votes": 18305
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1287.95,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1292.82,
+    "upper": 1297.69,
+    "votes": 26707
+   },
+   "openai/gpt-5": {
+    "lower": 1402.88,
+    "name": "GPT-5 (High)",
+    "rating": 1410.05,
+    "setting": "high",
+    "upper": 1417.22,
+    "votes": 8340
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1365.18,
+    "name": "GPT-5 mini (High)",
+    "rating": 1372.76,
+    "setting": "high",
+    "upper": 1380.33,
+    "votes": 6981
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1313.17,
+    "name": "GPT-5 nano (High)",
+    "rating": 1326.32,
+    "setting": "high",
+    "upper": 1339.46,
+    "votes": 2018
+   },
+   "openai/gpt-5.1": {
+    "lower": 1420.33,
+    "name": "GPT-5.1",
+    "rating": 1426.32,
+    "upper": 1432.3,
+    "votes": 12238
+   },
+   "openai/gpt-5.2": {
+    "lower": 1419.31,
+    "name": "GPT-5.2",
+    "rating": 1424.06,
+    "upper": 1428.81,
+    "votes": 27286
+   },
+   "openai/gpt-5.4": {
+    "lower": 1455.18,
+    "name": "GPT-5.4",
+    "rating": 1460.55,
+    "upper": 1465.92,
+    "votes": 22925
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1429.42,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1434.86,
+    "setting": "high",
+    "upper": 1440.3,
+    "votes": 21329
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1381.01,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1386.54,
+    "setting": "high",
+    "upper": 1392.07,
+    "votes": 21033
+   },
+   "openai/gpt-5.5": {
+    "lower": 1469.57,
+    "name": "GPT-5.5",
+    "rating": 1474.83,
+    "upper": 1480.09,
+    "votes": 24201
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1436.85,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1442.96,
+    "setting": "xhigh",
+    "upper": 1449.07,
+    "votes": 14252
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1484.3,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1490.3,
+    "setting": "xhigh",
+    "upper": 1496.31,
+    "votes": 15136
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1457.59,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1463.34,
+    "setting": "xhigh",
+    "upper": 1469.09,
+    "votes": 17179
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1466.21,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1473.65,
+    "setting": "max",
+    "upper": 1481.1,
+    "votes": 8396
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1429.47,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1434.36,
+    "setting": "max",
+    "upper": 1439.24,
+    "votes": 50586
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1442.48,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1449.66,
+    "setting": "max",
+    "upper": 1456.85,
+    "votes": 9860
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1471.31,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1479.69,
+    "setting": "max",
+    "upper": 1488.08,
+    "votes": 6859
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1454.66,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1464.41,
+    "setting": "max",
+    "upper": 1474.15,
+    "votes": 4870
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1445.32,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1453.4,
+    "setting": "max",
+    "upper": 1461.47,
+    "votes": 6791
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1451.0,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1458.65,
+    "setting": "max",
+    "upper": 1466.31,
+    "votes": 8001
+   },
+   "openai/gpt-6.3-astra": {
+    "lower": 1498.97,
+    "name": "GPT-6.3 Astra (Max)",
+    "rating": 1523.14,
+    "setting": "max",
+    "upper": 1547.32,
+    "votes": 654
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1316.34,
+    "name": "gpt-oss-120b",
+    "rating": 1323.4,
+    "upper": 1330.46,
+    "votes": 7829
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1269.18,
+    "name": "gpt-oss-20b",
+    "rating": 1281.36,
+    "upper": 1293.54,
+    "votes": 2534
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1301.0,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1308.86,
+    "upper": 1316.71,
+    "votes": 6128
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1357.67,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1365.54,
+    "upper": 1373.42,
+    "votes": 5956
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1311.93,
+    "name": "Qwen3-32B",
+    "rating": 1330.87,
+    "upper": 1349.81,
+    "votes": 858
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1369.1,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1376.69,
+    "upper": 1384.28,
+    "votes": 6368
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1397.46,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1408.71,
+    "upper": 1419.95,
+    "votes": 2936
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1399.64,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1406.27,
+    "upper": 1412.89,
+    "votes": 9414
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1394.57,
+    "name": "Qwen3.5-27B",
+    "rating": 1401.21,
+    "upper": 1407.86,
+    "votes": 9091
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1380.64,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1387.14,
+    "upper": 1393.64,
+    "votes": 9750
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1429.97,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1434.3,
+    "upper": 1438.64,
+    "votes": 33178
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1429.18,
+    "name": "Qwen3.6-Plus",
+    "rating": 1435.11,
+    "upper": 1441.04,
+    "votes": 16199
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1440.5,
+    "name": "Qwen3.7-Plus",
+    "rating": 1446.44,
+    "upper": 1452.39,
+    "votes": 14613
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1417.29,
+    "name": "Qwen3.8-27B",
+    "rating": 1423.4,
+    "upper": 1429.51,
+    "votes": 14398
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1414.61,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1430.52,
+    "upper": 1446.43,
+    "votes": 1431
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1422.75,
+    "name": "Inkling",
+    "rating": 1427.99,
+    "upper": 1433.22,
+    "votes": 22388
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1362.26,
+    "name": "Inkling 2 Mini",
+    "rating": 1373.83,
+    "upper": 1385.4,
+    "votes": 3459
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1387.03,
+    "name": "Inkling 2 Small",
+    "rating": 1406.96,
+    "upper": 1426.88,
+    "votes": 925
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1390.37,
+    "name": "Inkling-Small",
+    "rating": 1396.63,
+    "upper": 1402.9,
+    "votes": 13492
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1409.95,
+    "name": "Grok 4.3",
+    "rating": 1415.22,
+    "upper": 1420.48,
+    "votes": 24491
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1455.77,
+    "name": "Grok 4.5",
+    "rating": 1461.85,
+    "upper": 1467.93,
+    "votes": 14092
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1445.23,
+    "name": "Grok 4.6 (High)",
+    "rating": 1451.68,
+    "setting": "high",
+    "upper": 1458.14,
+    "votes": 12127
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1428.91,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1435.8,
+    "setting": "xhigh",
+    "upper": 1442.69,
+    "votes": 11291
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1431.17,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1437.68,
+    "upper": 1444.19,
+    "votes": 14715
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1457.35,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1473.4,
+    "upper": 1489.45,
+    "votes": 1376
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1396.07,
+    "name": "GLM-4.5",
+    "rating": 1403.97,
+    "upper": 1411.87,
+    "votes": 6142
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1353.87,
+    "name": "GLM-4.5-Air",
+    "rating": 1360.73,
+    "upper": 1367.59,
+    "votes": 8174
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1322.23,
+    "name": "GLM-4.5V",
+    "rating": 1338.15,
+    "upper": 1354.08,
+    "votes": 1288
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1406.61,
+    "name": "GLM-4.6",
+    "rating": 1412.93,
+    "upper": 1419.25,
+    "votes": 10195
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1345.16,
+    "name": "GLM-4.6V",
+    "rating": 1366.62,
+    "upper": 1388.08,
+    "votes": 750
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1415.67,
+    "name": "GLM-4.7",
+    "rating": 1426.0,
+    "upper": 1436.34,
+    "votes": 3270
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1336.6,
+    "name": "GLM-4.7-Flash",
+    "rating": 1346.8,
+    "upper": 1357.0,
+    "votes": 3272
+   },
+   "z-ai/glm-5": {
+    "lower": 1440.22,
+    "name": "GLM-5",
+    "rating": 1446.78,
+    "upper": 1453.34,
+    "votes": 9448
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1456.39,
+    "name": "GLM-5.1",
+    "rating": 1461.3,
+    "upper": 1466.22,
+    "votes": 23200
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1464.6,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1470.1,
+    "setting": "max",
+    "upper": 1475.61,
+    "votes": 18390
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1472.0,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1478.16,
+    "setting": "max",
+    "upper": 1484.31,
+    "votes": 14168
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1467.4,
+    "name": "GLM-5.3-Flash",
+    "rating": 1472.81,
+    "upper": 1478.22,
+    "votes": 24261
+   }
+  },
+  "math": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1459.38,
+    "name": "h-dfde8199",
+    "rating": 1471.6,
+    "setting": "high",
+    "upper": 1483.83,
+    "votes": 2405
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1509.94,
+    "name": "h-a34512f9",
+    "rating": 1520.8,
+    "setting": "high",
+    "upper": 1531.67,
+    "votes": 3471
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1508.17,
+    "name": "h-9b908690",
+    "rating": 1520.88,
+    "setting": "high",
+    "upper": 1533.59,
+    "votes": 2218
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1371.99,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1391.87,
+    "upper": 1411.75,
+    "votes": 861
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1415.0,
+    "name": "DeepSeek-V3.2",
+    "rating": 1425.66,
+    "upper": 1436.32,
+    "votes": 3112
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1391.37,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1411.52,
+    "upper": 1431.66,
+    "votes": 785
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1412.99,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1424.77,
+    "upper": 1436.54,
+    "votes": 2661
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1431.51,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1442.67,
+    "upper": 1453.82,
+    "votes": 2998
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1425.83,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1435.9,
+    "upper": 1445.97,
+    "votes": 3587
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1480.25,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1488.07,
+    "upper": 1495.9,
+    "votes": 6845
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1485.8,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1498.38,
+    "setting": "high",
+    "upper": 1510.97,
+    "votes": 2301
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1428.4,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1443.24,
+    "upper": 1458.09,
+    "votes": 1574
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1485.85,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1500.2,
+    "setting": "high",
+    "upper": 1514.56,
+    "votes": 1685
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1487.71,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1502.54,
+    "setting": "high",
+    "upper": 1517.37,
+    "votes": 1658
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1506.16,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1515.75,
+    "setting": "high",
+    "upper": 1525.34,
+    "votes": 5333
+   },
+   "google/gemini-4-argon": {
+    "lower": 1518.86,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1532.29,
+    "setting": "high",
+    "upper": 1545.72,
+    "votes": 2332
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1497.97,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1524.7,
+    "setting": "high",
+    "upper": 1551.44,
+    "votes": 531
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1492.59,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1517.34,
+    "setting": "xhigh",
+    "upper": 1542.08,
+    "votes": 620
+   },
+   "google/gemini-4-neon": {
+    "lower": 1501.25,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1526.28,
+    "setting": "xhigh",
+    "upper": 1551.3,
+    "votes": 568
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1241.21,
+    "name": "Gemma 2 27B IT",
+    "rating": 1248.19,
+    "upper": 1255.17,
+    "votes": 10170
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1290.37,
+    "name": "Gemma 3 12B IT",
+    "rating": 1317.59,
+    "upper": 1344.81,
+    "votes": 389
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1313.35,
+    "name": "Gemma 3 27B IT",
+    "rating": 1322.9,
+    "upper": 1332.44,
+    "votes": 3579
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1225.9,
+    "name": "Gemma 3 4B IT",
+    "rating": 1254.01,
+    "upper": 1282.13,
+    "votes": 423
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1261.28,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1268.97,
+    "upper": 1276.67,
+    "votes": 7677
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1180.09,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1188.15,
+    "upper": 1196.21,
+    "votes": 7135
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1149.52,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1165.47,
+    "upper": 1181.41,
+    "votes": 1136
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1287.87,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1295.7,
+    "upper": 1303.52,
+    "votes": 5778
+   },
+   "meta/muse-ember": {
+    "lower": 1429.58,
+    "name": "Muse Ember (Max)",
+    "rating": 1452.78,
+    "setting": "max",
+    "upper": 1475.98,
+    "votes": 683
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1478.98,
+    "name": "Muse Spark 1.1",
+    "rating": 1492.15,
+    "upper": 1505.31,
+    "votes": 2087
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1469.59,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1486.95,
+    "setting": "xhigh",
+    "upper": 1504.32,
+    "votes": 1239
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1480.72,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1494.77,
+    "setting": "max",
+    "upper": 1508.83,
+    "votes": 1883
+   },
+   "meta/muse-wonder": {
+    "lower": 1490.6,
+    "name": "Muse Wonder (Max)",
+    "rating": 1507.77,
+    "setting": "max",
+    "upper": 1524.94,
+    "votes": 1238
+   },
+   "microsoft/phi-4": {
+    "lower": 1254.13,
+    "name": "Phi-4",
+    "rating": 1264.67,
+    "upper": 1275.21,
+    "votes": 2764
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1381.08,
+    "name": "MiniMax-M2.5",
+    "rating": 1392.9,
+    "upper": 1404.71,
+    "votes": 2516
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1412.81,
+    "name": "MiniMax-M2.7",
+    "rating": 1422.16,
+    "upper": 1431.52,
+    "votes": 4489
+   },
+   "minimax/minimax-m3": {
+    "lower": 1413.14,
+    "name": "MiniMax-M3",
+    "rating": 1422.95,
+    "upper": 1432.77,
+    "votes": 4229
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1403.19,
+    "name": "Mistral Medium 3.5",
+    "rating": 1427.43,
+    "upper": 1451.68,
+    "votes": 560
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1248.01,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1261.43,
+    "upper": 1274.84,
+    "votes": 1683
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1460.51,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1469.87,
+    "setting": "thinking",
+    "upper": 1479.22,
+    "votes": 4109
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1465.43,
+    "name": "Kimi K2.6",
+    "rating": 1478.51,
+    "upper": 1491.59,
+    "votes": 2040
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1490.96,
+    "name": "Kimi K3 (Max)",
+    "rating": 1503.62,
+    "setting": "max",
+    "upper": 1516.29,
+    "votes": 2365
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1478.34,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1501.7,
+    "setting": "max",
+    "upper": 1525.05,
+    "votes": 618
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1297.54,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1304.49,
+    "upper": 1311.45,
+    "votes": 15103
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1300.47,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1308.6,
+    "upper": 1316.73,
+    "votes": 6826
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1267.58,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1274.67,
+    "upper": 1281.75,
+    "votes": 9322
+   },
+   "openai/gpt-5": {
+    "lower": 1421.02,
+    "name": "GPT-5 (High)",
+    "rating": 1434.76,
+    "setting": "high",
+    "upper": 1448.51,
+    "votes": 1852
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1391.44,
+    "name": "GPT-5 mini (High)",
+    "rating": 1406.95,
+    "setting": "high",
+    "upper": 1422.45,
+    "votes": 1448
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1321.06,
+    "name": "GPT-5 nano (High)",
+    "rating": 1347.72,
+    "setting": "high",
+    "upper": 1374.39,
+    "votes": 492
+   },
+   "openai/gpt-5.1": {
+    "lower": 1412.31,
+    "name": "GPT-5.1",
+    "rating": 1423.18,
+    "upper": 1434.06,
+    "votes": 2935
+   },
+   "openai/gpt-5.2": {
+    "lower": 1423.22,
+    "name": "GPT-5.2",
+    "rating": 1432.32,
+    "upper": 1441.41,
+    "votes": 4585
+   },
+   "openai/gpt-5.4": {
+    "lower": 1448.55,
+    "name": "GPT-5.4",
+    "rating": 1458.89,
+    "upper": 1469.23,
+    "votes": 3500
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1429.09,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1439.85,
+    "setting": "high",
+    "upper": 1450.6,
+    "votes": 3315
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1412.95,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1423.82,
+    "setting": "high",
+    "upper": 1434.7,
+    "votes": 3196
+   },
+   "openai/gpt-5.5": {
+    "lower": 1489.62,
+    "name": "GPT-5.5",
+    "rating": 1500.22,
+    "upper": 1510.82,
+    "votes": 3411
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1463.21,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1476.93,
+    "setting": "xhigh",
+    "upper": 1490.66,
+    "votes": 1890
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1481.11,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1494.16,
+    "setting": "xhigh",
+    "upper": 1507.22,
+    "votes": 2093
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1465.47,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1478.24,
+    "setting": "xhigh",
+    "upper": 1491.0,
+    "votes": 2176
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1465.93,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1482.23,
+    "setting": "max",
+    "upper": 1498.54,
+    "votes": 1387
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1442.07,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1450.6,
+    "setting": "max",
+    "upper": 1459.13,
+    "votes": 7728
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1434.37,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1450.59,
+    "setting": "max",
+    "upper": 1466.81,
+    "votes": 1499
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1484.25,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1502.17,
+    "setting": "max",
+    "upper": 1520.1,
+    "votes": 1105
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1451.54,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1472.77,
+    "setting": "max",
+    "upper": 1494.0,
+    "votes": 756
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1459.29,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1477.66,
+    "setting": "max",
+    "upper": 1496.02,
+    "votes": 1091
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1469.38,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1487.22,
+    "setting": "max",
+    "upper": 1505.06,
+    "votes": 1162
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1366.4,
+    "name": "gpt-oss-120b",
+    "rating": 1380.09,
+    "upper": 1393.77,
+    "votes": 1776
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1312.68,
+    "name": "gpt-oss-20b",
+    "rating": 1334.8,
+    "upper": 1356.91,
+    "votes": 677
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1336.92,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1350.59,
+    "upper": 1364.25,
+    "votes": 1703
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1361.85,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1377.09,
+    "upper": 1392.32,
+    "votes": 1393
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1367.63,
+    "name": "Qwen3-32B",
+    "rating": 1397.68,
+    "upper": 1427.73,
+    "votes": 316
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1395.58,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1412.52,
+    "upper": 1429.45,
+    "votes": 1192
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1385.72,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1408.54,
+    "upper": 1431.37,
+    "votes": 696
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1411.92,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1425.68,
+    "upper": 1439.43,
+    "votes": 1819
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1409.63,
+    "name": "Qwen3.5-27B",
+    "rating": 1423.71,
+    "upper": 1437.78,
+    "votes": 1728
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1383.48,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1397.16,
+    "upper": 1410.83,
+    "votes": 1830
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1442.51,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1450.96,
+    "upper": 1459.41,
+    "votes": 5314
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1439.54,
+    "name": "Qwen3.6-Plus",
+    "rating": 1451.14,
+    "upper": 1462.74,
+    "votes": 2643
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1450.95,
+    "name": "Qwen3.7-Plus",
+    "rating": 1464.75,
+    "upper": 1478.54,
+    "votes": 1866
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1439.33,
+    "name": "Qwen3.8-27B",
+    "rating": 1452.92,
+    "upper": 1466.51,
+    "votes": 2041
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1469.43,
+    "name": "Inkling",
+    "rating": 1480.97,
+    "upper": 1492.5,
+    "votes": 2899
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1391.44,
+    "name": "Inkling 2 Mini",
+    "rating": 1419.99,
+    "upper": 1448.53,
+    "votes": 434
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1435.57,
+    "name": "Inkling-Small",
+    "rating": 1449.95,
+    "upper": 1464.34,
+    "votes": 1708
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1408.11,
+    "name": "Grok 4.3",
+    "rating": 1418.89,
+    "upper": 1429.67,
+    "votes": 3331
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1454.96,
+    "name": "Grok 4.5",
+    "rating": 1469.24,
+    "upper": 1483.53,
+    "votes": 1726
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1432.55,
+    "name": "Grok 4.6 (High)",
+    "rating": 1447.18,
+    "setting": "high",
+    "upper": 1461.82,
+    "votes": 1676
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1432.49,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1447.59,
+    "setting": "xhigh",
+    "upper": 1462.69,
+    "votes": 1663
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1452.81,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1466.25,
+    "upper": 1479.7,
+    "votes": 2195
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1395.06,
+    "name": "GLM-4.5",
+    "rating": 1410.64,
+    "upper": 1426.22,
+    "votes": 1401
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1370.7,
+    "name": "GLM-4.5-Air",
+    "rating": 1385.59,
+    "upper": 1400.49,
+    "votes": 1523
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1404.33,
+    "name": "GLM-4.6",
+    "rating": 1416.98,
+    "upper": 1429.63,
+    "votes": 2134
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1407.23,
+    "name": "GLM-4.7",
+    "rating": 1427.75,
+    "upper": 1448.26,
+    "votes": 730
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1342.35,
+    "name": "GLM-4.7-Flash",
+    "rating": 1362.96,
+    "upper": 1383.57,
+    "votes": 746
+   },
+   "z-ai/glm-5": {
+    "lower": 1428.71,
+    "name": "GLM-5",
+    "rating": 1442.82,
+    "upper": 1456.94,
+    "votes": 1675
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1463.77,
+    "name": "GLM-5.1",
+    "rating": 1474.47,
+    "upper": 1485.18,
+    "votes": 3278
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1476.15,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1488.3,
+    "setting": "max",
+    "upper": 1500.45,
+    "votes": 2395
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1485.56,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1499.69,
+    "setting": "max",
+    "upper": 1513.82,
+    "votes": 1851
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1497.37,
+    "name": "GLM-5.3-Flash",
+    "rating": 1508.39,
+    "upper": 1519.41,
+    "votes": 3468
+   }
+  },
+  "multi_turn": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1466.0,
+    "name": "h-dfde8199",
+    "rating": 1473.12,
+    "setting": "high",
+    "upper": 1480.25,
+    "votes": 8940
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1479.0,
+    "name": "h-a34512f9",
+    "rating": 1485.8,
+    "setting": "high",
+    "upper": 1492.6,
+    "votes": 11459
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1509.05,
+    "name": "h-9b908690",
+    "rating": 1516.74,
+    "setting": "high",
+    "upper": 1524.44,
+    "votes": 7363
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1392.73,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1403.79,
+    "upper": 1414.84,
+    "votes": 2848
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1371.48,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1394.13,
+    "upper": 1416.78,
+    "votes": 655
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1420.85,
+    "name": "DeepSeek-V3.2",
+    "rating": 1427.95,
+    "upper": 1435.04,
+    "votes": 8276
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1414.0,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1427.11,
+    "upper": 1440.21,
+    "votes": 1978
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1445.16,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1452.44,
+    "upper": 1459.71,
+    "votes": 9238
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1467.78,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1474.78,
+    "upper": 1481.79,
+    "votes": 10204
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1429.7,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1436.15,
+    "upper": 1442.61,
+    "votes": 11489
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1490.21,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1495.37,
+    "upper": 1500.53,
+    "votes": 22227
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1472.99,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1480.37,
+    "setting": "high",
+    "upper": 1487.76,
+    "votes": 7978
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1459.73,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1468.25,
+    "upper": 1476.77,
+    "votes": 5759
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1480.67,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1489.19,
+    "setting": "high",
+    "upper": 1497.71,
+    "votes": 5715
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1480.76,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1489.9,
+    "setting": "high",
+    "upper": 1499.04,
+    "votes": 5113
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1499.49,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1505.86,
+    "setting": "high",
+    "upper": 1512.23,
+    "votes": 15882
+   },
+   "google/gemini-4-argon": {
+    "lower": 1533.07,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1542.02,
+    "setting": "high",
+    "upper": 1550.97,
+    "votes": 6499
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1524.79,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1540.27,
+    "setting": "high",
+    "upper": 1555.75,
+    "votes": 1666
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1475.1,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1489.36,
+    "setting": "xhigh",
+    "upper": 1503.62,
+    "votes": 1879
+   },
+   "google/gemini-4-neon": {
+    "lower": 1508.09,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1522.12,
+    "setting": "xhigh",
+    "upper": 1536.14,
+    "votes": 2053
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1272.97,
+    "name": "Gemma 2 27B IT",
+    "rating": 1279.53,
+    "upper": 1286.1,
+    "votes": 13588
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1318.65,
+    "name": "Gemma 3 12B IT",
+    "rating": 1344.32,
+    "upper": 1370.0,
+    "votes": 471
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1350.59,
+    "name": "Gemma 3 27B IT",
+    "rating": 1358.17,
+    "upper": 1365.75,
+    "votes": 6717
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1248.6,
+    "name": "Gemma 3 4B IT",
+    "rating": 1272.16,
+    "upper": 1295.71,
+    "votes": 565
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1241.58,
+    "name": "Granite 4.2 8B",
+    "rating": 1270.23,
+    "upper": 1298.87,
+    "votes": 517
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1281.59,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1288.83,
+    "upper": 1296.07,
+    "votes": 10405
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1190.62,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1198.38,
+    "upper": 1206.14,
+    "votes": 8930
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1132.72,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1149.85,
+    "upper": 1166.98,
+    "votes": 1299
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1310.5,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1317.19,
+    "upper": 1323.88,
+    "votes": 9057
+   },
+   "meta/muse-ember": {
+    "lower": 1466.0,
+    "name": "Muse Ember (Max)",
+    "rating": 1480.34,
+    "setting": "max",
+    "upper": 1494.68,
+    "votes": 1975
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1489.29,
+    "name": "Muse Spark 1.1",
+    "rating": 1497.14,
+    "upper": 1504.99,
+    "votes": 6968
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1498.71,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1509.5,
+    "setting": "xhigh",
+    "upper": 1520.29,
+    "votes": 3786
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1487.24,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1496.08,
+    "setting": "max",
+    "upper": 1504.91,
+    "votes": 5794
+   },
+   "meta/muse-wonder": {
+    "lower": 1512.79,
+    "name": "Muse Wonder (Max)",
+    "rating": 1523.87,
+    "setting": "max",
+    "upper": 1534.95,
+    "votes": 3634
+   },
+   "microsoft/phi-4": {
+    "lower": 1231.55,
+    "name": "Phi-4",
+    "rating": 1241.81,
+    "upper": 1252.08,
+    "votes": 3517
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1389.6,
+    "name": "MiniMax-M2.5",
+    "rating": 1397.01,
+    "upper": 1404.43,
+    "votes": 7666
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1420.0,
+    "name": "MiniMax-M2.7",
+    "rating": 1425.86,
+    "upper": 1431.72,
+    "votes": 15170
+   },
+   "minimax/minimax-m3": {
+    "lower": 1438.5,
+    "name": "MiniMax-M3",
+    "rating": 1444.52,
+    "upper": 1450.53,
+    "votes": 14388
+   },
+   "minimax/minimax-m4": {
+    "lower": 1409.08,
+    "name": "MiniMax-M4",
+    "rating": 1437.9,
+    "upper": 1466.71,
+    "votes": 443
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1417.41,
+    "name": "Mistral Medium 3.5",
+    "rating": 1431.57,
+    "upper": 1445.72,
+    "votes": 1888
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1236.71,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1249.66,
+    "upper": 1262.62,
+    "votes": 2151
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1445.96,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1451.94,
+    "setting": "thinking",
+    "upper": 1457.91,
+    "votes": 12988
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1453.77,
+    "name": "Kimi K2.6",
+    "rating": 1461.75,
+    "upper": 1469.73,
+    "votes": 6863
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1493.29,
+    "name": "Kimi K3 (Max)",
+    "rating": 1500.81,
+    "setting": "max",
+    "upper": 1508.34,
+    "votes": 7910
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1464.64,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1478.53,
+    "setting": "max",
+    "upper": 1492.42,
+    "votes": 2034
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1333.75,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1340.44,
+    "upper": 1347.13,
+    "votes": 20434
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1318.9,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1326.81,
+    "upper": 1334.71,
+    "votes": 8201
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1303.76,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1310.51,
+    "upper": 1317.25,
+    "votes": 12279
+   },
+   "openai/gpt-5": {
+    "lower": 1412.02,
+    "name": "GPT-5 (High)",
+    "rating": 1420.99,
+    "setting": "high",
+    "upper": 1429.96,
+    "votes": 4943
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1363.81,
+    "name": "GPT-5 mini (High)",
+    "rating": 1373.21,
+    "setting": "high",
+    "upper": 1382.61,
+    "votes": 4379
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1309.68,
+    "name": "GPT-5 nano (High)",
+    "rating": 1325.48,
+    "setting": "high",
+    "upper": 1341.27,
+    "votes": 1417
+   },
+   "openai/gpt-5.1": {
+    "lower": 1440.87,
+    "name": "GPT-5.1",
+    "rating": 1448.07,
+    "upper": 1455.26,
+    "votes": 8211
+   },
+   "openai/gpt-5.2": {
+    "lower": 1438.6,
+    "name": "GPT-5.2",
+    "rating": 1444.29,
+    "upper": 1449.97,
+    "votes": 15782
+   },
+   "openai/gpt-5.4": {
+    "lower": 1473.4,
+    "name": "GPT-5.4",
+    "rating": 1479.96,
+    "upper": 1486.51,
+    "votes": 12499
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1458.66,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1465.32,
+    "setting": "high",
+    "upper": 1471.98,
+    "votes": 11765
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1406.64,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1413.41,
+    "setting": "high",
+    "upper": 1420.19,
+    "votes": 11654
+   },
+   "openai/gpt-5.5": {
+    "lower": 1477.86,
+    "name": "GPT-5.5",
+    "rating": 1484.46,
+    "upper": 1491.05,
+    "votes": 12180
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1451.09,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1459.16,
+    "setting": "xhigh",
+    "upper": 1467.23,
+    "votes": 6550
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1483.68,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1491.53,
+    "setting": "xhigh",
+    "upper": 1499.38,
+    "votes": 7180
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1467.24,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1474.81,
+    "setting": "xhigh",
+    "upper": 1482.38,
+    "votes": 7837
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1471.7,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1482.19,
+    "setting": "max",
+    "upper": 1492.68,
+    "votes": 3831
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1436.19,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1442.18,
+    "setting": "max",
+    "upper": 1448.17,
+    "votes": 22082
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1460.48,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1470.4,
+    "setting": "max",
+    "upper": 1480.31,
+    "votes": 4595
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1477.13,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1488.87,
+    "setting": "max",
+    "upper": 1500.62,
+    "votes": 3143
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1462.43,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1475.9,
+    "setting": "max",
+    "upper": 1489.36,
+    "votes": 2280
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1439.04,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1450.72,
+    "setting": "max",
+    "upper": 1462.41,
+    "votes": 3136
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1449.93,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1460.93,
+    "setting": "max",
+    "upper": 1471.94,
+    "votes": 3536
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1317.32,
+    "name": "gpt-oss-120b",
+    "rating": 1326.1,
+    "upper": 1334.88,
+    "votes": 4859
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1274.38,
+    "name": "gpt-oss-20b",
+    "rating": 1288.86,
+    "upper": 1303.34,
+    "votes": 1774
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1308.8,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1317.99,
+    "upper": 1327.18,
+    "votes": 4391
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1369.07,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1378.68,
+    "upper": 1388.29,
+    "votes": 3920
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1313.26,
+    "name": "Qwen3-32B",
+    "rating": 1336.55,
+    "upper": 1359.84,
+    "votes": 590
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1390.59,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1400.13,
+    "upper": 1409.67,
+    "votes": 3996
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1409.86,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1424.28,
+    "upper": 1438.69,
+    "votes": 1922
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1409.91,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1418.55,
+    "upper": 1427.19,
+    "votes": 5158
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1404.75,
+    "name": "Qwen3.5-27B",
+    "rating": 1413.63,
+    "upper": 1422.51,
+    "votes": 4847
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1385.93,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1394.39,
+    "upper": 1402.84,
+    "votes": 5424
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1445.82,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1451.4,
+    "upper": 1456.98,
+    "votes": 15690
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1437.92,
+    "name": "Qwen3.6-Plus",
+    "rating": 1445.41,
+    "upper": 1452.9,
+    "votes": 8345
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1456.27,
+    "name": "Qwen3.7-Plus",
+    "rating": 1464.1,
+    "upper": 1471.92,
+    "votes": 6881
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1430.76,
+    "name": "Qwen3.8-27B",
+    "rating": 1439.03,
+    "upper": 1447.29,
+    "votes": 6465
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1405.37,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1429.02,
+    "upper": 1452.67,
+    "votes": 656
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1437.5,
+    "name": "Inkling",
+    "rating": 1444.51,
+    "upper": 1451.51,
+    "votes": 9691
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1348.1,
+    "name": "Inkling 2 Mini",
+    "rating": 1364.98,
+    "upper": 1381.87,
+    "votes": 1504
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1379.79,
+    "name": "Inkling 2 Small",
+    "rating": 1408.29,
+    "upper": 1436.79,
+    "votes": 408
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1405.5,
+    "name": "Inkling-Small",
+    "rating": 1414.07,
+    "upper": 1422.65,
+    "votes": 5809
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1441.22,
+    "name": "Grok 4.3",
+    "rating": 1447.73,
+    "upper": 1454.24,
+    "votes": 12650
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1463.14,
+    "name": "Grok 4.5",
+    "rating": 1471.2,
+    "upper": 1479.25,
+    "votes": 6526
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1440.71,
+    "name": "Grok 4.6 (High)",
+    "rating": 1449.56,
+    "setting": "high",
+    "upper": 1458.41,
+    "votes": 5212
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1422.8,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1432.29,
+    "setting": "xhigh",
+    "upper": 1441.79,
+    "votes": 5134
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1440.07,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1448.63,
+    "upper": 1457.18,
+    "votes": 6808
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1438.16,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1462.22,
+    "upper": 1486.27,
+    "votes": 591
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1393.46,
+    "name": "GLM-4.5",
+    "rating": 1403.4,
+    "upper": 1413.33,
+    "votes": 3699
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1358.29,
+    "name": "GLM-4.5-Air",
+    "rating": 1366.88,
+    "upper": 1375.47,
+    "votes": 4982
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1335.98,
+    "name": "GLM-4.5V",
+    "rating": 1356.17,
+    "upper": 1376.37,
+    "votes": 848
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1412.79,
+    "name": "GLM-4.6",
+    "rating": 1420.99,
+    "upper": 1429.2,
+    "votes": 5593
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1340.13,
+    "name": "GLM-4.6V",
+    "rating": 1366.16,
+    "upper": 1392.18,
+    "votes": 488
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1444.18,
+    "name": "GLM-4.7",
+    "rating": 1457.73,
+    "upper": 1471.28,
+    "votes": 1921
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1346.38,
+    "name": "GLM-4.7-Flash",
+    "rating": 1359.2,
+    "upper": 1372.01,
+    "votes": 2126
+   },
+   "z-ai/glm-5": {
+    "lower": 1461.98,
+    "name": "GLM-5",
+    "rating": 1470.86,
+    "upper": 1479.74,
+    "votes": 4648
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1471.6,
+    "name": "GLM-5.1",
+    "rating": 1478.11,
+    "upper": 1484.63,
+    "votes": 10552
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1469.04,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1476.21,
+    "setting": "max",
+    "upper": 1483.38,
+    "votes": 8556
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1476.45,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1484.88,
+    "setting": "max",
+    "upper": 1493.32,
+    "votes": 6272
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1471.6,
+    "name": "GLM-5.3-Flash",
+    "rating": 1478.58,
+    "upper": 1485.57,
+    "votes": 10767
+   }
+  },
+  "overall": {
+   "catalog#2cd37409a483435a": {
+    "lower": 1456.81,
+    "name": "h-dfde8199",
+    "rating": 1460.87,
+    "setting": "high",
+    "upper": 1464.93,
+    "votes": 52416
+   },
+   "catalog#568e0eb3a95b5113": {
+    "lower": 1486.07,
+    "name": "h-a34512f9",
+    "rating": 1489.7,
+    "setting": "high",
+    "upper": 1493.33,
+    "votes": 72899
+   },
+   "catalog#86c0c8bf10aa4a0d": {
+    "lower": 1499.78,
+    "name": "h-9b908690",
+    "rating": 1503.96,
+    "setting": "high",
+    "upper": 1508.14,
+    "votes": 45034
+   },
+   "deepseek/deepseek-r1-0528": {
+    "lower": 1415.72,
+    "name": "DeepSeek-R1 (0528)",
+    "rating": 1421.4,
+    "upper": 1427.09,
+    "votes": 18147
+   },
+   "deepseek/deepseek-v3.1-terminus": {
+    "lower": 1404.67,
+    "name": "DeepSeek-V3.1-Terminus",
+    "rating": 1414.41,
+    "upper": 1424.14,
+    "votes": 3596
+   },
+   "deepseek/deepseek-v3.2": {
+    "lower": 1421.41,
+    "name": "DeepSeek-V3.2",
+    "rating": 1424.91,
+    "upper": 1428.41,
+    "votes": 47639
+   },
+   "deepseek/deepseek-v3.2-exp": {
+    "lower": 1415.45,
+    "name": "DeepSeek-V3.2-Exp",
+    "rating": 1421.85,
+    "upper": 1428.25,
+    "votes": 11910
+   },
+   "deepseek/deepseek-v4-flash": {
+    "lower": 1431.51,
+    "name": "DeepSeek-V4-Flash",
+    "rating": 1435.56,
+    "upper": 1439.62,
+    "votes": 51031
+   },
+   "deepseek/deepseek-v4-pro": {
+    "lower": 1454.46,
+    "name": "DeepSeek-V4-Pro",
+    "rating": 1458.37,
+    "upper": 1462.28,
+    "votes": 56483
+   },
+   "google/gemini-3.1-flash-lite-preview": {
+    "lower": 1429.38,
+    "name": "Gemini 3.1 Flash-Lite Preview",
+    "rating": 1433.01,
+    "upper": 1436.64,
+    "votes": 63265
+   },
+   "google/gemini-3.1-pro-preview": {
+    "lower": 1484.05,
+    "name": "Gemini 3.1 Pro Preview",
+    "rating": 1486.97,
+    "upper": 1489.9,
+    "votes": 131266
+   },
+   "google/gemini-3.5-flash": {
+    "lower": 1474.34,
+    "name": "Gemini 3.5 Flash (High)",
+    "rating": 1478.25,
+    "setting": "high",
+    "upper": 1482.17,
+    "votes": 47151
+   },
+   "google/gemini-3.5-flash-lite": {
+    "lower": 1450.52,
+    "name": "Gemini 3.5 Flash-Lite",
+    "rating": 1455.03,
+    "upper": 1459.55,
+    "votes": 34760
+   },
+   "google/gemini-3.6-flash": {
+    "lower": 1477.86,
+    "name": "Gemini 3.6 Flash (High)",
+    "rating": 1482.33,
+    "setting": "high",
+    "upper": 1486.8,
+    "votes": 35035
+   },
+   "google/gemini-3.7-flash": {
+    "lower": 1485.52,
+    "name": "Gemini 3.7 Flash (High)",
+    "rating": 1490.22,
+    "setting": "high",
+    "upper": 1494.92,
+    "votes": 32832
+   },
+   "google/gemini-3.8-flash": {
+    "lower": 1492.59,
+    "name": "Gemini 3.8 Flash (High)",
+    "rating": 1496.33,
+    "setting": "high",
+    "upper": 1500.07,
+    "votes": 104374
+   },
+   "google/gemini-4-argon": {
+    "lower": 1518.15,
+    "name": "Gemini 4 Argon (High)",
+    "rating": 1522.7,
+    "setting": "high",
+    "upper": 1527.25,
+    "votes": 44618
+   },
+   "google/gemini-4-carbon": {
+    "lower": 1521.32,
+    "name": "Gemini 4 Carbon (High)",
+    "rating": 1528.01,
+    "setting": "high",
+    "upper": 1534.71,
+    "votes": 11605
+   },
+   "google/gemini-4-hydrogen": {
+    "lower": 1488.6,
+    "name": "Gemini 4 Hydrogen (xHigh)",
+    "rating": 1494.94,
+    "setting": "xhigh",
+    "upper": 1501.28,
+    "votes": 12415
+   },
+   "google/gemini-4-neon": {
+    "lower": 1504.99,
+    "name": "Gemini 4 Neon (xHigh)",
+    "rating": 1511.38,
+    "setting": "xhigh",
+    "upper": 1517.78,
+    "votes": 13288
+   },
+   "google/gemma-2-27b-it": {
+    "lower": 1286.21,
+    "name": "Gemma 2 27B IT",
+    "rating": 1289.61,
+    "upper": 1293.01,
+    "votes": 75754
+   },
+   "google/gemma-3-12b-it": {
+    "lower": 1332.34,
+    "name": "Gemma 3 12B IT",
+    "rating": 1341.85,
+    "upper": 1351.36,
+    "votes": 3829
+   },
+   "google/gemma-3-27b-it": {
+    "lower": 1361.84,
+    "name": "Gemma 3 27B IT",
+    "rating": 1365.56,
+    "upper": 1369.27,
+    "votes": 46575
+   },
+   "google/gemma-3-4b-it": {
+    "lower": 1294.03,
+    "name": "Gemma 3 4B IT",
+    "rating": 1303.34,
+    "upper": 1312.66,
+    "votes": 4171
+   },
+   "ibm-granite/granite-4.2-8b": {
+    "lower": 1278.1,
+    "name": "Granite 4.2 8B",
+    "rating": 1289.44,
+    "upper": 1300.77,
+    "votes": 3161
+   },
+   "meta-llama/llama-3.1-70b-instruct": {
+    "lower": 1289.76,
+    "name": "Llama 3.1 70B Instruct",
+    "rating": 1293.51,
+    "upper": 1297.26,
+    "votes": 55240
+   },
+   "meta-llama/llama-3.1-8b-instruct": {
+    "lower": 1207.17,
+    "name": "Llama 3.1 8B Instruct",
+    "rating": 1211.34,
+    "upper": 1215.5,
+    "votes": 49605
+   },
+   "meta-llama/llama-3.2-3b-instruct": {
+    "lower": 1159.28,
+    "name": "Llama 3.2 3B Instruct",
+    "rating": 1166.98,
+    "upper": 1174.68,
+    "votes": 7936
+   },
+   "meta-llama/llama-3.3-70b-instruct": {
+    "lower": 1314.72,
+    "name": "Llama 3.3 70B Instruct",
+    "rating": 1318.24,
+    "upper": 1321.75,
+    "votes": 54467
+   },
+   "meta/muse-ember": {
+    "lower": 1471.0,
+    "name": "Muse Ember (Max)",
+    "rating": 1477.58,
+    "setting": "max",
+    "upper": 1484.17,
+    "votes": 12765
+   },
+   "meta/muse-spark-1.1": {
+    "lower": 1487.07,
+    "name": "Muse Spark 1.1",
+    "rating": 1491.25,
+    "upper": 1495.43,
+    "votes": 45065
+   },
+   "meta/muse-spark-1.2": {
+    "lower": 1488.91,
+    "name": "Muse Spark 1.2 (xHigh)",
+    "rating": 1493.99,
+    "setting": "xhigh",
+    "upper": 1499.07,
+    "votes": 24280
+   },
+   "meta/muse-spark-1.3": {
+    "lower": 1492.81,
+    "name": "Muse Spark 1.3 (Max)",
+    "rating": 1497.33,
+    "setting": "max",
+    "upper": 1501.86,
+    "votes": 38222
+   },
+   "meta/muse-wonder": {
+    "lower": 1507.62,
+    "name": "Muse Wonder (Max)",
+    "rating": 1512.82,
+    "setting": "max",
+    "upper": 1518.03,
+    "votes": 24233
+   },
+   "microsoft/phi-4": {
+    "lower": 1251.77,
+    "name": "Phi-4",
+    "rating": 1256.39,
+    "upper": 1261.0,
+    "votes": 24126
+   },
+   "minimax/minimax-m2.5": {
+    "lower": 1386.93,
+    "name": "MiniMax-M2.5",
+    "rating": 1390.83,
+    "upper": 1394.73,
+    "votes": 42257
+   },
+   "minimax/minimax-m2.7": {
+    "lower": 1411.43,
+    "name": "MiniMax-M2.7",
+    "rating": 1414.74,
+    "upper": 1418.04,
+    "votes": 88806
+   },
+   "minimax/minimax-m3": {
+    "lower": 1429.0,
+    "name": "MiniMax-M3",
+    "rating": 1432.48,
+    "upper": 1435.97,
+    "votes": 84684
+   },
+   "minimax/minimax-m4": {
+    "lower": 1446.2,
+    "name": "MiniMax-M4",
+    "rating": 1457.98,
+    "upper": 1469.76,
+    "votes": 2912
+   },
+   "mistralai/mistral-medium-3-5": {
+    "lower": 1419.92,
+    "name": "Mistral Medium 3.5",
+    "rating": 1426.34,
+    "upper": 1432.76,
+    "votes": 11591
+   },
+   "mistralai/mistral-small-24b-instruct-2501": {
+    "lower": 1268.52,
+    "name": "Mistral Small 24B Instruct (2501)",
+    "rating": 1274.45,
+    "upper": 1280.38,
+    "votes": 14681
+   },
+   "moonshotai/kimi-k2.5": {
+    "lower": 1446.13,
+    "name": "Kimi K2.5 (Thinking)",
+    "rating": 1449.42,
+    "setting": "thinking",
+    "upper": 1452.7,
+    "votes": 73474
+   },
+   "moonshotai/kimi-k2.6": {
+    "lower": 1456.87,
+    "name": "Kimi K2.6",
+    "rating": 1461.31,
+    "upper": 1465.75,
+    "votes": 39330
+   },
+   "moonshotai/kimi-k3": {
+    "lower": 1483.96,
+    "name": "Kimi K3 (Max)",
+    "rating": 1487.95,
+    "setting": "max",
+    "upper": 1491.94,
+    "votes": 51318
+   },
+   "moonshotai/kimi-k3.1-pro": {
+    "lower": 1477.05,
+    "name": "Kimi K3.1 Pro (Max)",
+    "rating": 1483.53,
+    "setting": "max",
+    "upper": 1490.01,
+    "votes": 13393
+   },
+   "openai/gpt-4o-2024-05-13": {
+    "lower": 1342.73,
+    "name": "GPT-4o (2024-05-13)",
+    "rating": 1346.2,
+    "upper": 1349.67,
+    "votes": 112881
+   },
+   "openai/gpt-4o-2024-08-06": {
+    "lower": 1331.47,
+    "name": "GPT-4o (2024-08-06)",
+    "rating": 1335.68,
+    "upper": 1339.9,
+    "votes": 45499
+   },
+   "openai/gpt-4o-mini-2024-07-18": {
+    "lower": 1314.05,
+    "name": "GPT-4o mini (2024-07-18)",
+    "rating": 1317.61,
+    "upper": 1321.17,
+    "votes": 68704
+   },
+   "openai/gpt-5": {
+    "lower": 1430.51,
+    "name": "GPT-5 (High)",
+    "rating": 1435.03,
+    "setting": "high",
+    "upper": 1439.54,
+    "votes": 31597
+   },
+   "openai/gpt-5-mini": {
+    "lower": 1385.57,
+    "name": "GPT-5 mini (High)",
+    "rating": 1390.23,
+    "setting": "high",
+    "upper": 1394.89,
+    "votes": 26671
+   },
+   "openai/gpt-5-nano": {
+    "lower": 1331.02,
+    "name": "GPT-5 nano (High)",
+    "rating": 1337.95,
+    "setting": "high",
+    "upper": 1344.88,
+    "votes": 8112
+   },
+   "openai/gpt-5.1": {
+    "lower": 1435.0,
+    "name": "GPT-5.1",
+    "rating": 1438.6,
+    "upper": 1442.2,
+    "votes": 44086
+   },
+   "openai/gpt-5.2": {
+    "lower": 1432.13,
+    "name": "GPT-5.2",
+    "rating": 1435.3,
+    "upper": 1438.48,
+    "votes": 82544
+   },
+   "openai/gpt-5.4": {
+    "lower": 1461.33,
+    "name": "GPT-5.4",
+    "rating": 1465.03,
+    "upper": 1468.73,
+    "votes": 66716
+   },
+   "openai/gpt-5.4-mini": {
+    "lower": 1443.72,
+    "name": "GPT-5.4 mini (High)",
+    "rating": 1447.48,
+    "setting": "high",
+    "upper": 1451.23,
+    "votes": 62380
+   },
+   "openai/gpt-5.4-nano": {
+    "lower": 1397.36,
+    "name": "GPT-5.4 nano (High)",
+    "rating": 1401.15,
+    "setting": "high",
+    "upper": 1404.95,
+    "votes": 61299
+   },
+   "openai/gpt-5.5": {
+    "lower": 1472.35,
+    "name": "GPT-5.5",
+    "rating": 1476.06,
+    "upper": 1479.76,
+    "votes": 69366
+   },
+   "openai/gpt-5.6-luna": {
+    "lower": 1448.92,
+    "name": "GPT-5.6 Luna (xHigh)",
+    "rating": 1453.26,
+    "setting": "xhigh",
+    "upper": 1457.6,
+    "votes": 40172
+   },
+   "openai/gpt-5.6-sol": {
+    "lower": 1481.08,
+    "name": "GPT-5.6 Sol (xHigh)",
+    "rating": 1485.34,
+    "setting": "xhigh",
+    "upper": 1489.59,
+    "votes": 43525
+   },
+   "openai/gpt-5.6-terra": {
+    "lower": 1464.08,
+    "name": "GPT-5.6 Terra (xHigh)",
+    "rating": 1468.25,
+    "setting": "xhigh",
+    "upper": 1472.41,
+    "votes": 48264
+   },
+   "openai/gpt-6-astra": {
+    "lower": 1472.74,
+    "name": "GPT-6 Astra (Max)",
+    "rating": 1477.71,
+    "setting": "max",
+    "upper": 1482.68,
+    "votes": 26203
+   },
+   "openai/gpt-6-luna": {
+    "lower": 1437.5,
+    "name": "GPT-6 Luna (Max)",
+    "rating": 1441.14,
+    "setting": "max",
+    "upper": 1444.79,
+    "votes": 147521
+   },
+   "openai/gpt-6-sol": {
+    "lower": 1454.29,
+    "name": "GPT-6 Sol (Max)",
+    "rating": 1459.16,
+    "setting": "max",
+    "upper": 1464.03,
+    "votes": 28867
+   },
+   "openai/gpt-6.1-sol": {
+    "lower": 1476.67,
+    "name": "GPT-6.1 Sol (Max)",
+    "rating": 1482.13,
+    "setting": "max",
+    "upper": 1487.58,
+    "votes": 21174
+   },
+   "openai/gpt-6.1-terra": {
+    "lower": 1466.81,
+    "name": "GPT-6.1 Terra (Max)",
+    "rating": 1473.4,
+    "setting": "max",
+    "upper": 1479.99,
+    "votes": 15132
+   },
+   "openai/gpt-6.2-astra": {
+    "lower": 1455.64,
+    "name": "GPT-6.2 Astra (Max)",
+    "rating": 1461.2,
+    "setting": "max",
+    "upper": 1466.76,
+    "votes": 20722
+   },
+   "openai/gpt-6.2-sol": {
+    "lower": 1460.85,
+    "name": "GPT-6.2 Sol (Max)",
+    "rating": 1466.32,
+    "setting": "max",
+    "upper": 1471.78,
+    "votes": 22658
+   },
+   "openai/gpt-6.3-astra": {
+    "lower": 1534.54,
+    "name": "GPT-6.3 Astra (Max)",
+    "rating": 1549.19,
+    "setting": "max",
+    "upper": 1563.85,
+    "votes": 2096
+   },
+   "openai/gpt-oss-120b": {
+    "lower": 1347.36,
+    "name": "gpt-oss-120b",
+    "rating": 1351.74,
+    "upper": 1356.12,
+    "votes": 30074
+   },
+   "openai/gpt-oss-20b": {
+    "lower": 1311.09,
+    "name": "gpt-oss-20b",
+    "rating": 1317.51,
+    "upper": 1323.93,
+    "votes": 10392
+   },
+   "qwen/qwen3-30b-a3b": {
+    "lower": 1321.61,
+    "name": "Qwen3-30B-A3B",
+    "rating": 1326.37,
+    "upper": 1331.12,
+    "votes": 26116
+   },
+   "qwen/qwen3-30b-a3b-instruct-2507": {
+    "lower": 1377.23,
+    "name": "Qwen3-30B-A3B-Instruct (2507)",
+    "rating": 1382.15,
+    "upper": 1387.06,
+    "votes": 23249
+   },
+   "qwen/qwen3-32b": {
+    "lower": 1337.32,
+    "name": "Qwen3-32B",
+    "rating": 1346.78,
+    "upper": 1356.23,
+    "votes": 3926
+   },
+   "qwen/qwen3-next-80b-a3b-instruct": {
+    "lower": 1393.97,
+    "name": "Qwen3-Next-80B-A3B-Instruct",
+    "rating": 1398.75,
+    "upper": 1403.54,
+    "votes": 22626
+   },
+   "qwen/qwen3-vl-235b-a22b-instruct": {
+    "lower": 1406.75,
+    "name": "Qwen3-VL-235B-A22B-Instruct",
+    "rating": 1413.3,
+    "upper": 1419.84,
+    "votes": 11271
+   },
+   "qwen/qwen3.5-122b-a10b": {
+    "lower": 1412.26,
+    "name": "Qwen3.5-122B-A10B",
+    "rating": 1416.57,
+    "upper": 1420.87,
+    "votes": 29336
+   },
+   "qwen/qwen3.5-27b": {
+    "lower": 1404.63,
+    "name": "Qwen3.5-27B",
+    "rating": 1408.93,
+    "upper": 1413.24,
+    "votes": 28319
+   },
+   "qwen/qwen3.5-35b-a3b": {
+    "lower": 1389.75,
+    "name": "Qwen3.5-35B-A3B",
+    "rating": 1393.99,
+    "upper": 1398.24,
+    "votes": 30033
+   },
+   "qwen/qwen3.5-397b-a17b": {
+    "lower": 1438.4,
+    "name": "Qwen3.5-397B-A17B",
+    "rating": 1441.45,
+    "upper": 1444.5,
+    "votes": 96891
+   },
+   "qwen/qwen3.6-plus": {
+    "lower": 1438.91,
+    "name": "Qwen3.6-Plus",
+    "rating": 1443.05,
+    "upper": 1447.2,
+    "votes": 47313
+   },
+   "qwen/qwen3.7-plus": {
+    "lower": 1450.67,
+    "name": "Qwen3.7-Plus",
+    "rating": 1455.02,
+    "upper": 1459.38,
+    "votes": 40967
+   },
+   "qwen/qwen3.8-27b": {
+    "lower": 1430.56,
+    "name": "Qwen3.8-27B",
+    "rating": 1434.86,
+    "upper": 1439.17,
+    "votes": 41107
+   },
+   "reflection/beam-1.0-501b-a23b": {
+    "lower": 1422.89,
+    "name": "Beam 1.0 501B A23B",
+    "rating": 1432.58,
+    "upper": 1442.28,
+    "votes": 3962
+   },
+   "thinkingmachines/inkling": {
+    "lower": 1438.35,
+    "name": "Inkling",
+    "rating": 1442.16,
+    "upper": 1445.98,
+    "votes": 62053
+   },
+   "thinkingmachines/inkling-2-mini": {
+    "lower": 1358.54,
+    "name": "Inkling 2 Mini",
+    "rating": 1366.12,
+    "upper": 1373.7,
+    "votes": 9526
+   },
+   "thinkingmachines/inkling-2-small": {
+    "lower": 1399.81,
+    "name": "Inkling 2 Small",
+    "rating": 1411.66,
+    "upper": 1423.52,
+    "votes": 2651
+   },
+   "thinkingmachines/inkling-small": {
+    "lower": 1400.62,
+    "name": "Inkling-Small",
+    "rating": 1405.17,
+    "upper": 1409.71,
+    "votes": 37205
+   },
+   "x-ai/grok-4.3": {
+    "lower": 1437.99,
+    "name": "Grok 4.3",
+    "rating": 1441.64,
+    "upper": 1445.29,
+    "votes": 69687
+   },
+   "x-ai/grok-4.5": {
+    "lower": 1460.99,
+    "name": "Grok 4.5",
+    "rating": 1465.36,
+    "upper": 1469.72,
+    "votes": 38779
+   },
+   "x-ai/grok-4.6": {
+    "lower": 1451.98,
+    "name": "Grok 4.6 (High)",
+    "rating": 1456.62,
+    "setting": "high",
+    "upper": 1461.26,
+    "votes": 34231
+   },
+   "x-ai/grok-4.7": {
+    "lower": 1437.5,
+    "name": "Grok 4.7 (xHigh)",
+    "rating": 1442.22,
+    "setting": "xhigh",
+    "upper": 1446.94,
+    "votes": 33482
+   },
+   "xiaomi/mimo-v2.6-flash": {
+    "lower": 1445.28,
+    "name": "MiMo-V2.6-Flash",
+    "rating": 1449.75,
+    "upper": 1454.23,
+    "votes": 44438
+   },
+   "xiaomi/mimo-v2.6-pro": {
+    "lower": 1470.82,
+    "name": "MiMo-V2.6-Pro",
+    "rating": 1480.32,
+    "upper": 1489.83,
+    "votes": 4029
+   },
+   "z-ai/glm-4.5": {
+    "lower": 1406.14,
+    "name": "GLM-4.5",
+    "rating": 1411.07,
+    "upper": 1416.0,
+    "votes": 23735
+   },
+   "z-ai/glm-4.5-air": {
+    "lower": 1368.63,
+    "name": "GLM-4.5-Air",
+    "rating": 1372.9,
+    "upper": 1377.16,
+    "votes": 30549
+   },
+   "z-ai/glm-4.5v": {
+    "lower": 1343.4,
+    "name": "GLM-4.5V",
+    "rating": 1351.87,
+    "upper": 1360.33,
+    "votes": 4801
+   },
+   "z-ai/glm-4.6": {
+    "lower": 1420.39,
+    "name": "GLM-4.6",
+    "rating": 1424.3,
+    "upper": 1428.21,
+    "votes": 35563
+   },
+   "z-ai/glm-4.6v": {
+    "lower": 1366.68,
+    "name": "GLM-4.6V",
+    "rating": 1377.9,
+    "upper": 1389.13,
+    "votes": 2819
+   },
+   "z-ai/glm-4.7": {
+    "lower": 1435.45,
+    "name": "GLM-4.7",
+    "rating": 1441.53,
+    "upper": 1447.61,
+    "votes": 12137
+   },
+   "z-ai/glm-4.7-flash": {
+    "lower": 1359.14,
+    "name": "GLM-4.7-Flash",
+    "rating": 1364.88,
+    "upper": 1370.61,
+    "votes": 11901
+   },
+   "z-ai/glm-5": {
+    "lower": 1453.25,
+    "name": "GLM-5",
+    "rating": 1457.51,
+    "upper": 1461.76,
+    "votes": 28894
+   },
+   "z-ai/glm-5.1": {
+    "lower": 1461.48,
+    "name": "GLM-5.1",
+    "rating": 1465.01,
+    "upper": 1468.53,
+    "votes": 66497
+   },
+   "z-ai/glm-5.2": {
+    "lower": 1471.07,
+    "name": "GLM-5.2 (Max)",
+    "rating": 1475.15,
+    "setting": "max",
+    "upper": 1479.24,
+    "votes": 53623
+   },
+   "z-ai/glm-5.3": {
+    "lower": 1477.14,
+    "name": "GLM-5.3 (Max)",
+    "rating": 1481.45,
+    "setting": "max",
+    "upper": 1485.76,
+    "votes": 42159
+   },
+   "z-ai/glm-5.3-flash": {
+    "lower": 1470.4,
+    "name": "GLM-5.3-Flash",
+    "rating": 1474.45,
+    "upper": 1478.5,
+    "votes": 70419
+   }
+  }
+ },
+ "retrieved": "2026-12-18",
+ "schema": 1,
+ "source": {
+  "citation": "LMArena, Arena leaderboard dataset, huggingface.co/datasets/lmarena-ai/leaderboard-dataset, text_style_control, latest split",
+  "config": "text_style_control",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "name": "Arena leaderboard dataset (text, style control)",
+  "published": "2026-12-15",
+  "revision": "51bab2b7d9d50563bb779ff55d51389ae8cf1b4d",
+  "sha256": "37f61d10d1fc6bb08989d72944bdf94bfbc43d916294cf8603ece065ba9d7079",
+  "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+ }
+}

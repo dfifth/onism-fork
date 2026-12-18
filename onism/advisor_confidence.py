@@ -15,13 +15,12 @@ Every figure is read from the decision; nothing is recomputed. The label is as m
 
 from decimal import Decimal, ROUND_HALF_UP
 
+from .advisor_bars import MIN_HANDOFF, MIN_OWN, OWN_ALL, SPLIT_MIN  # the bars an answer is measured against
+
 CLOSE_POINTS = 0.05   # quality: within 5 points of the bar
 CLOSE_SHARE = 0.05    # coverage: within 5 points of the share that decides own or split
 CLOSE_COST = 0.25     # cost: the alternative within a quarter of what the work costs you now
 LEVELS = ("measured", "clear", "close call", "open")
-
-# Thresholds of advisor_decide, repeated here to keep this module free of an import cycle; a test keeps them equal.
-OWN_ALL, SPLIT_MIN, MIN_OWN, MIN_HANDOFF = 0.90, 0.50, 150., 0.05
 
 
 def _usd(x):

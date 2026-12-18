@@ -26,7 +26,9 @@ pip install onism
 onism demo        # invented example data, reads none of your files
 ```
 
-## Check your own usage
+## Check your own usage, in two steps
+
+**1. Get the estimate.** It reads your logs offline and compares your work with public test scores:
 
 ```sh
 onism analyze --list-sources     # which AI apps it found, without reading them
@@ -36,15 +38,25 @@ onism analyze ./my-logs --ask    # or only a folder you choose
 
 ![An Onism answer for local agent logs](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.png)
 
+**2. Measure it on your own requests before you change anything.** Public scores often do not carry over to one
+person's work ([limitations](https://github.com/nmayp/onism/blob/main/docs/reference/ADVISOR-LIMITATIONS.md)), so whenever
+the answer says to move work to a model you run yourself, it ends with the exact commands that test that model on a
+sample of your own requests:
+
+```sh
+ollama pull MODEL
+onism check-quality ./my-logs --candidate MODEL --catalog-id CATALOG_ID --out quality   # shows a preview first
+onism analyze ./my-logs --validation quality/validation.json                            # the answer, now measured
+```
+
+The second answer reports what was measured on your own requests instead of a best guess ([guide](https://github.com/nmayp/onism/blob/main/docs/guides/VALIDATE.md)).
+
 Useful options:
 
 - `--monthly 20` for a $20 plan, or `--metered` if you pay per token. Without them, savings stay unknown.
 - `--details` for the reasoning, `--next` for what would settle an uncertain answer.
 - `--out FOLDER` to save `report.md` and `report.json`. Keep them private: they show your usage and costs.
 - `--share` for a short result with no names, paths or figures, ending in a link that reports it to the project in one step.
-
-The answer is an estimate from public test scores and the shape of your logs. Before buying hardware or changing your
-plan, run the optional quality check on a sample of your own requests: `onism check-quality` ([guide](https://github.com/nmayp/onism/blob/main/docs/guides/VALIDATE.md)).
 
 ## More
 
