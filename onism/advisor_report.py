@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_machines
+from . import advisor_confidence, advisor_machines
 
 
 def short_span(report):
@@ -668,9 +668,13 @@ def plain_summary(report):
     pl = main.get("plain") or ((main.get("parts") or [{}])[0].get("plain")) or {}
     off = main.get("offload") or {}
     owns = main["verdict"].startswith(("own", "split"))
-    mix = off if not owns and (off.get("drives_verdict") or ((off.get("owned_choice") or {}).get("model") and off.get("saved_share"))) else None
+    mix = off if not owns and off.get("too_small") is None and (off.get("drives_verdict") or (
+        (off.get("owned_choice") or {}).get("model") and off.get("saved_share"))) else None
     bill = main.get("billing") or {}
-    if mix:
+    if not owns and off.get("too_small") is not None and all(v == "frontier" for v in verdicts):
+        out.append(f"Keep your agent jobs as they are. Handing their long tool outputs to a helper would save at most "
+                   f"{max(off['too_small'], 0):.0%} of what they cost, too little to be worth changing how you work.")
+    elif mix:
         hosted = next((h for h in mix.get("helpers", []) if h["kind"].startswith("hosted") and h["net_share"][0] > 0), None)
         pick = mix.get("owned_choice") or {}
         only_owned = bool(pick.get("model") and not pick.get("worth_buying") and not pick.get("fits_here"))
@@ -691,6 +695,9 @@ def plain_summary(report):
         elif only_owned:
             out.append("Keep the AI you pay for as the boss of your agent jobs. A helper you run yourself could take its long, "
                        f"simple steps, but only on a machine you already have ({pick['tier']} or more).")
+        elif pick.get("passes") and pick.get("model") and mix.get("verdict", "").startswith("hybrid"):
+            out.append("Keep the AI you pay for as the boss of your agent jobs, and give its long, simple steps to a helper you "
+                       f"run yourself: {_short(pick['model'])}, which public tests vouch for.")
         else:
             out.append("Keep the AI you pay for as the boss of your agent jobs. A helper you run yourself"
                        + (f", {_short(pick['model'])}," if pick.get("model") else "") + " could take its long, simple steps, "
@@ -733,6 +740,9 @@ def plain_summary(report):
         if trial:
             out.append("Keep what you use for " + ", ".join(PLAIN_NAMES.get(t, t) for t in trial) + " for now. A model you run "
                        "yourself could take it, but public tests cannot settle that yet.")
+    sure = advisor_confidence.line(main.get("confidence"))
+    if sure:
+        out += ["", sure]
     if mix:
         out += ["", "Your plan, from your logs:"] + [f"  {i}. {x}" for i, x in enumerate(_mix_plan(report, main, pl, mix), 1)]
     out += ["", "Why:" if not mix else "What Onism looked at:"]

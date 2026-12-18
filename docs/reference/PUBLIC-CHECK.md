@@ -9,15 +9,17 @@ it downloads the datasets at pinned revisions and prints counts and decisions on
 
 The seven pinned samples contain 7,260 requests across 331 sessions. Onism found prices for 5,776 requests. Five samples had complete list prices. The remaining two were Mimo (0 of 567) and OpenCode (208 of 1,125). For incomplete samples the first workflow is selected by volume. The table shows its verdict. With a fixed plan, the percentages below estimate capacity freed on the selected workload. **No participant bill or change in task quality was measured here.**
 
-| Dataset | Tool | Requests | Sessions | Main work | Verdict | Estimated capacity freed | Train a helper |
-|---|---|---:|---:|---|---|---|---|
-| wisp | coding agent | 1,954 | 52 | agent jobs | hybrid | 8% to 11% | not yet |
-| mimo | coding agent | 567 | 120 | agent jobs | frontier (model unpriced) | unknown | — |
-| codex-repro | Codex | 1,417 | 48 | agent jobs | hybrid | 1% to 11% | worth trying |
-| pi-sessions | pi | 1,450 | 26 | agent jobs | hybrid | 19% to 29% | not yet |
-| pi-sessions-2 | pi | 177 | 5 | agent jobs | hybrid | 11% to 21% | not yet |
-| opencode-export | OpenCode | 1,125 | 77 | agent jobs | hybrid | 26% to 35% | not yet |
-| codex-scrub | Codex | 570 | 3 | agent jobs | hybrid | 23% to 32% | not yet |
+| Dataset | Tool | Requests | Sessions | Main work | Verdict | How sure | Estimated capacity freed | Train a helper |
+|---|---|---:|---:|---|---|---|---|---|
+| wisp | coding agent | 1,954 | 52 | agent jobs | hybrid | close call | 8% to 11% | not yet |
+| mimo | coding agent | 567 | 120 | agent jobs | frontier (model unpriced) | clear | unknown | — |
+| codex-repro | Codex | 1,417 | 48 | agent jobs | hybrid | close call | 1% to 11% | worth trying |
+| pi-sessions | pi | 1,450 | 26 | agent jobs | hybrid | clear | 19% to 29% | not yet |
+| pi-sessions-2 | pi | 177 | 5 | agent jobs | hybrid | clear | 11% to 21% | not yet |
+| opencode-export | OpenCode | 1,125 | 77 | agent jobs | hybrid | clear | 26% to 35% | not yet |
+| codex-scrub | Codex | 570 | 3 | agent jobs | hybrid | clear | 23% to 32% | not yet |
+
+"How sure" is the label every answer now carries ([guide](../guides/ADVISOR.md), step 13). wisp and codex-repro are close calls for different reasons. On wisp, glm-5.3 is 8 points below the boss on public agent tests where this work allows 5, so a few points more would let it run the whole job. On codex-repro, the hand-offs save 1% to 11%: the cautious end is under the 5% a mix needs and the hopeful end clears it, so measuring how short a helper's summaries are (`onism check-helper`) decides it. mimo is clear only because the flat plan's fee stays the same wherever the work runs. No verdict here changed with the 5% minimum: every hybrid saves 11% or more at its hopeful end.
 
 "Hybrid" means: keep the paid model as the boss and hand long tool outputs to a helper. In every hybrid row the owned
 helper that fits this computer is qwen3.8-27b, which public tests vouch for: it keeps a coding agent's commitments and
