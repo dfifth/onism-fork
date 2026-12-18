@@ -473,6 +473,7 @@ def offload(sessions, bench, hw, money, owning, incumbent, measured=None, days=N
     verdict = "frontier"
     if pick and pick.get("model"):
         m = pick["model"]
+        pick["tag"] = _tag(bench, m)   # what `onism setup-helper` and `onism condense` call it
         r.append(f"Owned helper: {m}. {pick['why']}")
         r.extend("  " + x for x in pick["lines"])
         value = out["saved_per_30_days"][1]

@@ -114,6 +114,25 @@ Scores for models whose names hold a vendor word are stored as hashed references
 
 `onism check-quality` is opt-in and separate from `analyze`: it previews and, after confirmation, replays a seeded sample of your own requests on one candidate, then writes a counts-only file. Pass it with `--validation FILE` (or a profile `validation` list); its counts decide that task as described in step 3. See the [guide](VALIDATE.md). `onism check-helper` measures a helper's reports on your own long tool outputs (step 9).
 
+## Acting on a hybrid answer
+
+When the answer is hybrid, its plan ends with `onism setup-helper --helper MODEL` for the helper it starts with (one you
+measured and that kept the key facts, else a paid helper public tests vouch for, else one you run yourself on a computer
+that holds it; `--hosted` for a paid one). It reads and writes no file: it prints the commands that get the helper, measure
+it on your own long outputs with `onism check-helper`, try it on one command, and a rule to paste into your agent's
+instructions file (AGENTS.md or its equivalent).
+
+The rule has the agent run commands that may print a lot as `onism condense --helper MODEL -- COMMAND`. An output under
+2,000 tokens (the plan's bar, `--min-tokens`) is printed unchanged. A longer one is saved to a private file (`--outputs`,
+by default `onism-outputs` in the system's temporary folder) and sent to the helper with the instruction `check-helper`
+measures. The agent gets the helper's report, then the output's lines that look like errors and that the report did not
+repeat, word for word, then the file's path and the command's exit code, so it can still read any part of the full output.
+An output over `--max-input-tokens` is sent as its start and, mostly, its end. If the helper does not answer, the full
+output is printed: a failed hand-off never hides an output. A hosted helper needs `--hosted-approved`, `--api-key-env` and
+a spend cap for each call (`--max-usd`, checked against the catalog price before sending), and an output that looks like it
+holds a credential is never sent to one. One quoted argument runs in the shell (`-- "make 2>&1 | tail"`); several are run
+as they are.
+
 ## Optional network actions
 
 - To import authorized HTTP sources, use `onism analyze --cloud --settings private/sources.json`. Add folders for mixed analysis, or `--all --settings private/sources.json` for known applications too. Only trusted HTTP configurations are accepted (see `examples/sessions/settings.json`). Each source is bounded to 32 MiB of responses across pages. Records live in a temporary directory until parsing finishes. Never treat session content as settings.

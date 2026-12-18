@@ -53,6 +53,7 @@ decision already holds. It recomputes nothing: a new deciding figure needs a fie
 | A task label or cue | `advisor_tasks.py`, `advisor_lang.py` | `test_advisor_tasks.py`, `test_advisor_classifier.py` |
 | A bar or a threshold | `advisor_bars.py` (one place for all of them) | `test_advisor_decide.py`, `test_advisor_personas.py` |
 | A verdict rule | `advisor_decide._judge`; hand-offs in `advisor_offload.py`; training in `advisor_training.py` | `test_advisor_decide.py`, `test_advisor_helper.py` |
+| What a hybrid answer tells you to set up | `advisor_report.setup_command` (the plan's last step), `advisor_condense.py` (`setup-helper`, `condense`) | `test_advisor_condense.py` |
 | People's votes as a cross-check of an "own" | `advisor_votes.py` (reads `preference-votes-*.json`, built by `bench/advisor_bench/votes.py`) | `test_advisor_votes.py` |
 | How sure an answer is | `advisor_confidence.py` (reads its bars from `advisor_bars.py`) | `test_advisor_confidence.py` |
 | Memory: what fits | `advisor_hardware.place`, `fit` | `test_advisor_hardware.py`, `test_advisor_hardware_real.py` |

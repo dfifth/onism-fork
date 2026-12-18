@@ -422,7 +422,33 @@ def _mix_plan(report, main, pl, mix):
         who.append(f"Later: train {_short(helper['base'])} as your helper, so it runs on {helper['tier']} (see Training).")
     if who:
         steps.append("Which helper:\n" + "\n".join(f"     {chr(97 + i)}. {x}" for i, x in enumerate(who)))
+    setup = setup_command(mix)
+    if setup:
+        steps.append(f"Set it up: {setup}\n"
+                     "     What it does: prints the commands that measure the helper on your own outputs first, and a rule "
+                     "for your agent's instructions. Long commands then run as onism condense -- COMMAND: short outputs pass "
+                     "through unchanged; the boss gets the helper's short report of a long one, the error lines it left out "
+                     "and the file with the full output.")
     return steps
+
+
+def setup_command(mix):
+    """The `onism setup-helper` command for the helper a hybrid plan starts with, or None when no helper is ready to try:
+    one you measured and that kept the key facts, else a paid helper public tests vouch for, else one you run yourself on a
+    computer that holds it."""
+    helpers = mix.get("helpers") or []
+    if mix.get("measured") and _weak_helper(mix["measured"]):
+        return None
+    measured = next((h for h in helpers if h["kind"] == "owned, measured"), None)
+    if measured:
+        return f"onism setup-helper --helper {measured['model']}"
+    hosted = next((h for h in helpers if h["kind"].startswith("hosted") and h["net_share"][0] > 0), None)
+    if hosted:
+        return f"onism setup-helper --helper {_short(hosted['model'])} --hosted"
+    pick = mix.get("owned_choice") or {}
+    if pick.get("model") and pick.get("passes") and (pick.get("fits_here") or pick.get("worth_buying")):
+        return f"onism setup-helper --helper {pick.get('tag') or pick['model']}"
+    return None
 
 
 VERDICT_WORDS = {"worth trying": "WORTH TRYING", "not yet": "NOT YET", "not worth it": "NOT WORTH IT", "not needed": "NOT NEEDED"}

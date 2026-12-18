@@ -1,4 +1,5 @@
-"""Command line: analyze, next, cloud-steps, ledger, check-quality, check-helper, refresh-prices and refresh-catalog."""
+"""Command line: analyze, next, cloud-steps, ledger, check-quality, check-helper, setup-helper, condense, refresh-prices and
+refresh-catalog."""
 
 import argparse
 import os
@@ -16,7 +17,7 @@ def build_parser():
                                      epilog="Start with onism demo or run onism analyze --ask for your own history.")
     parser.add_argument("--version", action="version", version=f"onism {__version__}")
     sub = parser.add_subparsers(dest="command", required=True)
-    from . import advisor, advisor_cloudsteps, advisor_helper, advisor_ledger, advisor_next, advisor_validate
+    from . import advisor, advisor_cloudsteps, advisor_condense, advisor_helper, advisor_ledger, advisor_next, advisor_validate
     from . import advisor_demo
     demo = sub.add_parser("demo", help="try a synthetic example offline without reading your history")
     demo.add_argument("--share", action="store_true", help="preview the short sharing format with invented data")
@@ -27,6 +28,7 @@ def build_parser():
     advisor_ledger.register(sub)
     advisor_validate.register(sub)
     advisor_helper.register(sub)
+    advisor_condense.register(sub)
     return parser
 
 

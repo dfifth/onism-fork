@@ -99,6 +99,17 @@ right answer for most agent-heavy work, for two reasons:
 - **Much of an agent job's cost is re-reading long tool outputs.** Test logs and file dumps of 2,000 tokens or more sit in
   the conversation and are read again on every later step. A summary instead of the full output is the part that pays.
 
+A hybrid answer ends with the command that sets it up for the helper it names. `onism setup-helper` prints how to get the
+helper, measure it on your own long outputs, and the rule to add to your agent's instructions, so your agent runs commands
+that print a lot as `onism condense -- COMMAND`. Short outputs pass through unchanged. For a long one, the boss gets the
+helper's short report, any error lines it left out, word for word, and the file with the full output
+([how it works](https://github.com/nmayp/onism/blob/main/docs/guides/ADVISOR.md#acting-on-a-hybrid-answer)):
+
+```sh
+onism setup-helper --helper MODEL           # prints the steps; reads and writes no file
+onism condense --helper MODEL -- pytest -q  # what your agent then runs
+```
+
 It is not the only answer. Run on 167 real people's coding-agent traffic from two public traces, Onism said hybrid to
 122, keep the paid model to 29, run an open model on a rented machine to 15 (mostly people on older paid models that an
 open model now matches) and split to 1 ([results](https://github.com/nmayp/onism/blob/main/docs/reference/PUBLIC-USERS.md)). A mix also has to save
