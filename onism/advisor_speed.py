@@ -204,3 +204,18 @@ def words(est):
     if est["backend"] == "Metal" and not est.get("cores_known"):
         lines.append("Your GPU core count was not known, so the listed chip with the fewest cores was used.")
     return lines
+
+
+def short_words(est):
+    """One plain line for the first answer: how long a typical request would take. `words` gives the full estimate."""
+    if not est:
+        return []
+    line = f"On {est['device']}, a typical request of yours would take about {_secs(est['seconds'])} seconds"
+    against = against_pace(est)
+    if against == "keeps up":
+        return [line + f", inside the {est['pace']:,.0f} seconds between your requests now."]
+    if against is None:
+        return [line + "."]
+    return [line + f"; your requests now come about {est['pace']:,.0f} seconds apart, so you "
+            + ("would" if against == "slower" else "may") + " wait longer than you do now."]
+

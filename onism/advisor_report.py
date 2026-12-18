@@ -429,13 +429,16 @@ VERDICT_WORDS = {"worth trying": "WORTH TRYING", "not yet": "NOT YET", "not wort
 ORDER = {"worth trying": 0, "not needed": 1, "not yet": 2, "not worth it": 3}
 
 
-def training_lines(decision):
-    """Would training an open model help, per direction: verdict, why and how. Main work first, then the rest."""
+def training_lines(decision, only_worth_trying=True):
+    """Would training an open model help, per direction: verdict, why and how. Main work first, then the rest.
+    The first answer names only the directions worth trying; --details gives every verdict."""
     items, seen = [], set()
     for w in decision["workflows"]:
         for part in w.get("parts") or [w]:
             for t in part.get("training") or ():
                 key = (t["direction"], t["title"])
+                if only_worth_trying and t["verdict"] != "worth trying":
+                    continue
                 if key in seen or (w is not decision["workflows"][0] and t["verdict"] != "worth trying" and not t.get("examples")):
                     continue
                 seen.add(key)
@@ -564,6 +567,14 @@ def open_items(report):
                     seen.add(key)
                     out.append((w["workflow"] if not w.get("parts") else f"{w['workflow']} ({part['workflow']})", item))
     return out
+
+
+def measured_tasks(report):
+    """Tasks whose verdict a quality check on your own requests decided (profile outcomes), in answer order."""
+    d = report.get("own_or_frontier") or {}
+    found = [(part.get("plain") or {}).get("task") for w in d.get("workflows") or () for part in w.get("parts") or [w]
+             if (part.get("plain") or {}).get("measured")]
+    return list(dict.fromkeys(t for t in found if t))
 
 
 def verify_items(report):
@@ -825,9 +836,9 @@ def plain_summary(report):
                 + (f"; the work it covers costs you about ${machine['covered_cost']:,.0f} per 30 days now"
                    if machine.get("covered_cost") is not None else "")
                 + ":" if best else "Machines that hold it, at public prices:")
-        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed")))))
+        reasons.append(head + ("" if best else "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed"))))))
     if main["verdict"].startswith(("own", "split")) and main.get("speed"):
-        reasons.extend(advisor_speed.words(main["speed"]))
+        reasons.extend(advisor_speed.short_words(main["speed"]))   # the full estimate is under --details
     hybrid = off
     if not mix and hybrid.get("verdict") in ("hybrid", "hybrid (rent a machine)", "hybrid (buy a machine)", "measure first") and hybrid.get("saved_share"):
         low, high = hybrid["saved_share"]
@@ -906,6 +917,9 @@ def plain_summary(report):
                             for c, u in used)
         out += ["", f"Measured on your own requests: {checked}. The rest is a best guess from public tests and your logs. "
                     "All reasons: --details."]
+    elif measured_tasks(report):
+        out += ["", f"Measured on your own {' and '.join(measured_tasks(report))} requests. The rest is a best guess from public "
+                    "tests and your logs. All reasons: --details."]
     else:
         out += ["", "A best guess from public tests and your logs, not a measured result. All reasons: --details."]
     lines = []
