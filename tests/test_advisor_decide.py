@@ -349,7 +349,8 @@ def test_hand_offs_follow_the_published_delegation_experiments_in_direction():
     reading task 77%. The hand-off model, with the measured helper start-up and the boss's extra writing, agrees in sign."""
     import json
     from pathlib import Path
-    ev = json.loads((Path(D.__file__).parent / "data" / "delegation-evidence-2026-12-16.json").read_text())
+    from onism import datafiles
+    ev = json.loads(datafiles.latest("delegation-evidence").read_text())
     assert D.SUBAGENT_BASE == ev["parameters"]["helper_start_tokens"]["value"]
     assert D.BOSS_EXTRA == ev["parameters"]["boss_extra_output_per_helper_token"]["high"]
     assert any(c["change"] > 0.3 for c in ev["cases"] if "lookup" in c["task"] and "change" in c)

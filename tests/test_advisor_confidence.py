@@ -4,8 +4,10 @@ from onism.logs import Call
 from tests.test_advisor_decide import CAT, GPU, SNAPSHOT, off_table, rows_for, tool_session
 
 
-def test_the_bars_repeated_here_are_the_bars_that_decide():
+def test_the_bars_used_here_are_the_bars_that_decide():
+    from onism import advisor_bars as B
     assert (C.OWN_ALL, C.SPLIT_MIN, C.MIN_OWN, C.MIN_HANDOFF) == (D.OWN_ALL, D.SPLIT_MIN, D.MIN_OWN, D.MIN_HANDOFF)
+    assert (C.OWN_ALL, C.SPLIT_MIN, C.MIN_OWN, C.MIN_HANDOFF) == (B.OWN_ALL, B.SPLIT_MIN, B.MIN_OWN, B.MIN_HANDOFF)
 
 
 # ---------------------------------------------------------------- one label per answer, from its weakest check
