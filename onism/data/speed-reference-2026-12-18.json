@@ -1,0 +1,1582 @@
+{
+ "retrieved": "2026-12-18",
+ "about": "llama.cpp llama-bench results for one reference model, by device. pp512 is prompt reading (tokens per second over a 512-token prompt), tg128 is writing (tokens per second over 128 new tokens). All layers on the GPU, one GPU, no flash attention.",
+ "reference": {
+  "model": "Llama 2 7B",
+  "quantization": "Q4_0",
+  "size_gib": 3.56,
+  "parameters_billion": 6.74
+ },
+ "sources": {
+  "CUDA": "https://github.com/ggml-org/llama.cpp/discussions/15013",
+  "Vulkan": "https://github.com/ggml-org/llama.cpp/discussions/10879",
+  "Metal": "https://github.com/ggml-org/llama.cpp/discussions/4167"
+ },
+ "license": "Numbers are facts reported by contributors to public llama.cpp discussions (MIT-licensed project); see THIRD_PARTY_NOTICES.",
+ "devices": [
+  {
+   "device": "RTX 5090",
+   "backend": "CUDA",
+   "pp512": 14073.41,
+   "tg128": 290.02,
+   "commit": "8cf6b42"
+  },
+  {
+   "device": "RTX PRO 6000 Blackwell",
+   "backend": "CUDA",
+   "pp512": 14854.63,
+   "tg128": 274.2,
+   "commit": "79c1160"
+  },
+  {
+   "device": "H100 80 GB",
+   "backend": "CUDA",
+   "pp512": 9918.34,
+   "tg128": 267.81,
+   "commit": "5143fa8"
+  },
+  {
+   "device": "A100 80 GB",
+   "backend": "CUDA",
+   "pp512": 4849.53,
+   "tg128": 190.88,
+   "commit": "5143fa8"
+  },
+  {
+   "device": "RTX 4090 D",
+   "backend": "CUDA",
+   "pp512": 10293.86,
+   "tg128": 189.33,
+   "commit": "79c1160"
+  },
+  {
+   "device": "RTX 4090",
+   "backend": "CUDA",
+   "pp512": 11992.7,
+   "tg128": 186.21,
+   "commit": "2241453"
+  },
+  {
+   "device": "RTX 5080",
+   "backend": "CUDA",
+   "pp512": 8297.36,
+   "tg128": 181.99,
+   "commit": "8a4280c"
+  },
+  {
+   "device": "RTX 5070 Ti",
+   "backend": "CUDA",
+   "pp512": 6952.38,
+   "tg128": 176.85,
+   "commit": "933414c"
+  },
+  {
+   "device": "RTX 6000 Ada",
+   "backend": "CUDA",
+   "pp512": 9229.23,
+   "tg128": 176.07,
+   "commit": "b8e09f0"
+  },
+  {
+   "device": "RTX 3090 Ti",
+   "backend": "CUDA",
+   "pp512": 6567.49,
+   "tg128": 171.19,
+   "commit": "9c35706"
+  },
+  {
+   "device": "RTX 3090",
+   "backend": "CUDA",
+   "pp512": 5174.69,
+   "tg128": 158.16,
+   "commit": "c76b420"
+  },
+  {
+   "device": "RTX 5090 Laptop",
+   "backend": "CUDA",
+   "pp512": 6667.06,
+   "tg128": 156.49,
+   "commit": "29f1482"
+  },
+  {
+   "device": "L40",
+   "backend": "CUDA",
+   "pp512": 8870.49,
+   "tg128": 152.01,
+   "commit": "ee09828"
+  },
+  {
+   "device": "RTX 4080 SUPER",
+   "backend": "CUDA",
+   "pp512": 8125.15,
+   "tg128": 148.33,
+   "commit": "81086cd"
+  },
+  {
+   "device": "RTX 4080",
+   "backend": "CUDA",
+   "pp512": 8031.64,
+   "tg128": 142.49,
+   "commit": "20638e4"
+  },
+  {
+   "device": "RTX 3080",
+   "backend": "CUDA",
+   "pp512": 5013.86,
+   "tg128": 139.65,
+   "commit": "9c35706"
+  },
+  {
+   "device": "RTX A6000",
+   "backend": "CUDA",
+   "pp512": 4913.93,
+   "tg128": 138.73,
+   "commit": "4795c91"
+  },
+  {
+   "device": "RTX 4070 Ti SUPER",
+   "backend": "CUDA",
+   "pp512": 6924.53,
+   "tg128": 132.26,
+   "commit": "9c35706"
+  },
+  {
+   "device": "RTX PRO 4000 Blackwell",
+   "backend": "CUDA",
+   "pp512": 4992.83,
+   "tg128": 131.66,
+   "commit": "7d77f07"
+  },
+  {
+   "device": "RTX A5000",
+   "backend": "CUDA",
+   "pp512": 4028.16,
+   "tg128": 130.07,
+   "commit": "e5155e6"
+  },
+  {
+   "device": "Tesla V100",
+   "backend": "CUDA",
+   "pp512": 3042.64,
+   "tg128": 129.08,
+   "commit": "51f5a45"
+  },
+  {
+   "device": "RTX 5070",
+   "backend": "CUDA",
+   "pp512": 5184.75,
+   "tg128": 127.54
+  },
+  {
+   "device": "A40",
+   "backend": "CUDA",
+   "pp512": 4609.01,
+   "tg128": 124.11,
+   "commit": "3470a5c"
+  },
+  {
+   "device": "A30",
+   "backend": "CUDA",
+   "pp512": 2767.1,
+   "tg128": 124.81,
+   "commit": "583cb83"
+  },
+  {
+   "device": "Titan V",
+   "backend": "CUDA",
+   "pp512": 2617.46,
+   "tg128": 108.79,
+   "commit": "e56abd2"
+  },
+  {
+   "device": "RTX 2080 Ti",
+   "backend": "CUDA",
+   "pp512": 2890.66,
+   "tg128": 107.51,
+   "commit": "9c35706"
+  },
+  {
+   "device": "Quadro RTX 6000",
+   "backend": "CUDA",
+   "pp512": 2751.18,
+   "tg128": 102.77,
+   "commit": "b8e09f0"
+  },
+  {
+   "device": "Quadro RTX 8000",
+   "backend": "CUDA",
+   "pp512": 2709.95,
+   "tg128": 102.68,
+   "commit": "b8e09f0"
+  },
+  {
+   "device": "RTX A4500",
+   "backend": "CUDA",
+   "pp512": 2827.2,
+   "tg128": 97.32,
+   "commit": "5cdb27e"
+  },
+  {
+   "device": "RTX 5060 Ti",
+   "backend": "CUDA",
+   "pp512": 3737.25,
+   "tg128": 90.94,
+   "commit": "89d1029"
+  },
+  {
+   "device": "RTX 2070 SUPER",
+   "backend": "CUDA",
+   "pp512": 2088.34,
+   "tg128": 88.06,
+   "commit": "bc07349"
+  },
+  {
+   "device": "RTX A4000",
+   "backend": "CUDA",
+   "pp512": 2684.06,
+   "tg128": 83.77,
+   "commit": "65349f2"
+  },
+  {
+   "device": "Titan Xp",
+   "backend": "CUDA",
+   "pp512": 1154.96,
+   "tg128": 76.08,
+   "commit": "c4510dc"
+  },
+  {
+   "device": "RTX 3060",
+   "backend": "CUDA",
+   "pp512": 2137.5,
+   "tg128": 75.57,
+   "commit": "baa9255"
+  },
+  {
+   "device": "Quadro RTX 4000",
+   "backend": "CUDA",
+   "pp512": 1536.89,
+   "tg128": 65.62,
+   "commit": "7d77f07"
+  },
+  {
+   "device": "RTX 4060 Ti",
+   "backend": "CUDA",
+   "pp512": 3394.63,
+   "tg128": 63.86,
+   "commit": "89d1029"
+  },
+  {
+   "device": "GTX 1080 Ti",
+   "backend": "CUDA",
+   "pp512": 1084.41,
+   "tg128": 62.49,
+   "commit": "9c35706"
+  },
+  {
+   "device": "RTX A4000 Ada",
+   "backend": "CUDA",
+   "pp512": 2779.77,
+   "tg128": 61.83,
+   "commit": "a74a0d6"
+  },
+  {
+   "device": "RTX 2060 SUPER",
+   "backend": "CUDA",
+   "pp512": 1420.24,
+   "tg128": 60.04,
+   "commit": "5c0eb5e"
+  },
+  {
+   "device": "Tesla P100",
+   "backend": "CUDA",
+   "pp512": 760.8,
+   "tg128": 58.35,
+   "commit": "b8372ee"
+  },
+  {
+   "device": "DGX Spark",
+   "backend": "CUDA",
+   "pp512": 3062.31,
+   "tg128": 57.21,
+   "commit": "5acd455"
+  },
+  {
+   "device": "Tesla P40",
+   "backend": "CUDA",
+   "pp512": 1007.42,
+   "tg128": 54.74,
+   "commit": "c76b420"
+  },
+  {
+   "device": "RTX 2000 Ada",
+   "backend": "CUDA",
+   "pp512": 1956.22,
+   "tg128": 50.62,
+   "commit": "756cfea"
+  },
+  {
+   "device": "Tesla T4",
+   "backend": "CUDA",
+   "pp512": 1219.06,
+   "tg128": 46.38,
+   "commit": "d32e03f"
+  },
+  {
+   "device": "RTX 4050 Laptop",
+   "backend": "CUDA",
+   "pp512": 1725.85,
+   "tg128": 43.72,
+   "commit": "d79d8f3"
+  },
+  {
+   "device": "GTX 1660",
+   "backend": "CUDA",
+   "pp512": 148.91,
+   "tg128": 41.35,
+   "commit": "9515c61"
+  },
+  {
+   "device": "Tesla M40",
+   "backend": "CUDA",
+   "pp512": 282.65,
+   "tg128": 38.04,
+   "commit": "97d5117"
+  },
+  {
+   "device": "GTX 1070 Ti",
+   "backend": "CUDA",
+   "pp512": 714.44,
+   "tg128": 37.82,
+   "commit": "79c1160"
+  },
+  {
+   "device": "Jetson AGX Orin",
+   "backend": "CUDA",
+   "pp512": 991.31,
+   "tg128": 33.58,
+   "commit": "c1b1876"
+  },
+  {
+   "device": "Tesla P4",
+   "backend": "CUDA",
+   "pp512": 514.53,
+   "tg128": 33.29,
+   "commit": "c76b420"
+  },
+  {
+   "device": "P106-100",
+   "backend": "CUDA",
+   "pp512": 406.94,
+   "tg128": 30.4,
+   "commit": "5fd160b"
+  },
+  {
+   "device": "GTX 1060",
+   "backend": "CUDA",
+   "pp512": 416.85,
+   "tg128": 27.79,
+   "commit": "5fd160b"
+  },
+  {
+   "device": "Quadro T1000",
+   "backend": "CUDA",
+   "pp512": 79.44,
+   "tg128": 27.82,
+   "commit": "f6da8cb"
+  },
+  {
+   "device": "Quadro P2000",
+   "backend": "CUDA",
+   "pp512": 309.3,
+   "tg128": 23.63,
+   "commit": "baa9255"
+  },
+  {
+   "device": "Quadro P1000",
+   "backend": "CUDA",
+   "pp512": 183.4,
+   "tg128": 13.99,
+   "commit": "1e74897"
+  },
+  {
+   "device": "Tesla K80",
+   "backend": "CUDA",
+   "pp512": 133.14,
+   "tg128": 13.8,
+   "commit": "32732f2"
+  },
+  {
+   "device": "Nvidia RTX 5090",
+   "backend": "Vulkan",
+   "pp512": 10381.64,
+   "tg128": 263.63,
+   "commit": "ca71fb9"
+  },
+  {
+   "device": "Nvidia RTX 4090",
+   "backend": "Vulkan",
+   "pp512": 9452.03,
+   "tg128": 187.97,
+   "commit": "4ae88d0"
+  },
+  {
+   "device": "Nvidia RTX 5080",
+   "backend": "Vulkan",
+   "pp512": 7444.99,
+   "tg128": 185.1,
+   "commit": "f6b533d"
+  },
+  {
+   "device": "AMD Radeon RX 7900 XTX",
+   "backend": "Vulkan",
+   "pp512": 3726.99,
+   "tg128": 182.63,
+   "commit": "304665f"
+  },
+  {
+   "device": "Nvidia RTX 3090",
+   "backend": "Vulkan",
+   "pp512": 4666.15,
+   "tg128": 164.05,
+   "commit": "d05fe1d"
+  },
+  {
+   "device": "Nvidia A100",
+   "backend": "Vulkan",
+   "pp512": 6389.86,
+   "tg128": 160.78,
+   "commit": "2257758"
+  },
+  {
+   "device": "Nvidia RTX 5090 Mobile",
+   "backend": "Vulkan",
+   "pp512": 6648.49,
+   "tg128": 154.43,
+   "commit": "e46069c"
+  },
+  {
+   "device": "Nvidia RTX 4080 Super",
+   "backend": "Vulkan",
+   "pp512": 7101.18,
+   "tg128": 147.13,
+   "commit": "81086cd"
+  },
+  {
+   "device": "AMD Radeon AI Pro R9700",
+   "backend": "Vulkan",
+   "pp512": 5609.82,
+   "tg128": 145.67,
+   "commit": "dd1ea52"
+  },
+  {
+   "device": "Nvidia RTX 3080",
+   "backend": "Vulkan",
+   "pp512": 4287.11,
+   "tg128": 139.15,
+   "commit": "7c7d6ce"
+  },
+  {
+   "device": "Nvidia RTX A5000",
+   "backend": "Vulkan",
+   "pp512": 3641.55,
+   "tg128": 139.89,
+   "commit": "4ae88d0"
+  },
+  {
+   "device": "AMD Radeon RX 9070 XT",
+   "backend": "Vulkan",
+   "pp512": 6006.16,
+   "tg128": 138.52,
+   "commit": "e5cd6e3"
+  },
+  {
+   "device": "Nvidia RTX 5070 Ti",
+   "backend": "Vulkan",
+   "pp512": 6213.63,
+   "tg128": 135.63,
+   "commit": "d13d0f6"
+  },
+  {
+   "device": "AMD Radeon RX 7900 XT",
+   "backend": "Vulkan",
+   "pp512": 3358.47,
+   "tg128": 134.04,
+   "commit": "6606b17"
+  },
+  {
+   "device": "Nvidia Tesla V100",
+   "backend": "Vulkan",
+   "pp512": 1391.39,
+   "tg128": 129.58,
+   "commit": "7d77f07"
+  },
+  {
+   "device": "Nvidia RTX 4070 Ti Super",
+   "backend": "Vulkan",
+   "pp512": 6099.18,
+   "tg128": 129.45,
+   "commit": "4ae88d0"
+  },
+  {
+   "device": "AMD Radeon RX 7800 XT",
+   "backend": "Vulkan",
+   "pp512": 2414.31,
+   "tg128": 120.86,
+   "commit": "e5cd6e3"
+  },
+  {
+   "device": "AMD Radeon RX 9070",
+   "backend": "Vulkan",
+   "pp512": 3164.1,
+   "tg128": 119.71,
+   "commit": "21c17b5"
+  },
+  {
+   "device": "AMD Radeon RX 7900 GRE",
+   "backend": "Vulkan",
+   "pp512": 2336.31,
+   "tg128": 116.11,
+   "commit": "4b2a477"
+  },
+  {
+   "device": "Apple M3 Ultra",
+   "backend": "Vulkan",
+   "pp512": 1116.83,
+   "tg128": 115.54,
+   "commit": "2d451c8"
+  },
+  {
+   "device": "Intel Arc Pro B70",
+   "backend": "Vulkan",
+   "pp512": 4724.21,
+   "tg128": 113.59,
+   "commit": "620d222"
+  },
+  {
+   "device": "Nvidia A30",
+   "backend": "Vulkan",
+   "pp512": 3290.7,
+   "tg128": 111.48,
+   "commit": "583cb83"
+  },
+  {
+   "device": "Nvidia RTX 4070 Ti",
+   "backend": "Vulkan",
+   "pp512": 4981.44,
+   "tg128": 110.53,
+   "commit": "516a4ca"
+  },
+  {
+   "device": "Nvidia RTX 4070 Super",
+   "backend": "Vulkan",
+   "pp512": 4608.2,
+   "tg128": 108.74,
+   "commit": "c945aaa"
+  },
+  {
+   "device": "AMD Radeon Instinct MI50",
+   "backend": "Vulkan",
+   "pp512": 1119.55,
+   "tg128": 108.51,
+   "commit": "3af34b9"
+  },
+  {
+   "device": "AMD Radeon RX 6900 XT",
+   "backend": "Vulkan",
+   "pp512": 1901.2,
+   "tg128": 108.0,
+   "commit": "a972fae"
+  },
+  {
+   "device": "AMD Radeon Pro VII",
+   "backend": "Vulkan",
+   "pp512": 912.47,
+   "tg128": 106.03
+  },
+  {
+   "device": "Nvidia Titan V",
+   "backend": "Vulkan",
+   "pp512": 796.29,
+   "tg128": 105.06,
+   "commit": "e56abd2"
+  },
+  {
+   "device": "AMD Radeon RX 6800",
+   "backend": "Vulkan",
+   "pp512": 1593.97,
+   "tg128": 101.47,
+   "commit": "f1cee99"
+  },
+  {
+   "device": "AMD Radeon VII",
+   "backend": "Vulkan",
+   "pp512": 1059.14,
+   "tg128": 101.19,
+   "commit": "77d6ae4"
+  },
+  {
+   "device": "AMD Radeon RX 6800 XT",
+   "backend": "Vulkan",
+   "pp512": 1752.92,
+   "tg128": 100.32
+  },
+  {
+   "device": "Nvidia RTX 2080 Ti",
+   "backend": "Vulkan",
+   "pp512": 1888.24,
+   "tg128": 97.58
+  },
+  {
+   "device": "AMD Radeon Pro W6800X Duo",
+   "backend": "Vulkan",
+   "pp512": 687.71,
+   "tg128": 94.82
+  },
+  {
+   "device": "Nvidia RTX 5060 Ti",
+   "backend": "Vulkan",
+   "pp512": 3460.92,
+   "tg128": 93.51,
+   "commit": "89f10ba"
+  },
+  {
+   "device": "Nvidia RTX 4070",
+   "backend": "Vulkan",
+   "pp512": 3179.37,
+   "tg128": 92.29,
+   "commit": "9a48399"
+  },
+  {
+   "device": "Nvidia RTX 3060 Ti",
+   "backend": "Vulkan",
+   "pp512": 2361.43,
+   "tg128": 86.74,
+   "commit": "b42c7fa"
+  },
+  {
+   "device": "AMD Radeon Pro W6800X",
+   "backend": "Vulkan",
+   "pp512": 510.8,
+   "tg128": 86.47,
+   "commit": "13b4548"
+  },
+  {
+   "device": "AMD Radeon RX 6700 XT",
+   "backend": "Vulkan",
+   "pp512": 1247.24,
+   "tg128": 84.21,
+   "commit": "b1b770d"
+  },
+  {
+   "device": "AMD Radeon RX 6750 XT",
+   "backend": "Vulkan",
+   "pp512": 1040.58,
+   "tg128": 81.98,
+   "commit": "228f34c"
+  },
+  {
+   "device": "AMD Radeon Pro V620",
+   "backend": "Vulkan",
+   "pp512": 1595.32,
+   "tg128": 81.78,
+   "commit": "03d4698"
+  },
+  {
+   "device": "Nvidia RTX 3070",
+   "backend": "Vulkan",
+   "pp512": 2113.02,
+   "tg128": 78.71,
+   "commit": "1b8fb81"
+  },
+  {
+   "device": "AMD Radeon Instinct MI60",
+   "backend": "Vulkan",
+   "pp512": 369.26,
+   "tg128": 78.16,
+   "commit": "504af20"
+  },
+  {
+   "device": "Nvidia RTX 3060",
+   "backend": "Vulkan",
+   "pp512": 1815.7,
+   "tg128": 75.94,
+   "commit": "92c0b38"
+  },
+  {
+   "device": "Apple M4 Max",
+   "backend": "Vulkan",
+   "pp512": 724.77,
+   "tg128": 75.02
+  },
+  {
+   "device": "Nvidia Tesla T10",
+   "backend": "Vulkan",
+   "pp512": 1692.7,
+   "tg128": 75.01,
+   "commit": "7f76692"
+  },
+  {
+   "device": "Nvidia RTX A4000",
+   "backend": "Vulkan",
+   "pp512": 2248.14,
+   "tg128": 73.74,
+   "commit": "f5245b5"
+  },
+  {
+   "device": "AMD Radeon RX 9060 XT",
+   "backend": "Vulkan",
+   "pp512": 2844.8,
+   "tg128": 71.07,
+   "commit": "f1cee99"
+  },
+  {
+   "device": "AMD Radeon RX 5700 XT",
+   "backend": "Vulkan",
+   "pp512": 529.69,
+   "tg128": 70.73,
+   "commit": "4fdbc1e"
+  },
+  {
+   "device": "Intel Arc B580",
+   "backend": "Vulkan",
+   "pp512": 620.94,
+   "tg128": 70.14,
+   "commit": "7f76692"
+  },
+  {
+   "device": "AMD Radeon Pro V540",
+   "backend": "Vulkan",
+   "pp512": 583.88,
+   "tg128": 69.64,
+   "commit": "9da3dcd"
+  },
+  {
+   "device": "AMD Radeon Pro W5700",
+   "backend": "Vulkan",
+   "pp512": 449.85,
+   "tg128": 68.55,
+   "commit": "23bc779"
+  },
+  {
+   "device": "Nvidia GTX 1080 Ti",
+   "backend": "Vulkan",
+   "pp512": 585.54,
+   "tg128": 67.75
+  },
+  {
+   "device": "Intel Arc Pro B60",
+   "backend": "Vulkan",
+   "pp512": 729.87,
+   "tg128": 65.25,
+   "commit": "45b6604"
+  },
+  {
+   "device": "Nvidia RTX 2070 Super",
+   "backend": "Vulkan",
+   "pp512": 1199.13,
+   "tg128": 64.64,
+   "commit": "b7552cf"
+  },
+  {
+   "device": "Nvidia RTX 3070 Mobile",
+   "backend": "Vulkan",
+   "pp512": 1689.4,
+   "tg128": 63.64,
+   "commit": "ceff6bb"
+  },
+  {
+   "device": "AMD Radeon RX Vega 64",
+   "backend": "Vulkan",
+   "pp512": 575.06,
+   "tg128": 63.43,
+   "commit": "5dcb711"
+  },
+  {
+   "device": "Nvidia Tesla P100",
+   "backend": "Vulkan",
+   "pp512": 678.14,
+   "tg128": 63.16,
+   "commit": "eec1e33"
+  },
+  {
+   "device": "Nvidia P102-100",
+   "backend": "Vulkan",
+   "pp512": 510.62,
+   "tg128": 62.83
+  },
+  {
+   "device": "AMD BC-250",
+   "backend": "Vulkan",
+   "pp512": 370.66,
+   "tg128": 62.32,
+   "commit": "5886f4f"
+  },
+  {
+   "device": "AMD Radeon RX 6650 XT",
+   "backend": "Vulkan",
+   "pp512": 1029.52,
+   "tg128": 62.14,
+   "commit": "dbb852b"
+  },
+  {
+   "device": "Nvidia RTX 4060 Mobile",
+   "backend": "Vulkan",
+   "pp512": 2135.66,
+   "tg128": 59.53,
+   "commit": "a5c07dc"
+  },
+  {
+   "device": "Nvidia Tesla P40",
+   "backend": "Vulkan",
+   "pp512": 488.06,
+   "tg128": 59.36
+  },
+  {
+   "device": "Nvidia GB10",
+   "backend": "Vulkan",
+   "pp512": 2789.51,
+   "tg128": 58.51,
+   "commit": "657e011"
+  },
+  {
+   "device": "AMD Radeon RX 7600",
+   "backend": "Vulkan",
+   "pp512": 1167.2,
+   "tg128": 58.03,
+   "commit": "91f8c9c"
+  },
+  {
+   "device": "Nvidia GTX 1660 Ti Mobile",
+   "backend": "Vulkan",
+   "pp512": 511.67,
+   "tg128": 56.6,
+   "commit": "b43556e"
+  },
+  {
+   "device": "AMD Radeon Instinct MI25",
+   "backend": "Vulkan",
+   "pp512": 439.42,
+   "tg128": 54.69,
+   "commit": "2739a71"
+  },
+  {
+   "device": "AMD Radeon RX 6600 XT",
+   "backend": "Vulkan",
+   "pp512": 574.65,
+   "tg128": 53.92,
+   "commit": "091592d"
+  },
+  {
+   "device": "AMD Radeon RX 7600 XT",
+   "backend": "Vulkan",
+   "pp512": 840.85,
+   "tg128": 53.02,
+   "commit": "01d8eaa"
+  },
+  {
+   "device": "Intel Arc A770",
+   "backend": "Vulkan",
+   "pp512": 1073.85,
+   "tg128": 52.56,
+   "commit": "a69d54f"
+  },
+  {
+   "device": "AMD FirePro S9300 x2",
+   "backend": "Vulkan",
+   "pp512": 247.26,
+   "tg128": 51.86,
+   "commit": "eec1e33"
+  },
+  {
+   "device": "AMD Ryzen Al Max+ 300 Series",
+   "backend": "Vulkan",
+   "pp512": 1487.08,
+   "tg128": 51.81,
+   "commit": "fb4b273"
+  },
+  {
+   "device": "AMD Radeon RX 6600",
+   "backend": "Vulkan",
+   "pp512": 758.5,
+   "tg128": 50.57,
+   "commit": "86a9c79"
+  },
+  {
+   "device": "AMD Radeon RX Vega 56",
+   "backend": "Vulkan",
+   "pp512": 439.87,
+   "tg128": 50.23,
+   "commit": "92c0b38"
+  },
+  {
+   "device": "Intel Arc B570",
+   "backend": "Vulkan",
+   "pp512": 913.95,
+   "tg128": 49.64,
+   "commit": "7f76692"
+  },
+  {
+   "device": "Nvidia RTX 3060 Mobile",
+   "backend": "Vulkan",
+   "pp512": 1059.76,
+   "tg128": 49.03,
+   "commit": "dbb3a47"
+  },
+  {
+   "device": "AMD Radeon RX 6800M",
+   "backend": "Vulkan",
+   "pp512": 861.99,
+   "tg128": 48.71,
+   "commit": "8e6f8bc"
+  },
+  {
+   "device": "AMD Radeon RX 6600M",
+   "backend": "Vulkan",
+   "pp512": 605.59,
+   "tg128": 48.21,
+   "commit": "fe5b78c"
+  },
+  {
+   "device": "Intel Arc A770M",
+   "backend": "Vulkan",
+   "pp512": 901.73,
+   "tg128": 47.81,
+   "commit": "2924a0e"
+  },
+  {
+   "device": "Intel Arc Pro B50",
+   "backend": "Vulkan",
+   "pp512": 1186.45,
+   "tg128": 46.3,
+   "commit": "aa46bda"
+  },
+  {
+   "device": "Nvidia P104-100",
+   "backend": "Vulkan",
+   "pp512": 311.9,
+   "tg128": 46.18,
+   "commit": "eec1e33"
+  },
+  {
+   "device": "Nvidia RTX A2000",
+   "backend": "Vulkan",
+   "pp512": 1245.19,
+   "tg128": 45.52,
+   "commit": "b1afcab"
+  },
+  {
+   "device": "AMD Radeon RX 7600M XT",
+   "backend": "Vulkan",
+   "pp512": 459.39,
+   "tg128": 45.28
+  },
+  {
+   "device": "AMD Radeon Pro V340",
+   "backend": "Vulkan",
+   "pp512": 375.41,
+   "tg128": 45.16,
+   "commit": "9da3dcd"
+  },
+  {
+   "device": "Nvidia GTX 1070 Ti",
+   "backend": "Vulkan",
+   "pp512": 297.5,
+   "tg128": 42.86,
+   "commit": "860a9e4"
+  },
+  {
+   "device": "Intel Arc A750",
+   "backend": "Vulkan",
+   "pp512": 1075.94,
+   "tg128": 42.66,
+   "commit": "c1b1876"
+  },
+  {
+   "device": "Nvidia RTX 4050 Mobile",
+   "backend": "Vulkan",
+   "pp512": 1154.28,
+   "tg128": 41.89,
+   "commit": "d79d8f3"
+  },
+  {
+   "device": "Nvidia GTX 1070",
+   "backend": "Vulkan",
+   "pp512": 321.57,
+   "tg128": 41.48,
+   "commit": "eec1e33"
+  },
+  {
+   "device": "AMD Radeon RX 470",
+   "backend": "Vulkan",
+   "pp512": 207.16,
+   "tg128": 40.11,
+   "commit": "32e41fa"
+  },
+  {
+   "device": "Nvidia Tesla M40",
+   "backend": "Vulkan",
+   "pp512": 92.48,
+   "tg128": 39.35,
+   "commit": "b8372ee"
+  },
+  {
+   "device": "AMD Radeon RX 580",
+   "backend": "Vulkan",
+   "pp512": 258.03,
+   "tg128": 39.32,
+   "commit": "de4c07f"
+  },
+  {
+   "device": "AMD Radeon RX 570",
+   "backend": "Vulkan",
+   "pp512": 226.11,
+   "tg128": 37.44,
+   "commit": "e583f3b"
+  },
+  {
+   "device": "AMD Radeon Pro W5500",
+   "backend": "Vulkan",
+   "pp512": 315.39,
+   "tg128": 36.82,
+   "commit": "860a9e4"
+  },
+  {
+   "device": "AMD Radeon RX 480",
+   "backend": "Vulkan",
+   "pp512": 248.66,
+   "tg128": 34.71,
+   "commit": "3b15924"
+  },
+  {
+   "device": "Apple M2 Ultra",
+   "backend": "Vulkan",
+   "pp512": 205.98,
+   "tg128": 34.34,
+   "commit": "dbb852b"
+  },
+  {
+   "device": "Nvidia GTX 980",
+   "backend": "Vulkan",
+   "pp512": 186.24,
+   "tg128": 33.9,
+   "commit": "860a9e4"
+  },
+  {
+   "device": "Nvidia P106-100",
+   "backend": "Vulkan",
+   "pp512": 183.78,
+   "tg128": 29.77,
+   "commit": "23bc779"
+  },
+  {
+   "device": "AMD FirePro W8100",
+   "backend": "Vulkan",
+   "pp512": 155.22,
+   "tg128": 29.52,
+   "commit": "4536363"
+  },
+  {
+   "device": "Nvidia Tesla P4",
+   "backend": "Vulkan",
+   "pp512": 265.54,
+   "tg128": 28.03,
+   "commit": "24d2ee0"
+  },
+  {
+   "device": "AMD Radeon RX 6500 XT",
+   "backend": "Vulkan",
+   "pp512": 255.25,
+   "tg128": 27.81
+  },
+  {
+   "device": "Apple M3",
+   "backend": "Vulkan",
+   "pp512": 263.7,
+   "tg128": 26.39
+  },
+  {
+   "device": "AMD FirePro S10000",
+   "backend": "Vulkan",
+   "pp512": 94.78,
+   "tg128": 25.32,
+   "commit": "914a82d"
+  },
+  {
+   "device": "Intel Core Ultra 300 Series",
+   "backend": "Vulkan",
+   "pp512": 1380.07,
+   "tg128": 24.45,
+   "commit": "481c65f"
+  },
+  {
+   "device": "Intel Core Ultra 200 Series",
+   "backend": "Vulkan",
+   "pp512": 864.99,
+   "tg128": 24.37,
+   "commit": "4a89937"
+  },
+  {
+   "device": "Nvidia Quadro P2000",
+   "backend": "Vulkan",
+   "pp512": 169.55,
+   "tg128": 23.05,
+   "commit": "63f8fe0"
+  },
+  {
+   "device": "AMD Ryzen AI 300 Series",
+   "backend": "Vulkan",
+   "pp512": 479.07,
+   "tg128": 22.41
+  },
+  {
+   "device": "AMD Ryzen 6000 Series",
+   "backend": "Vulkan",
+   "pp512": 240.89,
+   "tg128": 21.26,
+   "commit": "ee09828"
+  },
+  {
+   "device": "Apple M2 Pro",
+   "backend": "Vulkan",
+   "pp512": 62.7,
+   "tg128": 20.95,
+   "commit": "1fe0029"
+  },
+  {
+   "device": "Nvidia GTX 1050 Ti",
+   "backend": "Vulkan",
+   "pp512": 136.42,
+   "tg128": 20.96,
+   "commit": "2f0c2db"
+  },
+  {
+   "device": "AMD Ryzen 7000 Series",
+   "backend": "Vulkan",
+   "pp512": 281.62,
+   "tg128": 19.91
+  },
+  {
+   "device": "AMD Ryzen 8000 Series",
+   "backend": "Vulkan",
+   "pp512": 267.27,
+   "tg128": 19.81,
+   "commit": "1e9d771"
+  },
+  {
+   "device": "AMD Ryzen Z1 Extreme",
+   "backend": "Vulkan",
+   "pp512": 199.36,
+   "tg128": 18.77,
+   "commit": "53ff6b9"
+  },
+  {
+   "device": "AMD Ryzen AI 400 Series",
+   "backend": "Vulkan",
+   "pp512": 131.33,
+   "tg128": 17.66,
+   "commit": "cb26014"
+  },
+  {
+   "device": "AMD Steam Deck",
+   "backend": "Vulkan",
+   "pp512": 144.31,
+   "tg128": 17.52,
+   "commit": "48d22e2"
+  },
+  {
+   "device": "AMD FirePro D700",
+   "backend": "Vulkan",
+   "pp512": 69.95,
+   "tg128": 16.62,
+   "commit": "d3bd719"
+  },
+  {
+   "device": "AMD Radeon Pro WX 4100",
+   "backend": "Vulkan",
+   "pp512": 78.79,
+   "tg128": 16.05,
+   "commit": "860a9e4"
+  },
+  {
+   "device": "Apple M2",
+   "backend": "Vulkan",
+   "pp512": 50.79,
+   "tg128": 13.5,
+   "commit": "8c0d6bb"
+  },
+  {
+   "device": "Apple M1",
+   "backend": "Vulkan",
+   "pp512": 38.29,
+   "tg128": 12.47,
+   "commit": "2370665"
+  },
+  {
+   "device": "AMD Ryzen 5000 Series",
+   "backend": "Vulkan",
+   "pp512": 90.55,
+   "tg128": 10.98,
+   "commit": "d84635b"
+  },
+  {
+   "device": "Intel Core 11000 Series",
+   "backend": "Vulkan",
+   "pp512": 187.2,
+   "tg128": 10.39,
+   "commit": "abb9f3c"
+  },
+  {
+   "device": "AMD Radeon RX 550",
+   "backend": "Vulkan",
+   "pp512": 52.66,
+   "tg128": 10.2
+  },
+  {
+   "device": "Intel Core 12000 Series",
+   "backend": "Vulkan",
+   "pp512": 195.48,
+   "tg128": 9.88,
+   "commit": "2924a0e"
+  },
+  {
+   "device": "AMD Ryzen 4000 Series",
+   "backend": "Vulkan",
+   "pp512": 103.87,
+   "tg128": 9.63,
+   "commit": "4b385bf"
+  },
+  {
+   "device": "Nvidia Tesla K80",
+   "backend": "Vulkan",
+   "pp512": 89.46,
+   "tg128": 9.39,
+   "commit": "5d46bab"
+  },
+  {
+   "device": "Nvidia Tesla K40",
+   "backend": "Vulkan",
+   "pp512": 64.37,
+   "tg128": 9.3,
+   "commit": "eec1e33"
+  },
+  {
+   "device": "MediaTek Dimensity 9400",
+   "backend": "Vulkan",
+   "pp512": 38.36,
+   "tg128": 8.92
+  },
+  {
+   "device": "Intel Core Ultra 100 Series",
+   "backend": "Vulkan",
+   "pp512": 185.51,
+   "tg128": 8.21,
+   "commit": "1d72c84"
+  },
+  {
+   "device": "AMD Ryzen 3000 Series",
+   "backend": "Vulkan",
+   "pp512": 48.63,
+   "tg128": 8.49,
+   "commit": "1fe0029"
+  },
+  {
+   "device": "Intel Core 1000 Series",
+   "backend": "Vulkan",
+   "pp512": 25.58,
+   "tg128": 4.25
+  },
+  {
+   "device": "Intel Core 8000 Series",
+   "backend": "Vulkan",
+   "pp512": 25.43,
+   "tg128": 3.35,
+   "commit": "c4df49a"
+  },
+  {
+   "device": "Intel N150",
+   "backend": "Vulkan",
+   "pp512": 28.84,
+   "tg128": 2.93,
+   "commit": "4f63cd7"
+  },
+  {
+   "device": "CIX CD8180",
+   "backend": "Vulkan",
+   "pp512": 2.8,
+   "tg128": 5.51,
+   "commit": "4dca015"
+  },
+  {
+   "device": "Apple M1",
+   "backend": "Metal",
+   "gpu_cores": 7,
+   "pp512": 107.81,
+   "tg128": 14.19,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1",
+   "backend": "Metal",
+   "gpu_cores": 8,
+   "pp512": 117.96,
+   "tg128": 14.15,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Pro",
+   "backend": "Metal",
+   "gpu_cores": 14,
+   "pp512": 232.55,
+   "tg128": 35.52,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Pro",
+   "backend": "Metal",
+   "gpu_cores": 16,
+   "pp512": 266.25,
+   "tg128": 36.41,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Max",
+   "backend": "Metal",
+   "gpu_cores": 24,
+   "pp512": 400.26,
+   "tg128": 54.61,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Max",
+   "backend": "Metal",
+   "gpu_cores": 32,
+   "pp512": 530.06,
+   "tg128": 61.19,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 48,
+   "pp512": 772.24,
+   "tg128": 74.93,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M1 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 64,
+   "pp512": 1030.04,
+   "tg128": 83.73,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2",
+   "backend": "Metal",
+   "gpu_cores": 8,
+   "pp512": 145.91,
+   "tg128": 21.7,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2",
+   "backend": "Metal",
+   "gpu_cores": 10,
+   "pp512": 179.57,
+   "tg128": 21.91,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Pro",
+   "backend": "Metal",
+   "gpu_cores": 16,
+   "pp512": 294.24,
+   "tg128": 37.87,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Pro",
+   "backend": "Metal",
+   "gpu_cores": 19,
+   "pp512": 341.19,
+   "tg128": 38.86,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Max",
+   "backend": "Metal",
+   "gpu_cores": 30,
+   "pp512": 537.6,
+   "tg128": 60.99,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Max",
+   "backend": "Metal",
+   "gpu_cores": 38,
+   "pp512": 671.31,
+   "tg128": 65.95,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 60,
+   "pp512": 1013.81,
+   "tg128": 88.64,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M2 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 76,
+   "pp512": 1238.48,
+   "tg128": 94.27,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3",
+   "backend": "Metal",
+   "gpu_cores": 10,
+   "pp512": 186.75,
+   "tg128": 21.34,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Pro",
+   "backend": "Metal",
+   "gpu_cores": 14,
+   "pp512": 269.49,
+   "tg128": 30.65,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Pro",
+   "backend": "Metal",
+   "gpu_cores": 18,
+   "pp512": 341.67,
+   "tg128": 30.74,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Max",
+   "backend": "Metal",
+   "gpu_cores": 30,
+   "pp512": 567.59,
+   "tg128": 56.58,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Max",
+   "backend": "Metal",
+   "gpu_cores": 40,
+   "pp512": 759.7,
+   "tg128": 66.31,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 60,
+   "pp512": 1073.09,
+   "tg128": 88.4,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M3 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 80,
+   "pp512": 1471.24,
+   "tg128": 92.14,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M4",
+   "backend": "Metal",
+   "gpu_cores": 10,
+   "pp512": 221.29,
+   "tg128": 24.11,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M4 Pro",
+   "backend": "Metal",
+   "gpu_cores": 16,
+   "pp512": 364.06,
+   "tg128": 49.64,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M4 Pro",
+   "backend": "Metal",
+   "gpu_cores": 20,
+   "pp512": 439.78,
+   "tg128": 50.74,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M4 Max",
+   "backend": "Metal",
+   "gpu_cores": 32,
+   "pp512": 713.93,
+   "tg128": 69.95,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M4 Max",
+   "backend": "Metal",
+   "gpu_cores": 40,
+   "pp512": 885.68,
+   "tg128": 83.06,
+   "commit": "8e672ef"
+  },
+  {
+   "device": "Apple M5",
+   "backend": "Metal",
+   "gpu_cores": 10,
+   "pp512": 722.79,
+   "tg128": 31.88,
+   "commit": "c1d0e7a"
+  },
+  {
+   "device": "Apple M5 Pro",
+   "backend": "Metal",
+   "gpu_cores": 16,
+   "pp512": 1340.44,
+   "tg128": 67.59,
+   "commit": "60081bb"
+  },
+  {
+   "device": "Apple M5 Pro",
+   "backend": "Metal",
+   "gpu_cores": 20,
+   "pp512": 1620.64,
+   "tg128": 66.33,
+   "commit": "c1d0e7a"
+  },
+  {
+   "device": "Apple M5 Max",
+   "backend": "Metal",
+   "gpu_cores": 40,
+   "pp512": 3219.99,
+   "tg128": 119.92,
+   "commit": "c1d0e7a"
+  },
+  {
+   "device": "Apple M5 Ultra",
+   "backend": "Metal",
+   "gpu_cores": 80,
+   "pp512": 4944.66,
+   "tg128": 179.1,
+   "commit": "c1d0e7a"
+  },
+  {
+   "device": "Apple M6",
+   "backend": "Metal",
+   "gpu_cores": 12,
+   "pp512": 988.93,
+   "tg128": 35.74,
+   "commit": "c1d0e7a"
+  }
+ ]
+}

@@ -396,7 +396,8 @@ def test_without_a_machine_in_the_profile_public_prices_decide_whether_owning_pa
     w = decide(s, cost=300.)[0]                 # 40 requests in one hour of work: a rented GPU for an hour costs cents
     assert w["verdict"] == "own (rent a machine)" and w["machine"]["cheapest"]["kind"] == "rent"
     assert w["machine"]["covered_cost"] == 300.0
-    assert any(r.startswith("  Rent ") for r in w["reasons"]) and any("Speed is not checked" in r for r in w["reasons"])
+    assert any(r.startswith("  Rent ") for r in w["reasons"]) and not any("Speed is not checked" in r for r in w["reasons"])
+    assert w["speed"]["device"] == "RTX A5000" and any(r.startswith("Speed on one RTX A5000") for r in w["reasons"])
     text = " ".join(" ".join(advisor_report.plain_summary(dict(own_or_frontier=dict(workflows=[w], summary="", frontier_reference="",
                                                                                      basis="")))).split())
     assert "yourself for this work, on a rented machine that holds it" in text and "against about $300 for this work now" in text

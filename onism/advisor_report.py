@@ -5,7 +5,7 @@ import textwrap
 from decimal import Decimal, ROUND_HALF_UP
 from html import escape
 
-from . import advisor_confidence, advisor_machines
+from . import advisor_confidence, advisor_machines, advisor_speed
 
 
 def short_span(report):
@@ -666,8 +666,15 @@ def plain_summary(report):
     verdicts = [x["verdict"].split(" (")[0] for x in d["workflows"]]
     main = d["workflows"][0]
     pl = main.get("plain") or ((main.get("parts") or [{}])[0].get("plain")) or {}
-    off = main.get("offload") or {}
-    owns = main["verdict"].startswith(("own", "split"))
+    # Agent jobs that hand work to subagents are judged in parts: the planner can take a helper while its subagents' work
+    # is owned. The headline then follows the planner's mix and names the owned part after it.
+    parts = main.get("parts") or []
+    mixed = next((x for x in parts if x["verdict"].startswith("hybrid") and x.get("offload")), None)
+    owned_parts = [x for x in parts if x["verdict"].startswith(("own", "split"))] if mixed else []
+    off = main.get("offload") or (mixed or {}).get("offload") or {}
+    if mixed:
+        pl = mixed.get("plain") or pl
+    owns = main["verdict"].startswith(("own", "split")) and not mixed
     mix = off if not owns and off.get("too_small") is None and (off.get("drives_verdict") or (
         (off.get("owned_choice") or {}).get("model") and off.get("saved_share"))) else None
     bill = main.get("billing") or {}
@@ -740,6 +747,10 @@ def plain_summary(report):
         if trial:
             out.append("Keep what you use for " + ", ".join(PLAIN_NAMES.get(t, t) for t in trial) + " for now. A model you run "
                        "yourself could take it, but public tests cannot settle that yet.")
+    for x in owned_parts:
+        what = "The work it hands to helper agents" if x["workflow"] == "subagents" else "Its planning"
+        out.append(f"{what} could also run on {_own_models(x)}, a model you run yourself{_own_where(x)} "
+                   f"(it covers {x.get('covered_share', 0):.0%} of those requests).")
     sure = advisor_confidence.line(main.get("confidence"))
     if sure:
         out += ["", sure]
@@ -784,8 +795,10 @@ def plain_summary(report):
                 + (f"; the work it covers costs you about ${machine['covered_cost']:,.0f} per 30 days now"
                    if machine.get("covered_cost") is not None else "")
                 + ":" if best else "Machines that hold it, at public prices:")
-        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine)))
-    hybrid = main.get("offload") or {}
+        reasons.append(head + "".join("\n        " + x for x in advisor_machines.words(machine, speed=bool(main.get("speed")))))
+    if main["verdict"].startswith(("own", "split")) and main.get("speed"):
+        reasons.extend(advisor_speed.words(main["speed"]))
+    hybrid = off
     if not mix and hybrid.get("verdict") in ("hybrid", "hybrid (rent a machine)", "hybrid (buy a machine)", "measure first") and hybrid.get("saved_share"):
         low, high = hybrid["saved_share"]
         model = (f" ({_short(hybrid['model'])} fits the computer Onism ran on)" if hybrid.get("model") and hybrid.get("fits_here", True)

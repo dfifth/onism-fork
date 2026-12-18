@@ -11,3 +11,4 @@
 - [Limitations](reference/ADVISOR-LIMITATIONS.md): known gaps.
 - [Checked on other people's sessions](reference/PUBLIC-CHECK.md): seven public datasets of real agent sessions.
 - [Checked on real users and outcomes](reference/PUBLIC-USERS.md): one answer per person in two public traces, and the quality bars against merged pull requests.
+- [Code map](reference/CODE-MAP.md): where things are, and where to make a first change.
