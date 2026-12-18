@@ -566,6 +566,35 @@ def open_items(report):
     return out
 
 
+def verify_items(report):
+    """Every "run your own model" answer made from public tests, with the check that would confirm it: [(workflow, test)]."""
+    d = report.get("own_or_frontier") or {}
+    out = []
+    for w in d.get("workflows") or ():
+        for part in w.get("parts") or [w]:
+            if part.get("verify"):
+                out.append((w["workflow"] if not w.get("parts") else f"{w['workflow']} ({part['workflow']})", part["verify"]))
+    return out
+
+
+def verify_lines(report):
+    """Before you switch: the commands that measure the switch on your own requests. Shown whenever the answer says to
+    move work to your own model and nothing measured it yet."""
+    items = verify_items(report)
+    if not items:
+        return []
+    where = {"here": "These run the model on this computer, show a preview first and send nothing elsewhere:",
+             "rent": "The model does not fit this computer: run these on a rented machine that holds it (an hour is "
+                     "enough). They show a preview first:",
+             "buy": "The model does not fit this computer: before buying one, run these on a rented machine that holds "
+                    "it (an hour is enough). They show a preview first:"}
+    out = ["", "Before you switch, check it on your own requests. " + where[items[0][1].get("where", "here")]]
+    for _, t in items[:2]:
+        out += ["      " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
+        out.append(f"    Result: {t['flips']}.")
+    return out
+
+
 def settle_lines(report):
     """What would settle each open part, in one short line each: the public score that is missing and what it would change.
     `--next` gives the full detail and the optional test on your own requests."""
@@ -754,6 +783,7 @@ def plain_summary(report):
     sure = advisor_confidence.line(main.get("confidence"))
     if sure:
         out += ["", sure]
+    out += verify_lines(report)
     if mix:
         out += ["", "Your plan, from your logs:"] + [f"  {i}. {x}" for i, x in enumerate(_mix_plan(report, main, pl, mix), 1)]
     out += ["", "Why:" if not mix else "What Onism looked at:"]

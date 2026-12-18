@@ -358,8 +358,8 @@ def with_paths(report, paths):
     logs = " ".join(shlex.quote(str(p) if not str(p).startswith("-") else f"./{p}") for p in paths)   # never read as an option
     ledger = any((Path(p) / advisor_ledger.KEY).is_file() for p in paths)
     shown = copy.deepcopy(report)
-    for _, item in advisor_report.open_items(shown):
-        test = item.get("test")
+    tests = [item.get("test") for _, item in advisor_report.open_items(shown)] + [t for _, t in advisor_report.verify_items(shown)]
+    for test in tests:
         for key in ("command", "then"):
             if test and isinstance(test.get(key), str):
                 text = re.sub(r"(?<=^onism )((?:check-quality|analyze) )LOGS\b", lambda m: m.group(1) + logs, test[key])

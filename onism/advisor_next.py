@@ -40,12 +40,24 @@ def _find(path):
     return report
 
 
+def verify_lines(report):
+    """The check that measures each "run your own model" answer before anything changes."""
+    out = []
+    for name, t in advisor_report.verify_items(report):
+        out += ["", f"Before you switch {name}: check {t['task']} on your own requests (it runs a model, and shows a preview first):"]
+        out += ["     " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
+        out.append(f"   Result: {t['flips']}.")
+    return out
+
+
 def lines(report):
     items = advisor_report.open_items(report)
     out = ["ONISM NEXT", "", "The answer: " + str(report.get("answer") or "")]
     if not items:
         if report.get("stats", {}).get("requests") == 0:
             out += ["", "Add a history with individual requests to check which tasks could move."]
+        elif advisor_report.verify_items(report):
+            out += verify_lines(report)
         else:
             out += ["", "Nothing is left open in the routing checks. Verify quality and cost on your own work before switching."]
         return out
@@ -64,7 +76,7 @@ def lines(report):
             out.append("   Or settle it now on your own requests (optional; it runs a model, and shows a preview first):")
             out += ["     " + c for c in (t.get("pull"), t["command"], t["then"]) if c]
             out.append(f"   Result: {t['flips']}.{build}")
-    return out
+    return out + verify_lines(report)
 
 
 def run(args):

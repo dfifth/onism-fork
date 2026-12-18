@@ -919,6 +919,28 @@ def _pull(bench, model):
     return dict(pull=f"ollama pull {tag}", **({"build": source} if source else {})) if tag else {}
 
 
+def _verify(bench, w, p):
+    """The check on your own requests that confirms an own or split verdict made from public tests, or None.
+
+    Public scores transfer poorly to one person's work (docs/reference/ADVISOR-LIMITATIONS.md), so an answer that says
+    "run your own model" always comes with the command that measures it before anything changes. A verdict a check on
+    your own requests already decided needs none."""
+    if w.get("verdict", "").split(" ")[0] not in ("own", "split") or (w.get("plain") or {}).get("measured"):
+        return None
+    tasks = w.get("tasks") or {}
+    if not tasks:
+        return None
+    task = (w.get("plain") or {}).get("task")
+    task = task if task in tasks else sorted(tasks)[0]
+    model, bar = tasks[task], p.get("minimum_success", DEFAULT_SUCCESS)
+    where = "rent" if "(rent" in w["verdict"] else "buy" if "(buy" in w["verdict"] else "here"
+    return dict(model=model, task=task, bar=bar, where=where, **_pull(bench, model),
+                command=f"onism check-quality LOGS --candidate {_tag(bench, model)} --catalog-id {model} --out quality",
+                then="onism analyze LOGS --validation quality/validation.json",
+                flips=f"if {_short_id(model)} succeeds on at least {bar:.0%} of your {task} requests (95% lower bound), "
+                      "the switch is measured; if not, keep your current model for them")
+
+
 def _write_price(spec):
     """USD per million tokens written to the cache: the listed write price, else the input price (providers without a
     separate write price bill a cache write as input)."""
@@ -1363,6 +1385,10 @@ def decide(calls, session_ids, rows, snapshot, table, p, days, workflow_costs, c
     out.sort(key=lambda d: (d["share_of_cost"] or 0, d["requests"]), reverse=True)
     for item in out:
         item["confidence"] = advisor_confidence.assess(item)
+        for part in item.get("parts") or [item]:
+            check = _verify(bench, part, p)
+            if check:
+                part["verify"] = check
     owns = [d["workflow"] for d in out if d["verdict"].split(" ")[0] in ("own", "split")]
     mixes = [d["workflow"] for d in out if d["verdict"].startswith("hybrid")]
     trials = [d["workflow"] for d in out if d["verdict"] == "measure first"]
