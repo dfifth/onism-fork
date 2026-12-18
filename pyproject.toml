@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "onism"
-version = "0.5.1"
+version = "0.6.0"
 description = "Should this AI work run locally? Reads your AI history offline and recommends, per kind of work, keeping a paid model, running your own, or a mix."
 readme = "README.md"
 license = "MIT"
