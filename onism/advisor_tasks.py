@@ -1,5 +1,6 @@
 """Private, rule-based task signals. Only the request side enters routing decisions."""
 
+import functools
 import json
 import re
 from pathlib import Path
@@ -14,12 +15,12 @@ from .sessions import TOOL_CALL, TOOL_RESULT
 # Order breaks ties at the same position. Earlier instructions outrank quoted material.
 _RULES = {
     "agent": r"autonomous|multi[- ]step|run (?:the )?tests|across (?:the )?(?:repo|files)",
-    "debugging": r"debug(?:ging)?|traceback|exception|stack trace|fails?|failing|crash(?:es)?|fix (?:the |this |a )?(?:bug|error)",
+    "debugging": r"debug(?:ging)?|traceback|exception|stack trace|(?:tests?|builds?|it|code|script|program|query|request|install(?:ation)?|command|function|deploy(?:ment)?|import|compil(?:e|ation)|app|server|pipeline|job|login|connection)\s+(?:fails?|failing|failed|crash(?:es|ed)?)|fails? to (?:compile|run|start|build|load|install|connect|import|parse|open|launch)|failing (?:tests?|builds?|jobs?|checks?)|crash(?:es|ed|ing)? (?:on|at|during|after) (?:startup|start|launch|boot|load|loading|open|opening|exit)|keeps? crashing|fix (?:the |this |a )?(?:bug|error)",
     "code review": r"code review|review (?:the |this |my )?(?:diff|code|pr|pull request)",
     "refactoring": r"refactor(?:ing)?|restructure",
     "architecture": r"architecture|system design|design (?:the |a )?(?:system|api|database)",
     "code completion": r"autocomplete|complete (?:the |this )?(?:code|function|method)",
-    "research": r"research|literature review|sources|citations?|peer.reviewed",
+    "research": r"(?:do|conduct|carry out|help me|can you|please)\s+(?:some\s+|a\s+|the\s+)?research|research (?:papers?|articles?|studies)|literature review|peer.reviewed|(?:find|cite|give me|list|provide|suggest)\s+(?:\w+\s+){0,2}(?:sources|citations|references)",
     "math": r"derive|prove|integrate|solve|equation|theorem|probability",
     "analysis": r"analy[sz]e|data analysis|correlation|regression|dataset|statistics",
     "classification": r"classify|classification|categorize|label|triage|sentiment",
@@ -30,7 +31,7 @@ _RULES = {
     "documentation": r"documentation|readme|docstrings?|document (?:the |this )?(?:code|api)",
     "writing": r"draft (?:an?|the|my)|compose (?:an?|the|my)|poem|short story|write (?:an? )?(?:email|reply|letter)",
     "explanation": r"explain|how does|walk me through",
-    "automation": r"automate|batch process|schedule|cron",
+    "automation": r"automate|batch process|schedule (?:a |the |this )?(?:job|task|script|backup|workflow|report|email)s?|cron",
     "coding": r"implement|generate code|code|python|javascript|typescript|rust|function|sql|\w+\.(?:py|js|rs|go|ts|java)",
     "tool use": r"use (?:a |the )?tool|search files|read file|tool call|tool result",
 }
@@ -44,10 +45,17 @@ _RULES = {label: re.compile(r"\b(?:" + expr + r")\b", re.I) for label, expr in _
 # Weaker descriptions observed on the development fold. These can suggest a
 # category for review but cannot on their own authorize a cheaper route.
 _INDIRECT = {
-    "classification": r"identify which|which of (?:these|the following)|each of the following|group (?:these|the following)",
+    "classification": r"identify which|which of (?:these|the following) (?:\w+ )?(?:are|belong)|each of the following|group (?:these|the following)",
     "extraction": r"from the passage|comma[ -]separated|separate them with|list the names of",
     "summarization": r"key (?:points|takeaways)|main (?:points|ideas)|in your own words|from the given text",
-    "writing": r"write an?|imagine you are|letter to|diary entry|make up a|short fiction|bedtime story",
+    "writing": r"write an?|imagine you are|letter to|diary entry|make up a|short fiction|bedtime story|"
+               r"prompt generator|(?:create|write|generate|make)\s+(?:\w+\s+){0,3}prompts|"
+               r"(?:generate|create|write|give me|add|make)\s+(?:an?\s+|\d+\s+|only\s+a\s+|some\s+)?(?:\w+\s+){0,2}"
+               r"(?:titles?|descriptions?|captions?|taglines?|hashtags|slogans?)|"
+               r"(?:make|create|generate|give me)\s+(?:an?\s+|\d+\s+|some\s+)?(?:\w+\s+){0,2}"
+               r"(?:articles?|blog posts?|essays?|stories|story|poems?|scripts?|scenes?|chapters?)|"
+               r"fan ?fic(?:tion)?|backstory|there would be dialogue|point of view|"
+               r"continue (?:the |this )?(?:scene|chapter|dialogue|story)|(?:give me|write) (?:a )?(?:response|reply) to",
     "translation": r"how (?:would you|do you) say|in french",
     "editing": r"make (?:it|this) (?:shorter|more concise|sound)|polish (?:this|my)|fix (?:the )?typos?",
     "explanation": r"what does .{1,80} mean|help me understand|why (?:do|does|is)",
@@ -55,6 +63,9 @@ _INDIRECT = {
     "automation": r"for every file|for each row|for all files",
 }
 _INDIRECT = {k: re.compile(r"\b(?:" + pattern + r")\b", re.I) for k, pattern in _INDIRECT.items()}
+# A story set up as a script: two speaker lines such as `Natsuki: "..."`, with an optional stage direction in brackets.
+_SPEAKER = r"\b[A-Z][a-z]+: *(?:\([^)\n]{0,80}\) *)?[\u201c\"]"
+_INDIRECT["writing"] = re.compile(_INDIRECT["writing"].pattern + "|(?-i:" + _SPEAKER + r"[\s\S]{0,600}?" + _SPEAKER + ")", re.I)
 _LABELS = set(_RULES) | set(advisor_lang.cues()) | set(advisor_lang._WEAK) | {"unknown", "question"}
 def _precision_table():
     """Measured natural-prompt precision per label. A missing file means no label is trusted for routing."""
@@ -85,6 +96,15 @@ _ROUTINE = {"classification", "extraction", "translation", "summarization", "edi
 _RISK = re.compile(r"\b(?:confidential|private|medical|patient|passport|password|secret|ssn|"
                    r"bank account|credit card|personal data|legal advice|diagnos\w*|salary|"
                    r"api[_ -]?key|sensitive)\b|\S@\S", re.I)
+
+
+@functools.lru_cache(maxsize=1 << 16)
+def _risky(text):
+    """Whether `text` names sensitive material. Cached by text: each call of an agent session carries every earlier message
+    of that session, so without the cache a session's check grows with the square of its length."""
+    return bool(_RISK.search(text))
+
+
 _CORRECTION = re.compile(r"\b(?:wrong|try again|incorrect|still (?:broken|fails)|you missed)\b", re.I)
 _EXTERNAL = re.compile(r"\b(?:latest|today|current news|web search|browse|search online)\b", re.I)
 
@@ -129,7 +149,7 @@ def _signals(call, override):
     prompt = call.prompt
     tool = any(role in ("function", "tool") or TOOL_CALL in text or TOOL_RESULT in text
                or text.startswith("The assistant had these tools:") for role, text in call.messages)
-    sensitive = any(_RISK.search(text) for _, text in call.messages) or bool(_RISK.search(system + "\n" + prompt))
+    sensitive = any(_risky(text) for _, text in call.messages) or bool(_RISK.search(system + "\n" + prompt))
     correction = bool(_CORRECTION.search(prompt))
     external = bool(_EXTERNAL.search(prompt))
     followup = any(role == "assistant" for role, _ in call.messages)

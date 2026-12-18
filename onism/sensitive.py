@@ -80,12 +80,44 @@ PATTERNS = (
 )
 
 
+# Patterns every match of which contains one of these words, ignoring case: a text with none of them skips the pattern. The
+# named-secret patterns are the slowest to search, and most text holds none of the words.
+_NAME_WORDS = ("api", "secret", "token", "passw", "pwd", "credential", "private", "auth", "access")
+_REQUIRES = {pattern: (_NAME_WORDS if NAME in pattern.pattern else ("passw", "pwd"))
+             for kind, pattern, _, _ in PATTERNS if kind == "named secret"}
+# For each pattern in PATTERNS, text every match of which contains one of these, as written; None for no such text. A text
+# with none of them skips the pattern, which most text does for almost every pattern.
+_LITERALS = (
+    ("-----BEGIN ",), ("AKIA", "ASIA"), ("gh",), ("github_pat_",), ("glpat-",), ("xox",), ("hooks.slack.com/services/T",),
+    ("sk-",), ("AIza",), ("gsk_", "r8_", "dapi", "dop_v1_", "shpat_", "sq0"), ("k_live_",), ("SG.",), ("key-",), ("whsec_",),
+    ("hf_",), ("npm_", "pypi-AgEIcHlwaS5vcmc"), ("ya29.",), ("eyJ",), None, (":AA",), ("AccountKey=",), ("://",), ("Bearer",),
+    None, None, None, None,
+)
+assert len(_LITERALS) == len(PATTERNS)
+_NEEDS = {pattern: literals for (_, pattern, _, _), literals in zip(PATTERNS, _LITERALS) if literals}
+
+
+def _folded(text):
+    # Case-insensitive matching treats dotless i and dotted capital I as i. Casefold keeps dotless i apart and turns dotted
+    # capital I into i and a combining dot, which would split a word such as CREDENTİAL.
+    return text.casefold().replace("\u0131", "i").replace("i\u0307", "i")
+
+
 def _matches(text):
     """The kind of every built-in pattern that matches, in order of PATTERNS and without repeats."""
     kinds = []
+    folded = None
     for kind, pattern, group, accept in PATTERNS:
         if kind in kinds:
             continue
+        literals = _NEEDS.get(pattern)
+        if literals and not any(w in text for w in literals):
+            continue
+        words = _REQUIRES.get(pattern)
+        if words:
+            folded = _folded(text) if folded is None else folded
+            if not any(w in folded for w in words):
+                continue
         for match in pattern.finditer(text):
             if accept is None or accept(match.group(group)):
                 kinds.append(kind)

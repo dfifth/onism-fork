@@ -76,10 +76,20 @@ New keys: `validation` in the profile and `--validation` in `analyze`; in `repor
 - Small samples. 30 requests give a wide interval; at 28 of 30 the plausible rate runs from about 78% to 99%. The advisor uses the lower bound, so a good model on a small sample can still fail a strict gate.
 - Exact and JSON-equality checks are strict. A correct answer in different words fails, so counts for free text are conservative, and a human verdict can be higher.
 - Against logged outputs the result is agreement with what you already received, not correctness. Only accepted outputs or supplied targets are closer to ground truth.
-- Output length, tone and format changes are not scored except through the check you chose. Latency measured here is recorded per workflow but is not fed to the optimizer, which still needs your own `max_latency_ms` evidence.
+- Output length, tone and format changes are not scored except through the check you chose. Latency measured here is recorded per workflow but is not fed to the optimizer, which still needs your own `max_latency_ms` evidence. Where the server reports output tokens, `validation.json` also records each workflow's `output_tokens_per_second` (over `speed_calls` calls), shown under `onism analyze --details`. It is measured end to end, so it includes prompt reading, and it does not decide the answer.
 - It measures the sampled workflows and the one model, quantization and runtime you ran. It says nothing about other tasks, other models, tool use, long contexts, or later model updates.
 - Pooling workflows of the same task hides a weak template. Read the per-workflow counts in the report.
 - It is not a guarantee. Keep your original route available and check a fresh sample after switching.
+
+## A real run, for reference
+
+This ran on 2026-12-17 on a 4-core cloud computer with no GPU, against Ollama 0.40.23 serving the model `onism analyze examples/advisor/history --next` suggested (Llama 3.2 3B Instruct, Q4_K_M, 2.0 GB download). Steps 1, 2 and 4 above ran as written, using the commands Onism printed.
+
+- 30 requests sent in 101 seconds. Speed: 12.2 output tokens a second, median call 3.1 s, slowest 5% 5.7 s.
+- Score: 0 of 30 under exact match (95% interval 0% to 11.6%). This is the right answer. The bundled example history is synthetic: its prompts say "Extract totals from invoice 72" without the invoice, and every logged answer is "42". The model asked for the invoice each time.
+- `onism analyze ... --validation quality/validation.json` used the file. It kept the hosted model, shows the measured speed, and ends with "Measured on your own requests: llama-3.2-3b-instruct passed 0/30 of your extraction requests."
+
+On your own history the score depends on your requests. The run shows that the parts between your logs and the answer work against a real model server.
 
 ## Simulated results are never measurements
 

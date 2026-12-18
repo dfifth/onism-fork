@@ -16,6 +16,8 @@ onism analyze ./local-ledger --profile profile.json
 
 ## Cloud sessions
 
+![Cloud sessions](../assets/cloud.png)
+
 A cloud agent session runs on a remote machine and leaves nothing on yours. Its events can be listed, page by page,
 from another cloud agent session. Onism reads the saved pages; it never connects to the service itself.
 
@@ -65,6 +67,8 @@ A sample is enough for the answer: the newest pages of each session show its sha
 reported, and the analysis says how many requests it rests on.
 
 ## Both together
+
+![Cloud and local together](../assets/both.png)
 
 ```sh
 onism analyze ./cloud-ledger ./local-ledger --profile profile.json

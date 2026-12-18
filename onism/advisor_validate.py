@@ -485,7 +485,7 @@ def execute(flows, calls, client, a, judge=None, entry=None):
     order = [(f, i) for f in flows for i in f["requests"]]
     random.Random(a.seed).shuffle(order)
     pairs, kept, spent, errors_in_row = [], {}, 0.0, 0
-    facts = dict(complete=True, stopped=None, latencies=defaultdict(list), cost_usd=0.0)
+    facts = dict(complete=True, stopped=None, latencies=defaultdict(list), speed=defaultdict(list), cost_usd=0.0)
     started = _clock()
     try:
         for flow, i in order:
@@ -502,7 +502,11 @@ def execute(flows, calls, client, a, judge=None, entry=None):
             t0 = _clock()
             try:
                 reply = client.complete(a.candidate, replayed_messages(call), 0, a.max_tokens)
-                facts["latencies"][flow["id"]].append((_clock() - t0) * 1000)
+                seconds = _clock() - t0
+                facts["latencies"][flow["id"]].append(seconds * 1000)
+                produced = (reply.usage or {}).get("output_tokens")
+                if produced is not None and seconds > 0:
+                    facts["speed"][flow["id"]].append((produced, seconds))
                 if entry is not None:
                     u = reply.usage or {}
                     spent += ((u.get("input_tokens") if u.get("input_tokens") is not None else call.input_tokens) * entry["input"]
@@ -595,6 +599,15 @@ def outcomes_of(doc):
             for task, t in sorted(by_task.items()) if cand.get("model")]
 
 
+def speed_of(samples):
+    """Output tokens a second over the calls whose server reported its output tokens, measured end to end: the time includes
+    reading the prompt, so it is lower than a model's generation speed alone. Empty when no call reported its output."""
+    tokens, seconds = sum(t for t, _ in samples), sum(s for _, s in samples)
+    if not samples or seconds <= 0:
+        return {}
+    return dict(output_tokens_per_second=round(tokens / seconds, 2), speed_calls=len(samples))
+
+
 def build_doc(flows, calls, pairs, facts, a, target, entry, model_id):
     lat = facts["latencies"]
     flows_doc = []
@@ -603,7 +616,7 @@ def build_doc(flows, calls, pairs, facts, a, target, entry, model_id):
         flows_doc.append(dict(id=f["id"], task=f["task"], basis=f["basis"], requests_in_history=f["requests_in_history"], eligible=f["eligible"],
                               sampled=len(f["requests"]), reference=f["reference"], method=f["method"],
                               median_ms=statistics.median(ms) if ms else None, p95_ms=ms[min(len(ms) - 1, math.ceil(.95 * len(ms)) - 1)] if ms else None,
-                              spend_usd_list_price=f["spend"]))
+                              **speed_of(facts.get("speed", {}).get(f["id"], ())), spend_usd_list_price=f["spend"]))
     doc = dict(kind=KIND, version=VERSION, created=datetime.now(timezone.utc).date().isoformat(), seed=a.seed,
                candidate=dict(served_as=a.candidate, model=model_id, route="local" if target["local"] else "hosted", endpoint=target["label"], api=a.api),
                complete=facts["complete"], stopped=facts["stopped"], cost_usd=round(facts["cost_usd"], 6) if entry is not None else None,
@@ -655,7 +668,7 @@ def merge(p, canonical, catalog, tasks):
         check_doc(doc)
         shown = dict(file=number, candidate={k: doc["candidate"].get(k) for k in ("served_as", "model", "route", "api") if k in doc["candidate"]}, provenance=provenance_of(doc), complete=doc.get("complete"), stopped=(None if doc.get("stopped") is None else str(doc.get("stopped"))[:60]), created=str(doc.get("created"))[:40],
                      workflows=[{k: w[k] for k in ("id", "task", "basis", "sampled", "reference", "method", "sent", "errors", "deterministic",
-                                                    "human", "judge", "json_valid", "median_ms", "p95_ms") if k in w} for w in summarize(doc)],
+                                                    "human", "judge", "json_valid", "median_ms", "p95_ms", "output_tokens_per_second", "speed_calls") if k in w} for w in summarize(doc)],
                      used=[], skipped=[],
                      notes=([SIMULATED_NOTE] if provenance_of(doc) == "simulated" else []) + list(doc.get("notes", [])))
         for o in outcomes_of(doc):

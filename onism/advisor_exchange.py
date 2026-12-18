@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import re
+import urllib.parse
 
 from .errors import ConfigError
 
@@ -20,8 +21,12 @@ def check_options(args):
         raise ConfigError("--share is a standalone output mode for local histories. Omit other output flags and cloud imports.")
 
 
-def share(report):
-    """Only print fixed phrases, never data-derived strings, identifiers or exact figures."""
+RESULT_FORM = "https://github.com/nmayp/onism/issues/new?template=result.yml&summary="
+
+
+def share(report, demo=False):
+    """Only print fixed phrases, never data-derived strings, identifiers or exact figures. The last line is a link to the
+    project's result form with those phrases filled in, so reporting a result takes one step and holds nothing else."""
     count = report["stats"]["requests"]
     bucket = next((name for limit, name in [(1, "none"), (10, "1-9"), (100, "10-99"),
                                            (1000, "100-999"), (10000, "1,000-9,999")]
@@ -31,11 +36,13 @@ def share(report):
     phrases = {"frontier": "keep hosted", "own": "consider self-hosting", "split": "split by task",
                "hybrid": "consider a helper", "measure first": "measure first"}
     kinds = [phrase for key, phrase in phrases.items() if key in verdicts]
-    print("ONISM  /  local analysis")
-    print("Requests:", bucket)
-    print("Suggestions:", ", ".join(kinds) or "insufficient evidence")
-    print("Estimates only. Check costs and quality before switching.")
+    lines = ["DEMO  /  invented data"] if demo else []
+    lines += ["ONISM  /  local analysis", f"Requests: {bucket}", "Suggestions: " + (", ".join(kinds) or "insufficient evidence"),
+              "Estimates only. Check costs and quality before switching."]
+    print("\n".join(lines))
     print("github.com/nmayp/onism")
+    print("\nReport this result in one step. The link fills in only the lines above, and nothing is sent until you submit:")
+    print(RESULT_FORM + urllib.parse.quote("\n".join(lines), safe=""))
     return 0
 
 

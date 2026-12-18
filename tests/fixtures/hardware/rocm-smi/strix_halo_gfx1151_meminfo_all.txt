@@ -1,0 +1,20 @@
+{
+  "card0": {
+    "GPU use (%)": "0",
+    "VRAM Total Memory (B)": "1073741824",
+    "VRAM Total Used Memory (B)": "1024180224",
+    "VIS_VRAM Total Memory (B)": "1073741824",
+    "VIS_VRAM Total Used Memory (B)": "1024180224",
+    "GTT Total Memory (B)": "134217728000",
+    "GTT Total Used Memory (B)": "41290534912",
+    "Card Series": "N/A",
+    "Card Model": "0x1586",
+    "Card Vendor": "Advanced Micro Devices, Inc. [AMD/ATI]",
+    "Card SKU": "STRXLGEN",
+    "Subsystem ID": "-0x4fda",
+    "Device Rev": "0xc1",
+    "Node ID": "1",
+    "GUID": "22383",
+    "GFX Version": "gfx1151"
+  }
+}

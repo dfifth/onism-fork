@@ -110,3 +110,41 @@ def test_a_helper_that_drops_most_key_facts_is_not_trusted_and_the_plan_says_wha
     text = advisor_report._weak_helper(m)
     assert "too few to trust" in text and "keep file reads with the boss" in text
     assert advisor_report._weak_helper(dict(facts_kept=0.9)) == ""
+
+
+def test_the_helper_check_measures_speed_from_reported_counts_only(tmp_path, monkeypatch, capsys):
+    from onism import advisor_validate
+    logs = sessions(tmp_path)
+    ticks = iter(range(0, 10_000_000, 2))   # each call takes two seconds of a clock that moves only when asked
+    monkeypatch.setattr(advisor_validate, "_clock", lambda: next(ticks))
+    reply = {"message": {"content": "1 failed, 39 passed. FAILED tests/test_app.py"}, "prompt_eval_count": 4000, "eval_count": 30}
+    with fakeserver.serve(lambda *args: (200, reply)) as (url, seen):
+        assert cli.main(["check-helper", str(logs), "--helper", "tiny", "--base-url", url, "--yes", "--out", str(tmp_path / "h")]) == 0
+    doc = json.loads((tmp_path / "h" / "helper.json").read_text())
+    assert doc["speed"] == dict(output_tokens_per_second=15.0, speed_calls=6)
+    assert "Speed: 15.0 output tokens a second over 6 calls" in capsys.readouterr().out
+    unreported = {"message": {"content": "1 failed, 39 passed."}}   # no eval_count: the size is estimated, so no speed
+    with fakeserver.serve(lambda *args: (200, unreported)) as (url, seen):
+        assert cli.main(["check-helper", str(logs), "--helper", "tiny", "--base-url", url, "--yes", "--out", str(tmp_path / "u")]) == 0
+    assert "speed" not in json.loads((tmp_path / "u" / "helper.json").read_text())
+
+
+@pytest.mark.parametrize("speed", [dict(output_tokens_per_second="fast", speed_calls=6), dict(output_tokens_per_second=-3, speed_calls=6),
+                                   dict(output_tokens_per_second=9.5, speed_calls=True), "15 tokens/s", dict()])
+def test_an_edited_speed_in_a_helper_file_is_dropped(tmp_path, speed):
+    path = tmp_path / "helper.json"
+    path.write_text(json.dumps(dict(kind=H.KIND, version=H.VERSION, helper="tiny", report_share=dict(median=.05, p90=.08), speed=speed)))
+    assert "speed" not in H.load(path)
+
+
+def test_a_measured_speed_is_carried_into_the_plan():
+    from tests.test_advisor_decide import CAT, SNAPSHOT, off_table, rows_for, tool_session
+    from onism import advisor_decide as D
+    rows = tool_session()
+    measured = dict(helper="tiny", samples=20, report_share=dict(median=0.05, p90=0.08), facts_kept=0.95, local=True,
+                    speed=dict(output_tokens_per_second=21.5, speed_calls=20))
+    off = D.decide(rows, ["s"] * len(rows), rows_for(rows), SNAPSHOT, off_table(), dict(helper_check=measured), 30,
+                   {"agent: build and run": dict(cost=300.)}, catalog=CAT)["workflows"][0]["offload"]
+    assert off["measured"]["speed"] == measured["speed"]
+    measured_reasons = [r for r in off["reasons"] if r.startswith("Measured on your own outputs: tiny")]
+    assert measured_reasons and all("21.5 output tokens a second" in r for r in measured_reasons)
