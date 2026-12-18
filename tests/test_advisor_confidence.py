@@ -147,3 +147,22 @@ def test_a_model_kept_hosted_before_any_bill_is_weighed_on_the_same_figures():
     assert C.assess(kept(cost=130.))["level"] == "close call"
     assert C.assess(kept(cost=None))["level"] == "open"
     assert C.assess(kept(cost=0., fixed=True))["level"] == "clear"
+
+
+def test_jobs_judged_in_parts_lead_with_the_planners_mix_and_name_the_owned_part_after_it():
+    """A planner that takes a helper, with subagents whose work an owned model covers: the verdict is split, but the
+    headline must not read as owning a small share of the work and say nothing of the much larger hand-off saving."""
+    plan = [Call(**{**c.__dict__, "output": "[tool call] Task {}" if i % 10 == 0 else c.output}) for i, c in enumerate(tool_session())]
+    subs = [Call(call_id=f"s{i}", model="m", system="", prompt="p", messages=(("user", "p"),), output="[tool call] Read {}",
+                 input_tokens=50_000, output_tokens=100, timestamp=1.8e9 + 400 + 10 * i, workflow="subagent:agent-tool",
+                 accepted=None) for i in range(3)]
+    rows = plan + subs
+    d = D.decide(rows, ["s"] * len(rows), rows_for(rows), SNAPSHOT, off_table(), {}, 30, {"orchestration": dict(cost=300.)},
+                 catalog=CAT, hw=GPU)
+    w = d["workflows"][0]
+    assert w["verdict"] == "split" and [p["verdict"] for p in w["parts"]] == ["hybrid", "own"]
+    text = " ".join(advisor_report.plain_summary(dict(own_or_frontier=d, stats=dict(requests=len(rows)),
+                                                     pricing=dict(priced_requests=len(rows)))))
+    head = text[:text.index("How sure")]
+    assert "boss of your agent jobs" in head and "The work it hands to helper agents could also run on small-8b" in head
+    assert "Run your own model for" not in head
