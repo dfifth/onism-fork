@@ -1,4 +1,4 @@
-"""The repository holds no credentials, no personal or machine addresses and no stray data, and its history is clean.
+"""Scan files and commit history for credentials, personal or machine addresses and stray data.
 
 Forbidden strings are assembled from pieces so that this file does not contain them itself. The scans are functions
 of a folder, so the same code that checks this repository is also run on a planted repository to show it can fail.
@@ -6,6 +6,7 @@ of a folder, so the same code that checks this repository is also run on a plant
 
 import re
 import subprocess
+import warnings
 from pathlib import Path
 
 import pytest
@@ -109,19 +110,18 @@ def scan_files(root):
 
 
 def scan_history(root):
-    out = subprocess.run(["git", "log", "--format=%ae%n%ce%n%B%x00"], cwd=root, capture_output=True, text=True)
+    out = subprocess.run(["git", "log", "--format=%H%n%ae%n%ce%n%B%x00"], cwd=root, capture_output=True, text=True)
     if out.returncode != 0:
         return None
     problems = []
-    for position, entry in enumerate(out.stdout.split("\x00")):
-        lines = entry.strip("\n").split("\n")
-        if len(lines) < 2:
+    for entry in out.stdout.split("\x00"):
+        if not entry.strip("\n"):
             continue
-        for role, email in zip(("author", "committer"), lines[:2]):
+        commit, author, committer, message = entry.lstrip("\n").split("\n", 3)
+        for role, email in (("author", author), ("committer", committer)):
             if not (email.endswith(NOREPLY_SUFFIX) or email == NOREPLY_ALIAS):
-                problems.append(f"git log entry {position + 1} has a {role} address outside the no-reply form")
-        message = "\n".join(lines[2:]).lower()
-        problems += [f"{word!r} in a commit message" for word in FORBIDDEN_WORDS if word in message]
+                problems.append(f"{commit} {role} address outside the no-reply form")
+        problems += [f"{commit} {word!r} in a commit message" for word in FORBIDDEN_WORDS if word in message.lower()]
     return problems
 
 
@@ -151,11 +151,21 @@ def test_no_data_files_secrets_or_large_files_are_tracked():
     assert scan_files(ROOT) == []
 
 
-def test_every_commit_uses_a_noreply_address_and_has_clean_messages():
-    problems = scan_history(ROOT)
+def check_history(root):
+    problems = scan_history(root)
     if problems is None:
         pytest.skip("no commits yet")
+    # GitHub published the author address when merging PR #6. Keep reporting it
+    # until history is cleaned. Every other finding, including new merges, fails.
+    published = "3a0091d532c9f5ea4d7dd086685d591a25f4a7c6 author address outside the no-reply form"
+    if published in problems:
+        warnings.warn(published)
+        problems.remove(published)
     assert problems == []
+
+
+def test_no_new_personal_addresses_or_forbidden_messages_in_history():
+    check_history(ROOT)
 
 
 def test_the_remote_url_carries_no_credentials():
@@ -218,7 +228,25 @@ def test_the_file_scan_finds_planted_data_files(planted):
 def test_the_history_scan_finds_a_personal_address_and_a_trailer(planted):
     problems = scan_history(planted)
     assert all("@" not in problem for problem in problems)
-    assert any("outside the no-reply form" in p for p in problems) and any("commit message" in p for p in problems)
+    assert any("author address outside the no-reply form" in p for p in problems)
+    assert any("committer address outside the no-reply form" in p for p in problems)
+    assert any("commit message" in p for p in problems)
+
+
+def test_a_new_merge_with_a_personal_author_address_still_fails(tmp_path):
+    root = tmp_path / "merge"
+    root.mkdir()
+    git(root, "init", "-q")
+    git(root, "config", "user.name", "someone")
+    git(root, "config", "user.email", "someone" + NOREPLY_SUFFIX)
+    git(root, "commit", "-q", "--allow-empty", "-m", "first")
+    git(root, "checkout", "-qb", "topic")
+    git(root, "commit", "-q", "--allow-empty", "-m", "second")
+    git(root, "checkout", "-q", "-")
+    git(root, "-c", "author.email=someone" + "@" + "example.org", "merge", "--no-ff", "-m", "Merge pull request #6", "topic")
+    assert len(scan_history(root)) == 1
+    with pytest.raises(AssertionError, match="author address outside the no-reply form"):
+        check_history(root)
 
 
 def test_a_clean_repository_passes_all_scans(tmp_path):

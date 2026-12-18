@@ -10,6 +10,8 @@ Use invented records that demonstrate the problem. Include your Onism version, o
 
 ## Change code
 
+- Use your GitHub no-reply address for commits. Before merging on GitHub, turn on **Keep my email addresses private**
+  in [email settings](https://github.com/settings/emails). CI checks both author and committer addresses on merges too.
 - Start from the [code map](docs/reference/CODE-MAP.md): where each step of an answer is made, and which tests cover it.
 - Python 3.10+. The library, the command line and the checks use the standard library only.
 - Install from a clone with `pip install -e ".[dev]"` and run `pytest -q` before opening a pull request. CI runs it on

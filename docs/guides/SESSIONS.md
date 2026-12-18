@@ -2,6 +2,8 @@
 
 ## Local sessions
 
+[Analyze a local log folder (24-second video)](../assets/local.mp4)
+
 Agent tools keep their sessions on your computer. `onism analyze --list-sources` shows which ones Onism finds;
 `onism analyze --all` reads them, and `onism analyze FOLDER` reads a folder you name. Which formats are read is in
 [Sources](SOURCES.md).
@@ -15,6 +17,8 @@ onism analyze ./local-ledger --profile profile.json
 ```
 
 ## Cloud sessions
+
+[Import and analyze cloud sessions (24-second video)](../assets/cloud.mp4)
 
 ![Cloud sessions](../assets/cloud.png)
 
@@ -67,6 +71,8 @@ A sample is enough for the answer: the newest pages of each session show its sha
 reported, and the analysis says how many requests it rests on.
 
 ## Both together
+
+[Analyze both ledgers together (24-second video)](../assets/both.mp4)
 
 ![Cloud and local together](../assets/both.png)
 
