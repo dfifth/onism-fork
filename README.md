@@ -15,7 +15,23 @@ Onism reads the history your AI apps already keep and tells you, for each kind o
 - what a change would save, or why it would not pay,
 - what to check before you change anything.
 
-The analysis runs offline and saves nothing unless you ask.
+The analysis runs offline and saves nothing unless you ask. It does not take public test scores at their word: before
+you move any work, it gives you the commands that test the suggested model on a sample of your own requests, and that
+result replaces the estimate.
+
+Needs Python 3.10 or later.
+
+```sh
+pip install onism
+onism demo        # invented example data, reads none of your files
+```
+
+[![Find local log folders and analyze a folder with Onism](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.gif)](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.mp4)
+
+[More walkthroughs](#video-walkthroughs): cloud sessions, and cloud and local together.
+
+> **Onism is in beta.** If it misreads your logs or gives an answer you think is wrong, please
+> [tell us](https://github.com/nmayp/onism/issues/new?template=result.yml). Wrong answers help most.
 
 ## What an answer looks like
 
@@ -46,17 +62,6 @@ Why:
 - **You're on a flat plan** ($20 or $100 a month, `--monthly`). Your bill stays the same unless you change plans, so
   the answer is mostly about capacity: how much of your plan's limits your busiest hours use, how much further a change
   would stretch the plan, and whether a cheaper plan would still hold your use.
-
-## Try it
-
-Needs Python 3.10 or later.
-
-```sh
-pip install onism
-onism demo        # invented example data, reads none of your files
-```
-
-[Watch the three walkthroughs](#video-walkthroughs) for local logs, cloud sessions or both.
 
 ## Check your own usage, in two steps
 
@@ -90,19 +95,24 @@ Useful options:
 
 ## Why agent work usually comes out "hybrid"
 
-For long agent jobs (an agent that reads files, runs tests and loops through tools), the usual answer is a mix: keep
-the paid model in charge, and hand long tool outputs to a smaller model that passes back a short summary. That is the
-right answer for most agent-heavy work, for two reasons:
+Run on 167 real people's coding-agent traffic from two public traces, Onism said hybrid to 122, keep the paid model to
+29, run an open model on a rented machine to 15 (mostly people on older paid models that an open model now matches) and
+split to 1 ([results](https://github.com/nmayp/onism/blob/main/docs/reference/PUBLIC-USERS.md)).
+
+Hybrid means: keep the paid model in charge, and hand long tool outputs to a smaller model that passes back a short
+summary. Two reasons:
 
 - **No open model that fits one workstation comes close enough on public agent tests** to take over a whole job, so the
   paid model keeps planning and calling tools.
-- **Much of an agent job's cost is re-reading long tool outputs.** Test logs and file dumps of 2,000 tokens or more sit in
-  the conversation and are read again on every later step. A summary instead of the full output is the part that pays.
+- **Much of an agent job's cost is re-reading long tool outputs.** Test logs and file dumps of 2,000 tokens or more are
+  read again on every later step. Replacing them with a summary is the part that pays.
 
-A hybrid answer ends with the command that sets it up for the helper it names. `onism setup-helper` prints how to get the
-helper, measure it on your own long outputs, and the rule to add to your agent's instructions, so your agent runs commands
-that print a lot as `onism condense -- COMMAND`. Short outputs pass through unchanged. For a long one, the boss gets the
-helper's short report, any error lines it left out, word for word, and the file with the full output
+A mix has to save at least 5% of the job's cost; below that, the answer is to keep what you have. Chat, extraction and
+other repeated work is judged differently and can come out "run your own", as in the demo above.
+
+A hybrid answer ends with the commands that set it up. Your agent then runs commands that print a lot through
+`onism condense`: short outputs pass through unchanged, and for a long one the paid model gets the helper's short report,
+any error lines it left out, word for word, and the file with the full output
 ([how it works](https://github.com/nmayp/onism/blob/main/docs/guides/ADVISOR.md#acting-on-a-hybrid-answer)):
 
 ```sh
@@ -110,13 +120,7 @@ onism setup-helper --helper MODEL           # prints the steps; reads and writes
 onism condense --helper MODEL -- pytest -q  # what your agent then runs
 ```
 
-It is not the only answer. Run on 167 real people's coding-agent traffic from two public traces, Onism said hybrid to
-122, keep the paid model to 29, run an open model on a rented machine to 15 (mostly people on older paid models that an
-open model now matches) and split to 1 ([results](https://github.com/nmayp/onism/blob/main/docs/reference/PUBLIC-USERS.md)). A mix also has to save
-at least 5% of the job's cost; below that, the answer is to keep what you have. Chat, extraction and other repeated
-work is judged differently and can come out "run your own", as in the demo above.
-
-Those public runs all used the same computer (a 24 GB GPU), so nearly all of them (157 of 167) got the same helper model. With your own
+The public runs all used the same computer (a 24 GB GPU), so 157 of 167 got the same helper model. With your own
 machine in the profile, you get the helper that fits yours.
 
 ## How accurate is it?
@@ -139,7 +143,7 @@ Each walkthrough runs for 24 seconds and uses example logs in Onism 0.5.1. Selec
 
 ### Local logs
 
-[![Find local log folders and analyze a folder with Onism](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.gif)](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.mp4)
+The animation at the top of this page ([1080p video](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/local.mp4)).
 
 ### Cloud sessions
 
