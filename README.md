@@ -95,6 +95,8 @@ Useful options:
 - `--band FILE` to keep the answer in view: `onism band` shows it in a terminal, `--line` in a status line, tmux or a shell
   prompt, `--json` in an app ([guide](https://github.com/nmayp/onism/blob/main/docs/guides/BAND.md)). `onism band --demo` shows one now.
 
+![The Onism band in a desktop app, in VS Code and in a terminal, light and dark, with the whole report in a pane](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/band.png)
+
 ## Why agent work usually comes out "hybrid"
 
 Run on 167 real people's coding-agent traffic from two public traces, Onism said hybrid to 122, keep the paid model to

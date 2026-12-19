@@ -4,6 +4,8 @@
 prompt or an app while you work. It reads a small file that `onism analyze` writes; it never reads your logs itself, so it
 is fast enough to run on every redraw.
 
+![The Onism band in a desktop app, in VS Code and in a terminal, light and dark, with the whole report in a pane](https://raw.githubusercontent.com/nmayp/onism/main/docs/assets/band.png)
+
 ```sh
 onism band --demo                                   # the demo's answer; reads none of your files
 onism analyze --ask --band ~/.onism/band.json       # your answer, saved for the band
